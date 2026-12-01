@@ -153,6 +153,7 @@
       data={featuredData}
       buttons="store"
       link="/store/"
+      row={2}
     />
   </div>
   <NativeBanner />

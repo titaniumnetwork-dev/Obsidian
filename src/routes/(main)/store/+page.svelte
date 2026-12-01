@@ -301,6 +301,7 @@
       data={featuredData}
       link="/store/"
       buttons="store"
+      row={2}
     />
     <Cards
       title="Recently Added"

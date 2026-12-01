@@ -9,14 +9,19 @@ export const carousel = [
 ];
 
 export const featured = [
-  "d41d9e86-3046-4cd1-9a5f-9caf641d5dca",
   "6f324fd5-98e0-4184-9d0e-78b75febe17b",
   "349c92c6-5f9c-4a8a-87aa-05d3b6819f42",
   "a498930d-5864-472b-ac6f-e1e41886c095",
-  "4c4774e9-08f3-434d-8372-6f724c0dd903",
-  "9372969a-79d5-4836-892f-2454fd2d3dbd",
-  "bc64c4a5-c685-4b8f-a94f-3995de5a2497",
-  "0d8195e5-7736-400d-9352-d8cb9a96b1de",
-  "648e72f1-76e1-4669-904f-3ba84bee35eb",
-  "c75db71a-ed5a-4ed9-9cf2-5c73fb513c79",
+  "04fbf3d8-9e73-4f23-b7c7-c98ca35ec61f",
+  "ef975f24-ab82-4881-9ae5-37ff29b6edbe",
+  "2e3a7661-1d57-40f5-872d-79a414b8d78d",
+  "a00b13bd-5a07-43f5-9c42-edc4addf3f58",
+  "2e8fce5c-f284-4c4a-9215-d3815e647ff5",
+  "b419ebc8-02cf-4ac8-8d10-b5b96dabba0d",
+  "d41d9e86-3046-4cd1-9a5f-9caf641d5dca",
+  "9677f340-512e-4c63-9dde-f11bb5db89cd",
+  "440c5a5c-4e43-4404-90dd-67d0c877fcf3",
+  "b9bf6ea6-317f-41db-adb1-7de42252a5c2",
+  "f44fbe60-63f1-44ae-b9a5-6c177c6743e0",
+  "0977c06a-33a0-42ee-950b-89bca04a76a4",
 ];
