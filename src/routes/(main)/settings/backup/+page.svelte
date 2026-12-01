@@ -120,7 +120,7 @@
 <div class="grid grid-cols-2 gap-4">
   <Card size="sm">
     <div>
-      <p>Backup</p>
+      <p class="font-medium">Backup</p>
       <p class="text-sm text-muted">
         Keep a local Obsidian backup. Your library, settings, and save data
       </p>
@@ -155,7 +155,7 @@
   </Card>
   <Card size="sm">
     <div>
-      <p>Data</p>
+      <p class="font-medium">Data</p>
       <p class="text-sm text-muted">Your entire library and settings</p>
     </div>
     <div class="flex gap-2">
@@ -188,7 +188,7 @@
   </Card>
   <Card size="sm">
     <div>
-      <p><Obfuscate text="Game"></Obfuscate> Data</p>
+      <p class="font-medium"><Obfuscate text="Game"></Obfuscate> Data</p>
       <p class="text-sm text-muted">
         All save data from <Obfuscate text="games"></Obfuscate>
       </p>
@@ -201,9 +201,9 @@
           onclick={(e) => e.target.nextElementSibling.click()}
         >
           <Upload class="pointer-events-none" size="16" />
-          <span class="pointer-events-none"
-            >Upload <Obfuscate text="Game"></Obfuscate> Data</span
-          >
+          <span class="pointer-events-none">
+            Upload <Obfuscate text="Game"></Obfuscate> Data
+          </span>
         </Button>
         <input
           class="hidden"

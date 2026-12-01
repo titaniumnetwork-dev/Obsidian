@@ -68,12 +68,14 @@
       <div class="flex gap-4 items-center">
         <emuData.icon class="size-8" />
         <div>
-          <p>{emuData.title}</p>
+          <p class="font-medium">{emuData.title}</p>
           <p class="text-sm text-muted">
             Emulation powered by <a
               class="hover:underline"
-              href="https://emulatorjs.org/">EmulatorJS</a
+              href="https://emulatorjs.org/"
             >
+              EmulatorJS
+            </a>
           </p>
         </div>
       </div>
@@ -91,7 +93,7 @@
           <Upload size="20" />
         </div>
         <div class="flex flex-col items-center gap-2">
-          <h2>
+          <h2 class="text-base font-semibold">
             Upload {emuData.title} ROM
           </h2>
           <p class="text-sm text-muted">
@@ -126,8 +128,9 @@
         class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
       >
         <Maximize size="16" />
-        <span class="group-data-[overlay-style=compact]:hidden">Fullscreen</span
-        >
+        <span class="group-data-[overlay-style=compact]:hidden">
+          Fullscreen
+        </span>
       </button>
       <button
         onclick={() => frame.contentWindow.location.reload()}

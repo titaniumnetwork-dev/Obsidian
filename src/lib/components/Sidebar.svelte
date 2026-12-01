@@ -296,7 +296,7 @@
 
 <div
   data-collapsed={storage.settings.sidebarCollapsed}
-  class="sidebar group bg-card data-[collapsed=true]:w-12 data-[collapsed=false]:w-64 transition-[width] flex flex-col gap-2 overflow-y-auto shrink-0 m-2 mr-0 rounded-lg border border-border box-content"
+  class="sidebar group bg-card data-[collapsed=true]:w-12 data-[collapsed=false]:w-64 transition-[width] flex flex-col gap-2 overflow-y-auto shrink-0 m-2 mr-0 rounded-xl border border-border box-content"
 >
   <div class="bg-card sticky top-0 py-2 z-10">
     <div
@@ -313,7 +313,9 @@
         >
           <Logo class="size-5" />
         </Button>
-        <p class="text-sm group-data-[collapsed=true]:hidden">Obsidian</p>
+        <p class="text-sm font-semibold group-data-[collapsed=true]:hidden">
+          Obsidian
+        </p>
       </div>
       <div
         class="flex gap-1 group-data-[collapsed=false]:items-center group-data-[collapsed=true]:flex-col"
@@ -344,9 +346,9 @@
                     <div class="flex items-center gap-2">
                       <Calculator class="text-muted shrink-0" size="16" />
                       <div>
-                        <span class="text-muted"
-                          >{searchQuery.trim() + " = "}</span
-                        >
+                        <span class="text-muted">
+                          {searchQuery.trim() + " = "}
+                        </span>
                         <span>{mathResult}</span>
                       </div>
                     </div>
@@ -547,9 +549,9 @@
                   size="16"
                   class="shrink-0 group-data-[collapsed=false]:hidden"
                 />
-                <span class="group-data-[collapsed=true]:hidden"
-                  >{settingsTab.name}</span
-                >
+                <span class="group-data-[collapsed=true]:hidden">
+                  {settingsTab.name}
+                </span>
               </a>
             {/each}
           </div>
@@ -559,7 +561,7 @@
     {#if currentlyPlayingData.length > 0}
       <div>
         <p
-          class="h-8 px-4 text-xs text-muted flex items-center shrink-0 group-data-[collapsed=true]:hidden"
+          class="h-8 px-4 text-xs font-medium text-muted flex items-center shrink-0 group-data-[collapsed=true]:hidden"
         >
           Currently Playing
         </p>
@@ -583,8 +585,9 @@
                     />
                     <span
                       class="group-data-[collapsed=true]:hidden overflow-hidden text-ellipsis"
-                      >{item.title}</span
                     >
+                      {item.title}
+                    </span>
                   </div>
                 </a>
               </ContextMenuTrigger>
@@ -619,7 +622,7 @@
                   </AlertDialogTrigger>
                   <AlertDialogContent class="items-center text-center">
                     <div class="flex flex-col items-center gap-1.5">
-                      <p>Remove from Library?</p>
+                      <p class="font-medium">Remove from Library?</p>
                       <p class="text-sm text-muted">
                         This will permanently remove this <Obfuscate text="game"
                         ></Obfuscate>. All data and stats will be deleted.
@@ -631,8 +634,9 @@
                           variant="outline"
                           size="sm"
                           class="outline-none flex-1 justify-center bg-secondary"
-                          >Cancel</Button
                         >
+                          Cancel
+                        </Button>
                       </AlertDialogClose>
                       <Button
                         size="sm"
@@ -644,8 +648,10 @@
                           if (page.url.pathname === "/library/" + item.id) {
                             goto("/library");
                           }
-                        }}>Remove</Button
+                        }}
                       >
+                        Remove
+                      </Button>
                     </div>
                   </AlertDialogContent>
                 </AlertDialog>
@@ -658,7 +664,7 @@
     {#if favoritesData.length > 0}
       <div>
         <p
-          class="h-8 px-4 text-xs text-muted flex items-center shrink-0 group-data-[collapsed=true]:hidden"
+          class="h-8 px-4 text-xs font-medium text-muted flex items-center shrink-0 group-data-[collapsed=true]:hidden"
         >
           Favorites
         </p>
@@ -682,8 +688,9 @@
                     />
                     <span
                       class="group-data-[collapsed=true]:hidden overflow-hidden text-ellipsis"
-                      >{item.title}</span
                     >
+                      {item.title}
+                    </span>
                   </div>
                 </a>
               </ContextMenuTrigger>
@@ -707,7 +714,7 @@
                   </AlertDialogTrigger>
                   <AlertDialogContent class="items-center text-center">
                     <div class="flex flex-col items-center gap-1.5">
-                      <p>Remove from Library?</p>
+                      <p class="font-medium">Remove from Library?</p>
                       <p class="text-sm text-muted">
                         This will permanently remove this <Obfuscate text="game"
                         ></Obfuscate>. All data and stats will be deleted.
@@ -719,8 +726,9 @@
                           variant="outline"
                           size="sm"
                           class="outline-none flex-1 justify-center bg-secondary"
-                          >Cancel</Button
                         >
+                          Cancel
+                        </Button>
                       </AlertDialogClose>
                       <Button
                         size="sm"
@@ -731,8 +739,10 @@
                           if (page.url.pathname === "/library/" + item.id) {
                             goto("/library");
                           }
-                        }}>Remove</Button
+                        }}
                       >
+                        Remove
+                      </Button>
                     </div>
                   </AlertDialogContent>
                 </AlertDialog>
@@ -745,7 +755,7 @@
     {#if filteredLibrary.length > 0}
       <div>
         <p
-          class="h-8 px-4 text-xs text-muted flex items-center shrink-0 group-data-[collapsed=true]:hidden overflow-hidden whitespace-nowrap"
+          class="h-8 px-4 text-xs font-medium text-muted flex items-center shrink-0 group-data-[collapsed=true]:hidden overflow-hidden whitespace-nowrap"
         >
           Library
         </p>
@@ -769,8 +779,9 @@
                     />
                     <span
                       class="group-data-[collapsed=true]:hidden overflow-hidden text-ellipsis"
-                      >{item.title}</span
                     >
+                      {item.title}
+                    </span>
                   </div>
                 </a>
               </ContextMenuTrigger>
@@ -792,7 +803,7 @@
                   </AlertDialogTrigger>
                   <AlertDialogContent class="items-center text-center">
                     <div class="flex flex-col items-center gap-1.5">
-                      <p>Remove from Library?</p>
+                      <p class="font-medium">Remove from Library?</p>
                       <p class="text-sm text-muted">
                         This will permanently remove this <Obfuscate text="game"
                         ></Obfuscate>. All data and stats will be deleted.
@@ -804,8 +815,9 @@
                           variant="outline"
                           size="sm"
                           class="outline-none flex-1 justify-center bg-secondary"
-                          >Cancel</Button
                         >
+                          Cancel
+                        </Button>
                       </AlertDialogClose>
                       <Button
                         size="sm"
@@ -816,8 +828,10 @@
                           if (page.url.pathname === "/library/" + item.id) {
                             goto("/library");
                           }
-                        }}>Remove</Button
+                        }}
                       >
+                        Remove
+                      </Button>
                     </div>
                   </AlertDialogContent>
                 </AlertDialog>

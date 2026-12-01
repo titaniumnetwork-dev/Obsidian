@@ -6,15 +6,15 @@
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
-  import { featured } from "#lib/featured.js";
+  import { carousel, featured } from "#lib/featured.js";
   import { links } from "#lib/links.js";
-  import { getMessage } from "#lib/messages";
   import { pwa } from "#lib/pwa.svelte";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
   import {
     Download,
+    Gamepad2,
     Library,
     MessageSquare,
     Sparkles,
@@ -30,6 +30,13 @@
   let featuredData = featured
     .map((id) => storage.catalog.find((item) => item.id === id))
     .filter(Boolean);
+
+  let heroGames = $derived(
+    carousel
+      .map((id) => storage.catalog.find((item) => item.id === id))
+      .filter(Boolean)
+      .slice(0, 6),
+  );
 
   let recentlyAddedData = $derived(
     [...storage.catalog].sort((a, b) => {
@@ -80,35 +87,64 @@
 
 <Head />
 
-<div class="flex flex-col mt-28 gap-16">
-  <div class="flex flex-col gap-8 items-center">
-    <Logo onclick={handleRapidClick} class="logo w-20 h-20" />
-    <h1 class="text-6xl font-bold text-center">
-      Play instantly. <span class="text-muted">No downloads.</span>
-    </h1>
-    <p
-      class="text-center max-w-2xl h-18 flex items-center select-none"
-      onpointerup={(e) => (e.target.textContent = getMessage())}
+<div class="flex flex-col pt-4 gap-10">
+  <div class="px-4">
+    <div
+      class="bg-card border border-border rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]"
     >
-      <span>
-        Obsidian is your ultimate web-based <Obfuscate
-          class="pointer-events-none"
-          text="game"
-        ></Obfuscate> library. Dive into a massive collection of classic and modern
-        online <Obfuscate class="pointer-events-none" text="games"></Obfuscate>,
-        preserved Flash masterpieces, and emulated retro classics directly in
-        your browser.
-      </span>
-    </p>
-    <div class="flex gap-2">
-      <Button href="/library">
-        <Library size="16" />
-        <span>Your library</span>
-      </Button>
-      <Button variant="outline" href="/store">
-        <Store size="16" />
-        <span>Browse Store</span>
-      </Button>
+      <div class="p-8 flex flex-col justify-center gap-4">
+        <div class="flex items-center gap-4">
+          <Logo onclick={handleRapidClick} class="logo size-14 shrink-0" />
+          <h1 class="text-5xl font-bold">Obsidian</h1>
+        </div>
+        <p class="max-w-lg">
+          An <Obfuscate
+            class="pointer-events-none"
+            text="unblocked"
+          />{" "}<Obfuscate class="pointer-events-none" text="games" /> website with
+          full web ports, preserved Flash titles, and retro console emulators. Your
+          save data and playtime are stored locally.
+        </p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <Button href="/store">
+            <Store size="16" />
+            <span>Browse Store</span>
+          </Button>
+          <Button variant="outline" href="/library">
+            <Library size="16" />
+            <span>Your Library</span>
+          </Button>
+          <Button variant="outline" href="/emulation">
+            <Gamepad2 size="16" />
+            <span>Emulation</span>
+          </Button>
+        </div>
+      </div>
+      {#if heroGames.length > 0}
+        <div class="relative hidden lg:block overflow-hidden max-h-80">
+          <div class="grid grid-cols-3 gap-3 p-4">
+            {#each heroGames as item (item.id)}
+              <a
+                href={(storage.installed.includes(item.id)
+                  ? "/library/"
+                  : "/store/") + item.id}
+                class="aspect-2/3 rounded-lg border border-border overflow-hidden block"
+              >
+                <img
+                  draggable="false"
+                  loading="lazy"
+                  alt={item.title + " cover"}
+                  src={"/cdn/assets/assets/" + item.id + "/cover.webp"}
+                  class="w-full h-full object-cover"
+                />
+              </a>
+            {/each}
+          </div>
+          <div
+            class="pointer-events-none absolute inset-0 bg-linear-to-t from-card via-transparent to-transparent"
+          ></div>
+        </div>
+      {/if}
     </div>
   </div>
   <div>
@@ -117,6 +153,7 @@
       data={featuredData}
       buttons="store"
       link="/store/"
+      viewAll="/store"
     />
   </div>
   <NativeBanner />
@@ -128,14 +165,16 @@
       link="/store/"
       newBadge={true}
       row={true}
+      viewAll="/store"
     />
   </div>
   <Card class="flex-row items-center mx-4" size="sm">
     {#if pwa.installPrompt}
       <div class="flex-col gap-1">
-        <p>Play Obsidian anywhere</p>
+        <p class="font-medium">Install Obsidian as an app</p>
         <p class="text-sm text-muted">
-          Bypass the browser and launch games instantly.
+          Launch full-screen from your desktop or home screen without browser
+          tabs.
         </p>
       </div>
       <Button class="ml-auto" onclick={installApp}>
@@ -143,13 +182,14 @@
         <span>Install App</span>
       </Button>
     {:else}
-      <MessageSquare />
+      <MessageSquare class="shrink-0" />
       <div class="flex-col gap-1">
-        <p>Join the <Obfuscate text="TN"></Obfuscate> Community</p>
-        <p class="text-muted">
-          Request new <Obfuscate text="games"></Obfuscate>, report bugs,
-          participate in events, and hang out with other players in the <Obfuscate
-            text="TitaniumNetwork"
+        <p class="font-medium">
+          Join the <Obfuscate text="TN"></Obfuscate> Community
+        </p>
+        <p class="text-sm text-muted">
+          Request <Obfuscate text="games"></Obfuscate>, report bugs, or hang out
+          with other players in the <Obfuscate text="TitaniumNetwork"
           ></Obfuscate> Discord.
         </p>
       </div>

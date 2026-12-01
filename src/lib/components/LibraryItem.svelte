@@ -74,7 +74,9 @@
       {/each}
     </div>
     <div class="w-full">
-      <h1 class="text-6xl font-bold mb-4 sm:w-2/3">{data.currentData.title}</h1>
+      <h1 class="text-6xl font-bold mb-4 sm:w-2/3">
+        {data.currentData.title}
+      </h1>
       <div class="flex gap-2">
         <div class="flex gap-2">
           {#if storage.installed.includes(data.currentData.id)}
@@ -169,7 +171,7 @@
                 </AlertDialogTrigger>
                 <AlertDialogContent class="items-center text-center">
                   <div class="flex flex-col items-center gap-1.5">
-                    <p>Remove from Library?</p>
+                    <p class="font-medium">Remove from Library?</p>
                     <p class="text-sm text-muted">
                       This will permanently remove this <Obfuscate text="game"
                       ></Obfuscate>. All data and stats will be deleted.
@@ -181,8 +183,9 @@
                         variant="outline"
                         size="sm"
                         class="outline-none flex-1 justify-center bg-secondary"
-                        >Cancel</Button
                       >
+                        Cancel
+                      </Button>
                     </AlertDialogClose>
                     <Button
                       size="sm"
@@ -190,8 +193,10 @@
                       onclick={() =>
                         storage.uninstall(data.currentData.id) &
                         optionsMenu.hidePopover() &
-                        goto("/library")}>Remove</Button
+                        goto("/library")}
                     >
+                      Remove
+                    </Button>
                   </div>
                 </AlertDialogContent>
               </AlertDialog>
@@ -211,23 +216,23 @@
         <div class="flex gap-2 ml-auto overflow-x-auto overflow-y-hidden">
           <Button variant="outline" class="whitespace-nowrap cursor-default">
             <Clock size="16" />
-            <span
-              >{storage.playTime[data.currentData.id]?.lastPlayed
+            <span>
+              {storage.playTime[data.currentData.id]?.lastPlayed
                 ? formatLastPlayed(
                     storage.playTime[data.currentData.id]?.lastPlayed,
                   )
-                : "Never Played"}</span
-            >
+                : "Never Played"}
+            </span>
           </Button>
           <Button variant="outline" class="whitespace-nowrap cursor-default">
             <ChartPie size="16" />
-            <span
-              >{storage.playTime[data.currentData.id]?.playTime
+            <span>
+              {storage.playTime[data.currentData.id]?.playTime
                 ? formatPlaytime(
                     storage.playTime[data.currentData.id]?.playTime,
                   )
-                : "No Playtime"}</span
-            >
+                : "No Playtime"}
+            </span>
           </Button>
           <Button variant="outline" class="whitespace-nowrap cursor-default">
             <User size="16" />
@@ -242,11 +247,11 @@
           {#if data.currentData.emulator}
             <Button variant="outline" class="whitespace-nowrap cursor-default">
               <Gamepad size="16" />
-              <span
-                >{emulators.filter(
+              <span>
+                {emulators.filter(
                   (emu) => emu.id === data.currentData.emulator,
-                )[0].title}</span
-              >
+                )[0].title}
+              </span>
             </Button>
           {/if}
         </div>
@@ -258,9 +263,9 @@
   </div>
   {#if data.currentData.collection}
     <div class="flex flex-col gap-2 ml-4">
-      <p>
+      <h2 class="text-lg font-semibold">
         {collections[data.currentData.collection].title} Collection
-      </p>
+      </h2>
       <div class="flex flex-wrap gap-2">
         {#each collectionData as item (item.id)}
           {@const itemInstalled = storage.installed.includes(item.id)}
@@ -279,8 +284,9 @@
                     class="size-8 rounded-sm"
                     src={"/cdn/assets/assets/" + item.id + "/icon.webp"}
                   />
-                  <span class="overflow-hidden text-ellipsis">{item.title}</span
-                  >
+                  <span class="overflow-hidden text-ellipsis">
+                    {item.title}
+                  </span>
                 </div>
               </a>
             </ContextMenuTrigger>
@@ -299,7 +305,7 @@
                   </AlertDialogTrigger>
                   <AlertDialogContent class="items-center text-center">
                     <div class="flex flex-col items-center gap-1.5">
-                      <p>Remove from Library?</p>
+                      <p class="font-medium">Remove from Library?</p>
                       <p class="text-sm text-muted">
                         This will permanently remove this <Obfuscate text="game"
                         ></Obfuscate>. All data and stats will be deleted.
@@ -311,8 +317,9 @@
                           variant="outline"
                           size="sm"
                           class="outline-none flex-1 justify-center bg-secondary"
-                          >Cancel</Button
                         >
+                          Cancel
+                        </Button>
                       </AlertDialogClose>
                       <Button
                         size="sm"
@@ -323,8 +330,10 @@
                           }
 
                           storage.uninstall(item.id);
-                        }}>Remove</Button
+                        }}
                       >
+                        Remove
+                      </Button>
                     </div>
                   </AlertDialogContent>
                 </AlertDialog>

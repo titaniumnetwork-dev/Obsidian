@@ -1,7 +1,7 @@
 export const themes = [
   {
     name: "Dark",
-    primary: "#171717",
+    primary: "#151515",
   },
   {
     name: "Light",

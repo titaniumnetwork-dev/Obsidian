@@ -18,7 +18,7 @@
 <div class="grid grid-cols-2 gap-4">
   <Card size="sm" class="flex-row justify-between">
     <div>
-      <p>Collapsed</p>
+      <p class="font-medium">Collapsed</p>
       <p class="text-sm text-muted">
         Choose between the full sidebar or a compact layout
       </p>
@@ -32,7 +32,7 @@
   </Card>
   <Card size="sm">
     <div>
-      <p>Sort</p>
+      <p class="font-medium">Sort</p>
       <p class="text-sm text-muted">
         Change the sort order of the items in the sidebar
       </p>

@@ -9,8 +9,8 @@
 <Head title="DMCA Takedown" />
 
 <div class="p-4 flex flex-col gap-4 text-sm">
-  <div class="flex flex-col">
-    <p class="text-base">DMCA Takedown</p>
+  <div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-semibold">DMCA Takedown</h1>
     <p class="text-muted">
       Last updated on {updated.toLocaleDateString("en-US", {
         month: "long",
@@ -25,7 +25,9 @@
     Act (DMCA), we will respond promptly to notices of alleged infringement that
     are reported to our designated copyright agent.
   </p>
-  <p class="text-base">1. Filing a DMCA Notice of Infringement</p>
+  <h2 class="text-base font-semibold pt-2">
+    1. Filing a DMCA Notice of Infringement
+  </h2>
   <p>
     If you are a copyright owner or an agent thereof, and you believe that any
     content hosted on our site (such as web <Obfuscate text="games"></Obfuscate> or
@@ -65,7 +67,7 @@
       owner of an exclusive right that is allegedly infringed.
     </li>
   </ul>
-  <p class="text-base">2. Submitting a Counter-Notice</p>
+  <h2 class="text-base font-semibold pt-2">2. Submitting a Counter-Notice</h2>
   <p>
     If you believe that your content was removed (or to which access was
     disabled) by mistake or misidentification, you may send a counter-notice
@@ -84,19 +86,21 @@
     </li>
     <li>Your name, address, telephone number, and email address.</li>
   </ul>
-  <p class="text-base">3. Repeat Infringer Policy</p>
+  <h2 class="text-base font-semibold pt-2">3. Repeat Infringer Policy</h2>
   <p>
     In accordance with the DMCA and other applicable law, we have adopted a
     policy of terminating, in appropriate circumstances and at our sole
     discretion, accounts of users or content providers who are deemed to be
     repeat infringers.
   </p>
-  <p class="text-base">4. Contact Our Designated Agent</p>
+  <h2 class="text-base font-semibold pt-2">4. Contact Our Designated Agent</h2>
   <p>
     To submit a DMCA notice or counter-notice, please send the required
     information to our designated copyright agent at <a
       class="hover:underline"
-      href={"mailto:" + links.email}>{links.email}</a
-    >.
+      href={"mailto:" + links.email}
+    >
+      {links.email}
+    </a>.
   </p>
 </div>

@@ -162,10 +162,8 @@
         {:else}
           <Tags size="16" />
           <span>
-            {tagFilter.length > 1
-              ? tagFilter.length + " Tags"
-              : tagFilter[0]}</span
-          >
+            {tagFilter.length > 1 ? tagFilter.length + " Tags" : tagFilter[0]}
+          </span>
           <ChevronDown size="16" />
         {/if}
       </summary>
@@ -236,41 +234,45 @@
   </div>
   <div class="flex gap-2">
     <div
-      class="bg-input/30 flex items-center p-1 h-9 rounded-lg text-sm border border-input gap-1"
+      class="bg-card flex items-center p-1 h-9 rounded-lg text-sm border border-input gap-1"
     >
       <button
         onclick={() => ((sortCategory = "all"), removeURLParam("category"))}
         data-active={sortCategory === "all"}
-        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
-        >All</button
+        class="h-full flex items-center text-muted hover:text-foreground data-[active=true]:bg-secondary data-[active=true]:text-foreground transition-colors rounded-md px-2 cursor-pointer"
       >
+        All
+      </button>
       <button
         onclick={() => (
           (sortCategory = "HTML"),
           setURLParam("category", "HTML")
         )}
         data-active={sortCategory === "HTML"}
-        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
-        >HTML</button
+        class="h-full flex items-center text-muted hover:text-foreground data-[active=true]:bg-secondary data-[active=true]:text-foreground transition-colors rounded-md px-2 cursor-pointer"
       >
+        HTML
+      </button>
       <button
         onclick={() => (
           (sortCategory = "Flash"),
           setURLParam("category", "Flash")
         )}
         data-active={sortCategory === "Flash"}
-        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
-        >Flash</button
+        class="h-full flex items-center text-muted hover:text-foreground data-[active=true]:bg-secondary data-[active=true]:text-foreground transition-colors rounded-md px-2 cursor-pointer"
       >
+        Flash
+      </button>
       <button
         onclick={() => (
           (sortCategory = "Emulation"),
           setURLParam("category", "Emulation")
         )}
         data-active={sortCategory === "Emulation"}
-        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
-        >Emulation</button
+        class="h-full flex items-center text-muted hover:text-foreground data-[active=true]:bg-secondary data-[active=true]:text-foreground transition-colors rounded-md px-2 cursor-pointer"
       >
+        Emulation
+      </button>
     </div>
     <details
       class="relative bg-input/30 rounded-lg border border-input h-9"
@@ -353,7 +355,7 @@
   {#if !storage.libraryModeDismissed}
     <Card class="flex-row items-center mx-4 mb-4" size="sm">
       <div class="flex-col gap-1">
-        <p>Library Mode</p>
+        <p class="font-medium">Library Mode</p>
         <p class="text-sm text-muted">
           Hide the home page and jump straight into your <Obfuscate
             text="games!"
@@ -385,7 +387,7 @@
   <div class="flex flex-col gap-4 h-full w-full justify-center items-center">
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <SearchX class="mb-2" size="32" />
-      <p class="text-sm text-center">No results found</p>
+      <p class="text-base font-medium text-center">No results found</p>
       <p class="text-muted text-sm text-center text-balance">
         Try checking for typos or adjusting your search terms. Can't find what
         you're looking for?
@@ -401,7 +403,7 @@
   <div class="flex flex-col gap-4 h-full w-full justify-center items-center">
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <Ghost class="mb-2" size="32" />
-      <p class="text-sm">Nothing in your library</p>
+      <p class="text-base font-medium text-center">Nothing in your library</p>
       <p class="text-muted text-sm text-center text-balance">
         It looks a little quiet here. Browse the store to discover your next
         favorite <Obfuscate text="game"></Obfuscate> and start building your collection.

@@ -249,49 +249,49 @@
       </div>
     </div>
     <div class="flex flex-col px-4 gap-4">
-      <p class="flex items-center">Genres</p>
+      <h2 class="text-lg font-semibold flex items-center">Genres</h2>
       <div class="flex gap-4">
         <a
           href="/store/tag/Action"
           class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Sword />
-          <p>Action</p>
+          <p class="font-medium">Action</p>
         </a>
         <a
           href="/store/tag/Puzzle"
           class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Puzzle />
-          <p>Puzzle</p>
+          <p class="font-medium">Puzzle</p>
         </a>
         <a
           href="/store/tag/Shooter"
           class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Crosshair />
-          <p>Shooter</p>
+          <p class="font-medium">Shooter</p>
         </a>
         <a
           href="/store/tag/Racing"
           class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <CarFront />
-          <p>Racing</p>
+          <p class="font-medium">Racing</p>
         </a>
         <a
           href="/store/tag/Horror"
           class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Ghost />
-          <p>Horror</p>
+          <p class="font-medium">Horror</p>
         </a>
         <a
           href="/store/tag/Arcade"
           class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Zap />
-          <p>Arcade</p>
+          <p class="font-medium">Arcade</p>
         </a>
       </div>
     </div>
@@ -312,7 +312,7 @@
     />
     <Card class="flex-row items-center mx-4" size="sm">
       <div class="flex-col gap-1">
-        <p>Not sure what to play?</p>
+        <p class="font-medium">Not sure what to play?</p>
         <p class="text-sm text-muted">
           Roll the dice and jump into a random <Obfuscate text="game"
           ></Obfuscate> from the catalog.
@@ -477,7 +477,7 @@
   <div class="flex flex-col gap-4 h-full w-full justify-center items-center">
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <SearchX class="mb-2" size="32" />
-      <p class="text-sm text-center">No results found</p>
+      <p class="text-base font-medium text-center">No results found</p>
       <p class="text-muted text-sm text-center text-balance">
         Try checking for typos or adjusting your search terms. Join our Discord
         server to request a <Obfuscate text="game"></Obfuscate>.

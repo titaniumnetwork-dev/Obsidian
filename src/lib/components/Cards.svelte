@@ -43,14 +43,18 @@
     {#if title}
       {#if viewAll}
         <div class="flex items-center justify-between gap-2">
-          <p class="flex items-center">{title}</p>
+          <h2 class="text-lg font-semibold flex items-center">
+            {title}
+          </h2>
           <Button variant="link" href={viewAll}>
             <span>View All</span>
             <ChevronRight size="16" />
           </Button>
         </div>
       {:else}
-        <p class="flex items-center">{title}</p>
+        <h2 class="text-lg font-semibold flex items-center">
+          {title}
+        </h2>
       {/if}
     {/if}
     <div

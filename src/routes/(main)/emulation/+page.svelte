@@ -63,8 +63,10 @@
       variant="outline"
       onclick={() => ((filterCompany = ""), removeURLParam("company"))}
       data-active={filterCompany === ""}
-      class="data-[active=true]:bg-secondary">All</Button
+      class="data-[active=true]:bg-secondary"
     >
+      All
+    </Button>
     {#each companies as company}
       <Button
         variant="outline"
@@ -73,8 +75,10 @@
           setURLParam("company", company)
         )}
         data-active={filterCompany === company}
-        class="data-[active=true]:bg-secondary">{company}</Button
+        class="data-[active=true]:bg-secondary"
       >
+        {company}
+      </Button>
     {/each}
   </div>
 </div>
@@ -91,7 +95,9 @@
           <item.icon class="size-3/5" />
         </div>
         <div class="flex flex-col">
-          <span>{item.shortTitle || item.title}</span>
+          <span class="font-medium truncate">
+            {item.shortTitle || item.title}
+          </span>
           <span class="text-xs text-muted">{item.company}</span>
         </div>
       </a>
@@ -102,7 +108,7 @@
   <div class="flex flex-col gap-4 h-full w-full justify-center items-center">
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <SearchX class="mb-2" size="32" />
-      <p class="text-sm text-center">No results found</p>
+      <p class="text-base font-medium text-center">No results found</p>
       <p class="text-muted text-sm text-center text-balance">
         Try checking for typos or adjusting your search terms. Join our Discord
         server to request an emulator.

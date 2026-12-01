@@ -17,7 +17,7 @@
 <div class="grid grid-cols-2 gap-4">
   <Card size="sm" class="flex-row justify-between">
     <div>
-      <p>Library Mode</p>
+      <p class="font-medium">Library Mode</p>
       <p class="text-sm text-muted">Make the library page the home page</p>
     </div>
     <Switch
@@ -28,7 +28,7 @@
   </Card>
   <Card size="sm">
     <div>
-      <p>Aspect Ratio</p>
+      <p class="font-medium">Aspect Ratio</p>
       <p class="text-sm text-muted">
         Change the size in which the <Obfuscate text="game"></Obfuscate> is rendered
       </p>
@@ -56,7 +56,7 @@
   </Card>
   <Card size="sm">
     <div>
-      <p><Obfuscate text="Game"></Obfuscate> Controls</p>
+      <p class="font-medium"><Obfuscate text="Game"></Obfuscate> Controls</p>
       <p class="text-sm text-muted">
         Change the in <Obfuscate text="game"></Obfuscate> controls style
       </p>
@@ -91,7 +91,7 @@
   </Card>
   <Card size="sm">
     <div>
-      <p>Launch Mode</p>
+      <p class="font-medium">Launch Mode</p>
       <p class="text-sm text-muted">
         Open <Obfuscate text="games"></Obfuscate> in a new tab or stay in the current
         tab. Useful for <Obfuscate text="proxying"></Obfuscate> Obsidian.
@@ -119,7 +119,7 @@
   {#if isAdDomain()}
     <Card size="sm" class="flex-row justify-between">
       <div>
-        <p>Show Ads</p>
+        <p class="font-medium">Show Ads</p>
         <p class="text-sm text-muted">Support Obsidian by showing ads</p>
       </div>
       <Switch

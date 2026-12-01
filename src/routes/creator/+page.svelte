@@ -201,7 +201,7 @@
         >
           <Logo class="size-5" />
         </Button>
-        <p class="text-sm">
+        <p class="text-sm font-medium">
           <Obfuscate text="Game"></Obfuscate> Creator
         </p>
       </div>
@@ -277,20 +277,23 @@
         onclick={() => (type = "HTML")}
         data-active={type === "HTML"}
         class="h-full flex items-center justify-center data-[active=true]:bg-input transition-colors rounded-md px-2 cursor-pointer"
-        >HTML</button
       >
+        HTML
+      </button>
       <button
         onclick={() => (type = "Flash")}
         data-active={type === "Flash"}
         class="h-full flex items-center justify-center data-[active=true]:bg-input transition-colors rounded-md px-2 cursor-pointer"
-        >Flash</button
       >
+        Flash
+      </button>
       <button
         onclick={() => (type = "Emulation")}
         data-active={type === "Emulation"}
         class="h-full flex items-center justify-center data-[active=true]:bg-input transition-colors rounded-md px-2 cursor-pointer"
-        >Emulation</button
       >
+        Emulation
+      </button>
     </div>
     {#if type === "HTML"}
       <Input bind:value={path} placeholder="Index file path" />
@@ -499,7 +502,9 @@
             {/each}
           </div>
           <div class="w-full">
-            <h1 class="text-6xl font-bold mb-4 sm:w-2/3">{title || "Title"}</h1>
+            <h1 class="text-6xl font-bold mb-4 sm:w-2/3">
+              {title || "Title"}
+            </h1>
             <div class="flex gap-2">
               <div class="flex gap-2">
                 <Button class="w-42 justify-center rounded-full cursor-default">
@@ -560,10 +565,9 @@
                     class="whitespace-nowrap cursor-default"
                   >
                     <Gamepad size="16" />
-                    <span
-                      >{emulators.filter((emu) => emu.id === emulator)[0]
-                        .title}</span
-                    >
+                    <span>
+                      {emulators.filter((emu) => emu.id === emulator)[0].title}
+                    </span>
                   </Button>
                 {/if}
               </div>

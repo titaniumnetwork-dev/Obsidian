@@ -80,7 +80,7 @@
             </AlertDialogTrigger>
             <AlertDialogContent class="items-center text-center">
               <div class="flex flex-col items-center gap-1.5">
-                <p>Remove from Library?</p>
+                <p class="font-medium">Remove from Library?</p>
                 <p class="text-sm text-muted">
                   This will permanently remove this <Obfuscate text="game"
                   ></Obfuscate>. All data and stats will be deleted.
@@ -92,8 +92,9 @@
                     variant="outline"
                     size="sm"
                     class="outline-none flex-1 justify-center bg-secondary"
-                    >Cancel</Button
                   >
+                    Cancel
+                  </Button>
                 </AlertDialogClose>
                 <Button
                   size="sm"
@@ -104,8 +105,10 @@
                     }
 
                     storage.uninstall(data.id);
-                  }}>Remove</Button
+                  }}
                 >
+                  Remove
+                </Button>
               </div>
             </AlertDialogContent>
           </AlertDialog>
@@ -151,7 +154,7 @@
           </AlertDialogTrigger>
           <AlertDialogContent class="items-center text-center">
             <div class="flex flex-col items-center gap-1.5">
-              <p>Remove from Library?</p>
+              <p class="font-medium">Remove from Library?</p>
               <p class="text-sm text-muted">
                 This will permanently remove this <Obfuscate text="game"
                 ></Obfuscate>. All data and stats will be deleted.
@@ -163,8 +166,9 @@
                   variant="outline"
                   size="sm"
                   class="outline-none flex-1 justify-center bg-secondary"
-                  >Cancel</Button
                 >
+                  Cancel
+                </Button>
               </AlertDialogClose>
               <Button
                 size="sm"
@@ -175,8 +179,10 @@
                   }
 
                   storage.uninstall(data.id);
-                }}>Remove</Button
+                }}
               >
+                Remove
+              </Button>
             </div>
           </AlertDialogContent>
         </AlertDialog>
@@ -189,7 +195,7 @@
     <div class="flex">
       <a
         href={storeLink}
-        class="text-nowrap overflow-hidden text-ellipsis text-sm cursor-pointer pr-2 flex-1"
+        class="text-nowrap overflow-hidden text-ellipsis text-sm font-medium cursor-pointer pr-2 flex-1"
       >
         {data.title}
       </a>
@@ -265,9 +271,9 @@
       </div>
     </div>
     {#if storage.settings.cards === "showcase"}
-      <a href={storeLink} class="text-xs text-muted no-underline truncate"
-        >{data.developer}</a
-      >
+      <a href={storeLink} class="text-xs text-muted no-underline truncate">
+        {data.developer}
+      </a>
     {/if}
   </div>
 </div>

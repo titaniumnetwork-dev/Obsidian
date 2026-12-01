@@ -137,7 +137,7 @@
   <Card size="sm">
     <div class="flex justify-between">
       <div>
-        <p>Themes</p>
+        <p class="font-medium">Themes</p>
         <p class="text-sm text-muted">Change the look of Obsidian</p>
       </div>
       {#if !storage.hiddenThemes.includes("Truffle")}
@@ -170,7 +170,9 @@
     </div>
     {#if storage.hiddenThemes.length > 0}
       <div>
-        <p>Hidden Themes ({unlockedHiddenThemes}/{allHiddenThemes})</p>
+        <p class="font-medium">
+          Hidden Themes ({unlockedHiddenThemes}/{allHiddenThemes})
+        </p>
         <p class="text-sm text-muted">
           Search around the site for these secret themes
         </p>
@@ -197,7 +199,7 @@
   </Card>
   <Card size="sm">
     <div>
-      <p>Cards</p>
+      <p class="font-medium">Cards</p>
       <p class="text-sm text-muted">Change the card style to your liking</p>
     </div>
     <div class="grid grid-cols-3 gap-2">
@@ -251,7 +253,7 @@
   </Card>
   <Card size="sm">
     <div>
-      <p>Rounding</p>
+      <p class="font-medium">Rounding</p>
       <p class="text-sm text-muted">Change the rounding of everything</p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -269,7 +271,7 @@
   </Card>
   <Card size="sm">
     <div>
-      <p>Custom CSS</p>
+      <p class="font-medium">Custom CSS</p>
       <p class="text-sm text-muted">Ultimate customizability</p>
     </div>
     <div

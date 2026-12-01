@@ -73,7 +73,7 @@
 <div class="grid grid-cols-2 gap-4">
   <Card size="sm">
     <div>
-      <p>Tab Mask</p>
+      <p class="font-medium">Tab Mask</p>
       <p class="text-sm text-muted">Disguise your tab</p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -122,7 +122,7 @@
   </Card>
   <Card size="sm" class="flex-row justify-between">
     <div>
-      <p>Auto Mask</p>
+      <p class="font-medium">Auto Mask</p>
       <p class="text-sm text-muted">Apply tab masking on another website</p>
     </div>
     <Switch
@@ -134,7 +134,7 @@
   </Card>
   <Card size="sm">
     <div>
-      <p>Panic Key</p>
+      <p class="font-medium">Panic Key</p>
       <p class="text-sm text-muted">Quickly redirect to another website</p>
     </div>
     <div class="flex gap-2">
@@ -163,7 +163,7 @@
   </Card>
   <Card size="sm" class="flex-row justify-between">
     <div>
-      <p>Close Prevention</p>
+      <p class="font-medium">Close Prevention</p>
       <p class="text-sm text-muted">Prevent the tab from being closed</p>
     </div>
     <Switch
@@ -175,7 +175,7 @@
   </Card>
   <Card size="sm" class="flex-row justify-between">
     <div>
-      <p>about:blank Cloak</p>
+      <p class="font-medium">about:blank Cloak</p>
       <p class="text-sm text-muted">Open Obsidian in an about:blank window</p>
     </div>
     <Button variant="outline" onclick={aboutBlankCloak}>Open</Button>

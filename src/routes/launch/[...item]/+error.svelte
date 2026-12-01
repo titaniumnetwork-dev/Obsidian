@@ -1,11 +1,11 @@
 <script>
-  import { page } from "$app/state";
   import ErrorGame from "#lib/components/ErrorGame.svelte";
   import Footer from "#lib/components/Footer.svelte";
   import Head from "#lib/components/Head.svelte";
   import Sidebar from "#lib/components/Sidebar.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import { storage } from "#lib/storage.svelte";
+  import { page } from "$app/state";
   import { ArrowLeft, Home } from "@lucide/svelte";
 </script>
 
@@ -15,7 +15,7 @@
 <div class="w-full overflow-auto flex flex-col">
   <div class="flex flex-col gap-4 items-center my-8">
     <ErrorGame />
-    <h1 class="text-4xl font-bold">
+    <h1 class="text-2xl font-semibold">
       {page.status === 404 ? "Page Not Found" : "An Error Occurred"}
     </h1>
     <p>Message: {page.error?.message}</p>
