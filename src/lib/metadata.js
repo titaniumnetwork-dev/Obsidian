@@ -22,7 +22,7 @@ export async function getMetaDataForRoute(pathSegments, url, platform) {
   return {
     title: "Obsidian",
     description:
-      "Obsidian is your ultimate web-based game library. Dive into a massive collection of classic and modern online games, preserved Flash masterpieces, and emulated retro classics directly in your browser.",
+      "An unblocked games website with full web ports, preserved Flash titles, and retro console emulators. Your save data and playtime are stored locally.",
     image: `${origin}/assets/logo-512.png`,
   };
 }
