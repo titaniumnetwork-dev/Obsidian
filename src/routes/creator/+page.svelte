@@ -2,12 +2,6 @@
   import Logo from "#lib/assets/logo.svelte";
   import Footer from "#lib/components/Footer.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Obfuscate from "#lib/components/Obfuscate.svelte";
-  import Button from "#lib/components/ui/Button.svelte";
-  import Input from "#lib/components/ui/Input.svelte";
-  import Textarea from "#lib/components/ui/Textarea.svelte";
-  import { emulators } from "#lib/emulators";
-  import { storage } from "#lib/storage.svelte";
   import {
     ChartPie,
     Check,
@@ -19,12 +13,17 @@
     Gamepad,
     Play,
     RefreshCcw,
-    Share,
+    ShareNodes,
     Tag,
-    Tags,
     Upload,
     User,
-  } from "@lucide/svelte";
+  } from "#lib/components/icons";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
+  import Button from "#lib/components/ui/Button.svelte";
+  import Input from "#lib/components/ui/Input.svelte";
+  import Textarea from "#lib/components/ui/Textarea.svelte";
+  import { emulators } from "#lib/emulators";
+  import { storage } from "#lib/storage.svelte";
   import JSZip from "jszip";
 
   let title = $state("");
@@ -220,13 +219,13 @@
         class="flex gap-1.5 cursor-pointer text-sm justify-center items-center h-full select-none px-2"
       >
         {#if tags.length === 0}
-          <Tags size="16" />
+          <Tag size="16" />
           <span>Select Tags</span>
           <ChevronDown size="16" />
         {:else if allTagsSelected}
-          <Tags size="16" />
+          <Tag size="16" />
         {:else}
-          <Tags size="16" />
+          <Tag size="16" />
           <span> {tags.length > 1 ? tags.length + " Tags" : tags[0]}</span>
           <ChevronDown size="16" />
         {/if}
@@ -508,7 +507,7 @@
             <div class="flex gap-2">
               <div class="flex gap-2">
                 <Button class="w-42 justify-center rounded-full cursor-default">
-                  <Play size="16" />
+                  <Play size="20" />
                   <span>Play</span>
                 </Button>
                 <Button
@@ -517,7 +516,7 @@
                   aria-label="Share"
                   class="rounded-full cursor-default"
                 >
-                  <Share size="16" />
+                  <ShareNodes size="16" />
                 </Button>
                 <Button
                   variant="outline"

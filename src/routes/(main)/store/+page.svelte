@@ -5,15 +5,6 @@
 <script>
   import { collections } from "#lib/collections.js";
   import Cards from "#lib/components/Cards.svelte";
-  import NativeBanner from "#lib/components/NativeBanner.svelte";
-  import Obfuscate from "#lib/components/Obfuscate.svelte";
-  import Button from "#lib/components/ui/Button.svelte";
-  import Card from "#lib/components/ui/Card.svelte";
-  import { carousel, featured } from "#lib/featured.js";
-  import { links } from "#lib/links";
-  import { storage } from "#lib/storage.svelte.js";
-  import { goto } from "$app/navigation";
-  import { SiDiscord } from "@icons-pack/svelte-simple-icons";
   import {
     CarFront,
     Check,
@@ -29,7 +20,16 @@
     SearchX,
     Sword,
     Zap,
-  } from "@lucide/svelte";
+  } from "#lib/components/icons";
+  import NativeBanner from "#lib/components/NativeBanner.svelte";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
+  import Button from "#lib/components/ui/Button.svelte";
+  import Card from "#lib/components/ui/Card.svelte";
+  import { carousel, featured } from "#lib/featured.js";
+  import { links } from "#lib/links";
+  import { storage } from "#lib/storage.svelte.js";
+  import { goto } from "$app/navigation";
+  import { SiDiscord } from "@icons-pack/svelte-simple-icons";
   import { getContext } from "svelte";
 
   let searchQuery = getContext("searchQuery");

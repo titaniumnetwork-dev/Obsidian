@@ -1,5 +1,5 @@
 <script>
-  import { Search, X } from "@lucide/svelte";
+  import { Search, X } from "#lib/components/icons";
   import { getContext, tick } from "svelte";
   import InputGroup from "./InputGroup.svelte";
   import InputGroupAddon from "./InputGroupAddon.svelte";

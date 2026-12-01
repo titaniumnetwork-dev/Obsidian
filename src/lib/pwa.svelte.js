@@ -1,6 +1,6 @@
+import { BadgeCheck } from "#lib/components/icons";
 import { storage } from "#lib/storage.svelte";
 import { goto } from "$app/navigation";
-import { BadgeCheck } from "@lucide/svelte";
 import { toast } from "svelte-sonner";
 
 export const pwa = $state({

@@ -2,11 +2,11 @@
   import ErrorGame from "#lib/components/ErrorGame.svelte";
   import Footer from "#lib/components/Footer.svelte";
   import Head from "#lib/components/Head.svelte";
+  import { ArrowLeft, Home } from "#lib/components/icons";
   import Sidebar from "#lib/components/Sidebar.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import { storage } from "#lib/storage.svelte";
   import { page } from "$app/state";
-  import { ArrowLeft, Home } from "@lucide/svelte";
 </script>
 
 <Head title={page.status === 404 ? "Page Not Found" : "An Error Occurred"} />

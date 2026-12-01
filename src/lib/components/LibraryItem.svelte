@@ -1,9 +1,5 @@
 <script>
   import { collections } from "#lib/collections";
-  import { emulators } from "#lib/emulators";
-  import { formatLastPlayed, formatPlaytime } from "#lib/formatUtils";
-  import { storage } from "#lib/storage.svelte.js";
-  import { goto } from "$app/navigation";
   import {
     ChartPie,
     Check,
@@ -14,13 +10,17 @@
     Pause,
     Play,
     Plus,
-    Share,
+    ShareNodes,
     Star,
     Tag,
     Trash,
     User,
     X,
-  } from "@lucide/svelte";
+  } from "#lib/components/icons";
+  import { emulators } from "#lib/emulators";
+  import { formatLastPlayed, formatPlaytime } from "#lib/formatUtils";
+  import { storage } from "#lib/storage.svelte.js";
+  import { goto } from "$app/navigation";
   import Obfuscate from "./Obfuscate.svelte";
   import AlertDialog from "./ui/AlertDialog.svelte";
   import AlertDialogClose from "./ui/AlertDialogClose.svelte";
@@ -85,7 +85,7 @@
                 onclick={() => storage.resumeActive(data.currentData.id)}
                 class="w-42 justify-center rounded-full"
               >
-                <Pause size="16" />
+                <Pause size="20" />
                 <span>Resume</span>
               </Button>
               <Button
@@ -103,9 +103,9 @@
                 class="w-42 justify-center rounded-full"
               >
                 {#if data.currentData.id === "db2fd199-a687-4055-818b-6aac58f4f070"}
-                  <Cookie size="16" />
+                  <Cookie size="20" />
                 {:else}
-                  <Play size="16" />
+                  <Play size="20" />
                 {/if}
                 <span>Play</span>
               </Button>
@@ -121,7 +121,7 @@
                 })}
               class="rounded-full"
             >
-              <Share size="16" />
+              <ShareNodes size="16" />
             </Button>
             <Button
               variant="outline"
@@ -146,7 +146,7 @@
                     optionsMenu.hidePopover()}
                   class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
                 >
-                  <Star size="16" class="fill-foreground" />
+                  <Star size="16" variant="solid" />
                   <span>Remove Favorite</span>
                 </button>
               {:else}
@@ -208,7 +208,7 @@
                 goto("/library/" + data.currentData.id)}
               class="w-42 justify-center rounded-full"
             >
-              <Plus size="16" />
+              <Plus size="20" />
               <span>Add to Library</span>
             </Button>
           {/if}

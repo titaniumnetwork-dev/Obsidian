@@ -2,6 +2,14 @@
   import Logo from "#lib/assets/logo.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import Head from "#lib/components/Head.svelte";
+  import {
+    Download,
+    Gamepad,
+    Library,
+    MessageSquare,
+    Sparkles,
+    Store,
+  } from "#lib/components/icons";
   import NativeBanner from "#lib/components/NativeBanner.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
@@ -12,14 +20,6 @@
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
-  import {
-    Download,
-    Gamepad2,
-    Library,
-    MessageSquare,
-    Sparkles,
-    Store,
-  } from "@lucide/svelte";
   import { toast } from "svelte-sonner";
   let { data } = $props();
 
@@ -115,7 +115,7 @@
             <span>Your Library</span>
           </Button>
           <Button variant="outline" href="/emulation">
-            <Gamepad2 size="16" />
+            <Gamepad size="16" />
             <span>Emulation</span>
           </Button>
         </div>

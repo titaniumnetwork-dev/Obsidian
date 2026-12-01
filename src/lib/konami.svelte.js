@@ -1,5 +1,5 @@
+import { Sparkles } from "#lib/components/icons";
 import { goto } from "$app/navigation";
-import { Sparkles } from "@lucide/svelte";
 import { toast } from "svelte-sonner";
 import { storage } from "./storage.svelte";
 

@@ -1,4 +1,5 @@
 <script>
+  import { Key, Sparkles } from "#lib/components/icons";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
   import { storage } from "#lib/storage.svelte";
@@ -8,7 +9,6 @@
   import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
   import { EditorView } from "@codemirror/view";
   import { tags as t } from "@lezer/highlight";
-  import { Key, Sparkles } from "@lucide/svelte";
   import { color } from "@uiw/codemirror-extensions-color";
   import CodeMirror from "svelte-codemirror-editor";
   import { toast } from "svelte-sonner";

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Smartphone } from "@lucide/svelte";
+  import { Smartphone } from "#lib/components/icons";
 
   let { children } = $props();
 

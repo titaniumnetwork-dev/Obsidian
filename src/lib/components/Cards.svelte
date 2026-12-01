@@ -1,6 +1,6 @@
 <script>
+  import { ChevronRight } from "#lib/components/icons";
   import { storage } from "#lib/storage.svelte.js";
-  import { ChevronRight } from "@lucide/svelte";
   import Card from "./Card.svelte";
   import Button from "./ui/Button.svelte";
 

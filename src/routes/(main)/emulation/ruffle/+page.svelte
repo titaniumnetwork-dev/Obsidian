@@ -1,8 +1,8 @@
 <script>
   import Head from "#lib/components/Head.svelte";
+  import { Maximize, RotateCw, Upload, X } from "#lib/components/icons";
   import { emulators } from "#lib/emulators.js";
   import { storage } from "#lib/storage.svelte.js";
-  import { Maximize, RotateCw, Upload, X } from "@lucide/svelte";
 
   let frame = $state();
   let uploadButton = $state();

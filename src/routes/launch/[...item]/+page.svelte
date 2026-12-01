@@ -1,11 +1,5 @@
 <script>
   import Head from "#lib/components/Head.svelte";
-  import KenneyGamepadIcon from "#lib/components/KenneyGamepadIcon.svelte";
-  import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
-  import Button from "#lib/components/ui/Button.svelte";
-  import { emulators } from "#lib/emulators.js";
-  import { storage } from "#lib/storage.svelte.js";
-  import { goto } from "$app/navigation";
   import {
     Check,
     ChevronRight,
@@ -23,7 +17,13 @@
     Trash,
     Video,
     X,
-  } from "@lucide/svelte";
+  } from "#lib/components/icons";
+  import KenneyGamepadIcon from "#lib/components/KenneyGamepadIcon.svelte";
+  import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
+  import Button from "#lib/components/ui/Button.svelte";
+  import { emulators } from "#lib/emulators.js";
+  import { storage } from "#lib/storage.svelte.js";
+  import { goto } from "$app/navigation";
   import { untrack } from "svelte";
 
   let { data } = $props();

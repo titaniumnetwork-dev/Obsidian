@@ -1,7 +1,7 @@
 <script>
-  import { goto } from "$app/navigation";
+  import { AppWindow, Snail, Sparkles } from "#lib/components/icons";
   import { storage } from "#lib/storage.svelte";
-  import { AppWindow, Snail, Sparkles } from "@lucide/svelte";
+  import { goto } from "$app/navigation";
   import { toast } from "svelte-sonner";
 
   let isPlaying = $state(false);

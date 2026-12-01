@@ -1,7 +1,15 @@
 <script>
+  import {
+    Check,
+    Pause,
+    Play,
+    Plus,
+    Star,
+    Trash,
+    X,
+  } from "#lib/components/icons";
   import { storage } from "#lib/storage.svelte";
   import { goto } from "$app/navigation";
-  import { Check, Pause, Play, Plus, Star, Trash, X } from "@lucide/svelte";
   import Obfuscate from "./Obfuscate.svelte";
   import AlertDialog from "./ui/AlertDialog.svelte";
   import AlertDialogClose from "./ui/AlertDialogClose.svelte";
@@ -136,7 +144,7 @@
         {/if}
         {#if storage.favorites.includes(data.id)}
           <ContextMenuItem onclick={() => storage.removeFavorite(data.id)}>
-            <Star size="16" class="fill-foreground" />
+            <Star size="16" variant="solid" />
             <span>Remove Favorite</span>
           </ContextMenuItem>
         {:else}

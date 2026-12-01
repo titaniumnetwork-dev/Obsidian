@@ -1,17 +1,12 @@
 <script>
   import Logo from "#lib/assets/logo.svelte";
-  import { formatLastPlayed } from "#lib/formatUtils";
-  import { storage } from "#lib/storage.svelte.js";
-  import { goto } from "$app/navigation";
-  import { page } from "$app/state";
   import {
     Calculator,
     Check,
     ChevronRight,
     Copy,
     Download,
-    Gamepad2,
-    HatGlasses,
+    Gamepad,
     Home,
     LayoutGrid,
     Palette,
@@ -20,13 +15,18 @@
     Play,
     Search,
     Settings,
+    Shield,
     Sidebar,
     SlidersHorizontal,
     Star,
     Store,
     Trash,
     X,
-  } from "@lucide/svelte";
+  } from "#lib/components/icons";
+  import { formatLastPlayed } from "#lib/formatUtils";
+  import { storage } from "#lib/storage.svelte.js";
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
   import { evaluate } from "mathjs";
   import Obfuscate from "./Obfuscate.svelte";
   import AlertDialog from "./ui/AlertDialog.svelte";
@@ -258,7 +258,7 @@
     { name: "Home", href: "/", icon: Home },
     { name: "Library", href: "/library", icon: LayoutGrid },
     { name: "Store", href: "/store", icon: Store },
-    { name: "Emulation", href: "/emulation", icon: Gamepad2 },
+    { name: "Emulation", href: "/emulation", icon: Gamepad },
   ];
 
   const settingsTabs = [
@@ -285,7 +285,7 @@
     {
       name: "Cloaking",
       href: "/settings/cloaking",
-      icon: HatGlasses,
+      icon: Shield,
     },
   ];
 
@@ -515,7 +515,7 @@
               href={tab.href}
               class="flex items-center cursor-pointer text-sm rounded-md h-8 group-data-[collapsed=false]:w-full group-data-[collapsed=true]:w-8 group-data-[collapsed=false]:px-2 gap-2 transition-colors hover:bg-secondary data-[active=true]:bg-secondary group-data-[collapsed=true]:justify-center overflow-hidden"
             >
-              <tab.icon class="shrink-0" size="16" />
+              <tab.icon class="shrink-0" size="16" active={isActive} />
               <span class="group-data-[collapsed=true]:hidden">{tab.name}</span>
             </a>
           {/if}
@@ -527,7 +527,10 @@
             class="flex items-center justify-between cursor-pointer text-sm rounded-md h-8 group-data-[collapsed=false]:w-full group-data-[collapsed=true]:w-8 group-data-[collapsed=false]:px-2 gap-2 transition-colors hover:bg-secondary group-data-[open=false]/collapsible:data-[active=true]:bg-secondary group-data-[collapsed=true]:justify-center overflow-hidden"
           >
             <div class="flex items-center gap-2">
-              <Settings size="16" />
+              <Settings
+                size="16"
+                active={page.url.pathname.startsWith("/settings/")}
+              />
               <span class="group-data-[collapsed=true]:hidden">Settings</span>
             </div>
             <ChevronRight
@@ -547,6 +550,7 @@
               >
                 <settingsTab.icon
                   size="16"
+                  active={isActive}
                   class="shrink-0 group-data-[collapsed=false]:hidden"
                 />
                 <span class="group-data-[collapsed=true]:hidden">
@@ -604,7 +608,7 @@
                   <ContextMenuItem
                     onclick={() => storage.removeFavorite(item.id)}
                   >
-                    <Star size="16" class="fill-foreground" />
+                    <Star size="16" variant="solid" />
                     <span>Remove Favorite</span>
                   </ContextMenuItem>
                 {:else}

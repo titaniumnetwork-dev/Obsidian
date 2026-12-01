@@ -1,6 +1,14 @@
 <script>
   import Ruffle from "#lib/assets/emulation/Ruffle.svelte";
   import Head from "#lib/components/Head.svelte";
+  import {
+    ChevronDown,
+    Gamepad,
+    Search,
+    Store,
+    Tag,
+    X,
+  } from "#lib/components/icons";
   import Button from "#lib/components/ui/Button.svelte";
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
@@ -8,7 +16,6 @@
   import { tags } from "#lib/tags.js";
   import { removeURLParam, setURLParam } from "#lib/utils.js";
   import { page } from "$app/state";
-  import { ChevronDown, Gamepad, Search, Store, Tag, X } from "@lucide/svelte";
   import { setContext } from "svelte";
 
   let { data, children } = $props();
@@ -53,7 +60,7 @@
     data-active={page.url.pathname === "/store"}
     class="data-[active=true]:bg-secondary"
   >
-    <Store size="16" />
+    <Store size="16" active={page.url.pathname === "/store"} />
     <span>Store</span>
   </Button>
   <Button
@@ -71,7 +78,7 @@
     data-active={page.url.pathname === "/store/retro"}
     class="data-[active=true]:bg-secondary"
   >
-    <Gamepad size="16" />
+    <Gamepad size="16" active={page.url.pathname === "/store/retro"} />
     <span>Retro</span>
   </Button>
   <Button
@@ -80,7 +87,10 @@
     data-active={isTagsOpen || page.url.pathname.startsWith("/store/tag/")}
     class="[anchor-name:--tags-button] data-[active=true]:bg-secondary"
   >
-    <Tag size="16" />
+    <Tag
+      size="16"
+      active={isTagsOpen || page.url.pathname.startsWith("/store/tag/")}
+    />
     <span>Tags</span>
     <ChevronDown size="16" />
   </Button>

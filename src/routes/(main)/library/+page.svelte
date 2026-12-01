@@ -1,6 +1,18 @@
 <script>
   import Cards from "#lib/components/Cards.svelte";
   import Head from "#lib/components/Head.svelte";
+  import {
+    ArrowDownUp,
+    Check,
+    ChevronDown,
+    Dice5,
+    Ghost,
+    Search,
+    SearchX,
+    Store,
+    Tag,
+    X,
+  } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
@@ -11,18 +23,6 @@
   import { removeURLParam, setURLParam } from "#lib/utils.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import {
-    ArrowDownUp,
-    Check,
-    ChevronDown,
-    Dice5,
-    Ghost,
-    Search,
-    SearchX,
-    Store,
-    Tags,
-    X,
-  } from "@lucide/svelte";
 
   let { data } = $props();
 
@@ -154,13 +154,13 @@
         class="flex gap-1.5 cursor-pointer text-sm justify-between items-center h-full select-none px-2"
       >
         {#if tagFilter.length === 0}
-          <Tags size="16" />
+          <Tag size="16" />
           <span>Select Tags</span>
           <ChevronDown size="16" />
         {:else if allTagsSelected}
-          <Tags size="16" />
+          <Tag size="16" />
         {:else}
-          <Tags size="16" />
+          <Tag size="16" />
           <span>
             {tagFilter.length > 1 ? tagFilter.length + " Tags" : tagFilter[0]}
           </span>
@@ -239,7 +239,7 @@
       <button
         onclick={() => ((sortCategory = "all"), removeURLParam("category"))}
         data-active={sortCategory === "all"}
-        class="h-full flex items-center text-muted hover:text-foreground data-[active=true]:bg-secondary data-[active=true]:text-foreground transition-colors rounded-md px-2 cursor-pointer"
+        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
         All
       </button>
@@ -249,7 +249,7 @@
           setURLParam("category", "HTML")
         )}
         data-active={sortCategory === "HTML"}
-        class="h-full flex items-center text-muted hover:text-foreground data-[active=true]:bg-secondary data-[active=true]:text-foreground transition-colors rounded-md px-2 cursor-pointer"
+        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
         HTML
       </button>
@@ -259,7 +259,7 @@
           setURLParam("category", "Flash")
         )}
         data-active={sortCategory === "Flash"}
-        class="h-full flex items-center text-muted hover:text-foreground data-[active=true]:bg-secondary data-[active=true]:text-foreground transition-colors rounded-md px-2 cursor-pointer"
+        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
         Flash
       </button>
@@ -269,7 +269,7 @@
           setURLParam("category", "Emulation")
         )}
         data-active={sortCategory === "Emulation"}
-        class="h-full flex items-center text-muted hover:text-foreground data-[active=true]:bg-secondary data-[active=true]:text-foreground transition-colors rounded-md px-2 cursor-pointer"
+        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
         Emulation
       </button>

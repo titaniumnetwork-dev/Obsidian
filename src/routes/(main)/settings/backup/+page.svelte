@@ -1,12 +1,12 @@
 <script>
   import CBOR from "#lib/cbor-x";
+  import { Download, Upload } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
   import LittleExport from "#lib/little-export.js";
   import { storage } from "#lib/storage.svelte";
   import { refreshAll } from "$app/navigation";
-  import { Download, Upload } from "@lucide/svelte";
 
   async function uploadBackup(file) {
     await LittleExport.importData({

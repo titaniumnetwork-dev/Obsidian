@@ -35,15 +35,15 @@ importers:
       '@lezer/highlight':
         specifier: ^1.2.5
         version: 1.2.5
-      '@lucide/svelte':
-        specifier: ^1.73.0
-        version: 1.73.0(svelte@5.57.3)
       '@ruffle-rs/ruffle':
         specifier: 0.6.0
         version: 0.6.0
       '@uiw/codemirror-extensions-color':
         specifier: ^4.25.12
         version: 4.25.12(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)
+      hairline-icons:
+        specifier: github:Hairline-UI/hairline-icons
+        version: https://codeload.github.com/Hairline-UI/hairline-icons/tar.gz/c4dae8e59218e570d9ca9a0f926ad5416a2de720(react@19.3.1)
       jszip:
         specifier: ^3.10.2
         version: 3.10.2
@@ -650,11 +650,6 @@ packages:
   '@lix-js/sdk@0.20.1':
     resolution: {integrity: sha512-oscOFP8Cr1My6Wh2KVYC9+aJ1mHs+d7vnD+7PPJaA4L+Y1FR37Sm99SrFGfvUizaj/XtRi2GlDF2IOFt9iXMNQ==}
 
-  '@lucide/svelte@1.73.0':
-    resolution: {integrity: sha512-Rz1uA9aTJ7HA/j2Hf9Dm2OVM8NtkzHnNeIQvVWoUkpf1ZD/7dR9cB4ftjbOiWAeJrKkEAVvTDrcVtITFdx6KAA==}
-    peerDependencies:
-      svelte: ^5
-
   '@marijn/find-cluster-break@1.0.4':
     resolution: {integrity: sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==}
 
@@ -1203,6 +1198,12 @@ packages:
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
 
+  hairline-icons@https://codeload.github.com/Hairline-UI/hairline-icons/tar.gz/c4dae8e59218e570d9ca9a0f926ad5416a2de720:
+    resolution: {gitHosted: true, integrity: sha512-abkiwpswmvTbrssDO3uQCwmMB3XDdPBCv933f/r06ZN/Eycc+vVVmOY+BDG9CmJkh6FlEabAZu6VWgMhHnPj5Q==, tarball: https://codeload.github.com/Hairline-UI/hairline-icons/tar.gz/c4dae8e59218e570d9ca9a0f926ad5416a2de720}
+    version: 0.1.0
+    peerDependencies:
+      react: '>=19'
+
   hsl-matcher@1.2.4:
     resolution: {integrity: sha512-tS7XnJS33Egirm+6cI+Z/kH/aVZt94uxGlJxOZlGql2/yqbAzPg3zHHnTnVN4cVpoJnEYEGq+LE3iXbuUIe8BA==}
     engines: {node: '>=16.0.0'}
@@ -1379,6 +1380,10 @@ packages:
 
   process-nextick-args@2.0.1:
     resolution: {integrity: sha512-3ouUOpQhtgrbOa17J7+uxOTpITYWaGP7/AhoR3+A+/1e9skrzelGi/dXzEYyvbxubEF6Wn2ypscTKiKJFFn1ag==}
+
+  react@19.3.1:
+    resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
+    engines: {node: '>=0.10.0'}
 
   readable-stream@2.3.8:
     resolution: {integrity: sha512-8p0AUk4XODgIewSi0l8Epjs+EVnWiK7NoDIEGU0HhE7+ZyY8D1IMY7odu5lRrFXGg71L15KG8QrPmum45RTtdA==}
@@ -2039,10 +2044,6 @@ snapshots:
       binaryen: 130.0.0
       fflate: 0.8.3
 
-  '@lucide/svelte@1.73.0(svelte@5.57.3)':
-    dependencies:
-      svelte: 5.57.3
-
   '@marijn/find-cluster-break@1.0.4': {}
 
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
@@ -2431,6 +2432,10 @@ snapshots:
 
   graceful-fs@4.2.11: {}
 
+  hairline-icons@https://codeload.github.com/Hairline-UI/hairline-icons/tar.gz/c4dae8e59218e570d9ca9a0f926ad5416a2de720(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+
   hsl-matcher@1.2.4: {}
 
   immediate@3.0.6: {}
@@ -2594,6 +2599,8 @@ snapshots:
       source-map-js: 1.2.2
 
   process-nextick-args@2.0.1: {}
+
+  react@19.3.1: {}
 
   readable-stream@2.3.8:
     dependencies:

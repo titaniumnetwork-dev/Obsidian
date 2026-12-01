@@ -1,5 +1,6 @@
 <script>
   import Logo from "#lib/assets/logo.svelte";
+  import { Sparkles } from "#lib/components/icons";
   import { links } from "#lib/links";
   import { storage } from "#lib/storage.svelte";
   import { goto } from "$app/navigation";
@@ -9,7 +10,6 @@
     SiTiktok,
     SiYoutube,
   } from "@icons-pack/svelte-simple-icons";
-  import { Sparkles } from "@lucide/svelte";
   import { toast } from "svelte-sonner";
 
   function logoPressed() {
@@ -38,9 +38,9 @@
   </div>
 
   <div class="flex items-center gap-4">
-    <a class="text-muted hover:underline" href={"mailto:" + links.email}
-      >Contact</a
-    >
+    <a class="text-muted hover:underline" href={"mailto:" + links.email}>
+      Contact
+    </a>
     <a class="text-muted hover:underline" href="/terms">Terms of Service</a>
     <a class="text-muted hover:underline" href="/privacy">Privacy Policy</a>
     <a class="text-muted hover:underline" href="/dmca">DMCA</a>
