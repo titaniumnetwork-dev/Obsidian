@@ -29,7 +29,6 @@
       }
 
       const granted = await navigator.storage.persist();
-      console.log("Storage persistence: ", granted);
     }
   });
 

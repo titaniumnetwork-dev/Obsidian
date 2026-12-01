@@ -1,7 +1,7 @@
 {
   "id": "obsidian",
   "name": "Obsidian",
-  "description": "Play instantly. No downloads.",
+  "description": "Full web ports, preserved Flash titles, and retro console emulators.",
   "display": "standalone",
   "start_url": "/",
   "scope": "/",

@@ -153,7 +153,6 @@
       data={featuredData}
       buttons="store"
       link="/store/"
-      viewAll="/store"
     />
   </div>
   <NativeBanner />
@@ -165,7 +164,6 @@
       link="/store/"
       newBadge={true}
       row={true}
-      viewAll="/store"
     />
   </div>
   <Card class="flex-row items-center mx-4" size="sm">

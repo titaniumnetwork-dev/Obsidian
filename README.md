@@ -9,37 +9,68 @@
 </h1>
 
 <p align="center">
-  Play instantly. No downloads.
+  An u‍nblocked games website with full web ports, preserved Flash titles, and retro console emulators. Your save data and playtime are stored locally.
 </p>
-
-Obsidian is your ultimate web-based game library. Dive into a massive collection of classic and modern online games, preserved Flash masterpieces, and emulated retro classics directly in your browser.
 
 ## Features
 
-- A large collection of popular games
-- Browse the store and add games to your personal library
-- Sort by tags and view games in the same collection
-- Save your favorite games
-- Run multiple games at once in a "Steam like" interface
-- Keep track of your playtime
-- Record gameplay and change keybinds to your liking
-- Large collection of emulators
-- Download and upload local backups
+- Large catalog of popular games and retro emulators
+- Store to browse and add games to your personal library
+- Favorites, tags, and game collections
+- Run multiple games at once in a Steam-like UI
+- Playtime tracking
+- Gameplay recording and custom keybinds
+- Export and import local backups
 - Tab cloaking
-- Additional advanced settings (and lots of fun secrets!)
+- Extra settings and hidden secrets!
 
 ## Community
 
 Request new games, report bugs, participate in events, and hang out with other players in the [TitaniumNetwork Discord](https://discord.gg/unblock).
 
-## Setup
+### Building assets
+
+Before running or building for the first time, generate the Ruffle and EmulatorJS assets:
+
+```bash
+pnpm build-assets
+```
 
 ### Running locally
 
-> [!TIP]
-> Run `pnpm install` to install the required dependencies.
+Run Obsidian in development mode:
 
-Run `pnpm dev` to run Obsidian in development mode
+```bash
+pnpm dev
+```
+
+Or run in offline mode (with temp game data) and open it in your browser automatically:
+
+```bash
+pnpm local
+```
+
+### Building & previewing
+
+Create a production build:
+
+```bash
+pnpm build
+```
+
+Preview the production build locally:
+
+```bash
+pnpm preview
+```
+
+### Deploying
+
+Obsidian deploys to [Cloudflare Pages](https://pages.cloudflare.com/) using Wrangler. Make sure you're logged in (`wrangler login`), then run:
+
+```bash
+pnpm deploy
+```
 
 ### Setup Cloudflare R2 Bucket
 
@@ -96,12 +127,6 @@ README.md
 .rclone-ignore
 .gitignore
 ```
-
-### Deploy with Wrangler
-
-- Make sure your logged in with `wranger login`
-- Run `pnpm run deploy` to deploy with Cloudflare Pages
-- "Create a new project" if needed and enter the production branch name `main`
 
 ## Adsterra
 Rename `.env.example` to `.env` and configure values

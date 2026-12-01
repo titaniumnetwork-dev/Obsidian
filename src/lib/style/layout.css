@@ -14,7 +14,6 @@ html[data-theme="Dark"] {
 }
 
 html[data-theme="Light"] {
-  color-scheme: light;
   --theme-typeset: var(--font-sans);
   --theme-background: #f4f4f5;
   --theme-foreground: #111111;

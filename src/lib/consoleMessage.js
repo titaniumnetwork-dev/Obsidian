@@ -13,6 +13,6 @@ console.log(
   `font-size: 36px; font-weight: 700; font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";`,
 );
 console.log(
-  "%cPlay instantly. No downloads.",
-  `font-size:16px; font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";`,
+  "%cFull web ports, preserved Flash titles, and retro console emulators.",
+  `font-size:14px; font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";`,
 );
