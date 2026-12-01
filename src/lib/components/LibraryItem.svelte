@@ -1,5 +1,4 @@
 <script>
-  import { collections } from "#lib/collections";
   import {
     ChartPie,
     Check,
@@ -38,7 +37,7 @@
 
   const collectionData = $derived(
     data.currentData.collection &&
-      [...collections[data.currentData.collection].items]
+      [...(storage.collections[data.currentData.collection]?.items || [])]
         .map((item) => storage.catalog.find((i) => i.id === item))
         .filter(Boolean),
   );
@@ -261,10 +260,10 @@
   <div class="w-2/3 ml-4">
     <p>{data.currentData.description}</p>
   </div>
-  {#if data.currentData.collection}
+  {#if data.currentData.collection && storage.collections[data.currentData.collection]}
     <div class="flex flex-col gap-2 ml-4">
       <h2 class="text-lg font-semibold">
-        {collections[data.currentData.collection].title} Collection
+        {storage.collections[data.currentData.collection].title} Collection
       </h2>
       <div class="flex flex-wrap gap-2">
         {#each collectionData as item (item.id)}

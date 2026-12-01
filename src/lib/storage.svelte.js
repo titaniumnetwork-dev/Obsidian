@@ -23,6 +23,7 @@ class StorageManager {
   installed = $state([]);
   library = $state([]);
   catalog = $state([]);
+  collections = $state({});
   tags = $state([]);
   keybinds = $state({});
   gamepadBinds = $state({});
@@ -132,8 +133,9 @@ class StorageManager {
     if (share) this.storageChannel?.postMessage($state.snapshot(payload));
   }
 
-  async loadStorage(catalogData) {
+  async loadStorage(catalogData, collectionsData) {
     this.tags = catalogTagOrder;
+    if (collectionsData) this.collections = collectionsData;
 
     const storedTheme = localStorage.getItem("theme");
     if (storedTheme) this.theme = storedTheme;

@@ -3,7 +3,6 @@
 </script>
 
 <script>
-  import { collections } from "#lib/collections.js";
   import Cards from "#lib/components/Cards.svelte";
   import {
     CarFront,
@@ -120,7 +119,7 @@
   });
 
   const getCollection = (id) =>
-    (collections[id]?.items || [])
+    (storage.collections[id]?.items || [])
       .map((itemId) => storage.catalog.find((item) => item.id === itemId))
       .filter(Boolean);
 

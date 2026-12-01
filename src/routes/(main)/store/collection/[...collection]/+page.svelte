@@ -1,5 +1,4 @@
 <script>
-  import { collections } from "#lib/collections.js";
   import Cards from "#lib/components/Cards.svelte";
   import { SearchX } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -13,7 +12,7 @@
   let searchQuery = getContext("searchQuery");
 
   let sortedLibrary = $derived(
-    (collections[data.collection]?.items || [])
+    (storage.collections[data.collection]?.items || [])
       .map((itemId) => storage.catalog.find((item) => item.id === itemId))
       .filter(Boolean)
       .filter((item) =>
@@ -27,7 +26,9 @@
 </script>
 
 <Cards
-  title={collections[data.collection].title + " Collection"}
+  title={storage.collections[data.collection]?.title
+    ? storage.collections[data.collection].title + " Collection"
+    : "Collection"}
   data={sortedLibrary}
   link="/store/"
   buttons="store"

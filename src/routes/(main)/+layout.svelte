@@ -56,7 +56,7 @@
   });
 
   onMount(async () => {
-    await storage.loadStorage(data.catalogData);
+    await storage.loadStorage(data.catalogData, data.collectionsData);
 
     const handlePanicKey = (e) => {
       if (e.code === storage.settings.panicKey) {
