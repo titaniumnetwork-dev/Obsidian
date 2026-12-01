@@ -6,6 +6,17 @@ import mkcert from "vite-plugin-mkcert";
 
 export default defineConfig(({ mode }) => ({
   envPrefix: ["VITE_", "PUBLIC_"],
+  environments: {
+    ssr: {
+      optimizeDeps: {
+        exclude: [
+          "@sveltejs/kit",
+          "@sveltejs/kit/hooks",
+          "@sveltejs/kit/internal/server",
+        ],
+      },
+    },
+  },
   plugins: [
     {
       name: "headers",
