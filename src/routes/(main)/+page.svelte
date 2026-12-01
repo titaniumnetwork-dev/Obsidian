@@ -108,7 +108,7 @@
         <div class="flex flex-wrap gap-2 pt-1">
           <Button href="/store">
             <Store size="16" />
-            <span>Browse {storage.catalog.length} Games</span>
+            <span>Browse {storage.catalog.length} <Obfuscate text="Games"></Obfuscate></span>
           </Button>
           <Button variant="outline" href="/library">
             <Library size="16" />
