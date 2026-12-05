@@ -1,4 +1,5 @@
 @import "tailwindcss";
+
 html[data-theme="Dark"] {
   --theme-typeset: var(--font-sans);
   --theme-background: #0c0c0c;
@@ -393,13 +394,33 @@ html {
   }
 }
 
-::view-transition-old(root),
+::view-transition-group(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(root) {
+  animation: theme-fade-out 180ms ease-out both;
+}
+
 ::view-transition-new(root) {
-  animation-duration: 150ms;
-  animation-timing-function: ease-in-out;
+  animation: theme-fade-in 240ms ease-out both;
+}
+
+@keyframes theme-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes theme-fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
   ::view-transition-old(root),
   ::view-transition-new(root),
   .animate-shake {

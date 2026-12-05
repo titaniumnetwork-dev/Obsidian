@@ -159,6 +159,9 @@ class StorageManager {
     );
 
     this.settings = { ...this.settings, ...readJSON("settings", {}) };
+    if (typeof this.settings.customCSS !== "string") {
+      this.settings.customCSS = "";
+    }
     localStorage.setItem("settings", JSON.stringify(this.settings));
 
     const dismissed = localStorage.getItem("libraryModeDismissed");
@@ -280,6 +283,8 @@ class StorageManager {
   }
 
   updateTheme(theme, share = true) {
+    if (theme === this.theme) return;
+
     if (!document.startViewTransition) {
       this.executeThemeSwap(theme, share);
       return;

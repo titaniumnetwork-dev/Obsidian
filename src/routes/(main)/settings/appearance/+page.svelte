@@ -40,7 +40,7 @@
         "&": {
           color: "var(--theme-foreground)",
           backgroundColor: "var(--theme-secondary)",
-          minHeight: "16rem",
+          height: "16rem",
         },
         ".cm-scroller": {
           overflow: "auto",
@@ -314,7 +314,7 @@
       <p class="text-sm text-muted">Ultimate customizability</p>
     </div>
     <div
-      class="editor-container rounded-lg overflow-hidden border border-border bg-card"
+      class="editor-container min-h-64 rounded-lg overflow-hidden border border-border bg-card"
     >
       {#if editor}
         <editor.Component
