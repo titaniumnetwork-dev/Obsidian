@@ -1,4 +1,8 @@
 <script>
+  import {
+    fetchClientCatalog,
+    fetchClientCollections,
+  } from "#lib/clientCatalog.js";
   import Footer from "#lib/components/Footer.svelte";
   import MobileBlocker from "#lib/components/MobileBlocker.svelte";
   import Sidebar from "#lib/components/Sidebar.svelte";
@@ -56,7 +60,14 @@
   });
 
   onMount(async () => {
-    await storage.loadStorage(data.catalogData, data.collectionsData);
+    const [catalogData, collectionsData] = await Promise.all([
+      data.catalogData?.length ? data.catalogData : fetchClientCatalog(),
+      data.collectionsData && Object.keys(data.collectionsData).length > 0
+        ? data.collectionsData
+        : fetchClientCollections(),
+    ]);
+
+    await storage.loadStorage(catalogData, collectionsData);
 
     const handlePanicKey = (e) => {
       if (e.code === storage.settings.panicKey) {

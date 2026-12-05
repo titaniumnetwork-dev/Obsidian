@@ -24,12 +24,11 @@
   import Textarea from "#lib/components/ui/Textarea.svelte";
   import { emulators } from "#lib/emulators";
   import { storage } from "#lib/storage.svelte";
-  import JSZip from "jszip";
 
   let title = $state("");
   let developer = $state("");
   let description = $state("");
-  let id = $state(self.crypto.randomUUID());
+  let id = $state(crypto.randomUUID());
   let dateAdded = $state(Date.now());
   let version = $state("");
   let tags = $state([]);
@@ -69,6 +68,7 @@
   }
 
   async function downloadAssets() {
+    if (import.meta.env.SSR) return;
     const images = [
       { name: "hero", url: hero },
       { name: "cover", url: cover },
@@ -77,6 +77,7 @@
 
     if (images.length === 0) return;
 
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
     const folder = zip.folder(id);
 
@@ -163,7 +164,7 @@
   });
 
   function reset() {
-    id = self.crypto.randomUUID();
+    id = crypto.randomUUID();
     dateAdded = Date.now();
 
     title = "";

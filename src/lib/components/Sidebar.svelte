@@ -1,3 +1,20 @@
+<script module>
+  let cachedEvaluate = null;
+  let evaluatePromise = null;
+
+  async function getEvaluate() {
+    if (import.meta.env.SSR) return null;
+    if (cachedEvaluate) return cachedEvaluate;
+    if (!evaluatePromise) {
+      evaluatePromise = import("mathjs").then((mod) => {
+        cachedEvaluate = mod.evaluate;
+        return cachedEvaluate;
+      });
+    }
+    return evaluatePromise;
+  }
+</script>
+
 <script>
   import Logo from "#lib/assets/logo.svelte";
   import {
@@ -27,7 +44,6 @@
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { evaluate } from "mathjs";
   import Obfuscate from "./Obfuscate.svelte";
   import AlertDialog from "./ui/AlertDialog.svelte";
   import AlertDialogClose from "./ui/AlertDialogClose.svelte";
@@ -48,9 +64,10 @@
   import ContextMenuTrigger from "./ui/ContextMenuTrigger.svelte";
 
   let searchQuery = $state("");
+  let mathResult = $state(null);
 
-  let mathResult = $derived.by(() => {
-    const query = searchQuery.trim().toLowerCase();
+  function evaluateQuery(evaluateFn, rawQuery) {
+    const query = rawQuery.trim().toLowerCase();
     if (!query) return null;
 
     if (!isNaN(Number(query))) return null;
@@ -60,7 +77,7 @@
       .replace(/(\d\s*)in\b/g, "$1inch");
 
     try {
-      const result = evaluate(safeQuery);
+      const result = evaluateFn(safeQuery);
 
       if (typeof result === "number" && !isNaN(result) && isFinite(result)) {
         const cleanResult = parseFloat(result.toFixed(6));
@@ -84,9 +101,39 @@
       }
 
       return null;
-    } catch (err) {
+    } catch {
       return null;
     }
+  }
+
+  $effect(() => {
+    const rawQuery = searchQuery;
+    const trimmed = rawQuery.trim().toLowerCase();
+    if (!trimmed || !isNaN(Number(trimmed))) {
+      mathResult = null;
+      return;
+    }
+
+    if (cachedEvaluate) {
+      mathResult = evaluateQuery(cachedEvaluate, rawQuery);
+      return;
+    }
+
+    let cancelled = false;
+    mathResult = null;
+    getEvaluate()
+      .then((evaluateFn) => {
+        if (!cancelled && evaluateFn && searchQuery === rawQuery) {
+          mathResult = evaluateQuery(evaluateFn, rawQuery);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) mathResult = null;
+      });
+
+    return () => {
+      cancelled = true;
+    };
   });
 
   let recentlyPlayed = $derived(
@@ -142,7 +189,6 @@
   });
 
   let filteredLibrary = $derived.by(() => {
-    //Reference active to ensure it's tracked as a dependency. Don't remove
     Object.keys(storage.active);
 
     return storage.library

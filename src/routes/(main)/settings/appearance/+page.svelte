@@ -5,105 +5,128 @@
   import { storage } from "#lib/storage.svelte";
   import { themes } from "#lib/themes";
   import { goto } from "$app/navigation";
-  import { css } from "@codemirror/lang-css";
-  import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
-  import { EditorView } from "@codemirror/view";
-  import { tags as t } from "@lezer/highlight";
-  import { color } from "@uiw/codemirror-extensions-color";
-  import CodeMirror from "svelte-codemirror-editor";
+  import { onMount } from "svelte";
   import { toast } from "svelte-sonner";
 
-  const disableGrammarly = EditorView.contentAttributes.of({
-    "data-gramm": "false",
+  let CodeMirrorComponent = $state(null);
+  let editorTheme = $state([]);
+  let editorExtensions = $state([]);
+  let cssLang = $state(null);
+
+  onMount(async () => {
+    const [
+      { css },
+      { HighlightStyle, syntaxHighlighting },
+      { EditorView },
+      { tags: t },
+      { color },
+      { default: CodeMirror },
+    ] = await Promise.all([
+      import("@codemirror/lang-css"),
+      import("@codemirror/language"),
+      import("@codemirror/view"),
+      import("@lezer/highlight"),
+      import("@uiw/codemirror-extensions-color"),
+      import("svelte-codemirror-editor"),
+    ]);
+
+    const disableGrammarly = EditorView.contentAttributes.of({
+      "data-gramm": "false",
+    });
+
+    const customTheme = EditorView.theme({
+      "&": {
+        color: "var(--theme-foreground)",
+        backgroundColor: "var(--theme-secondary)",
+        minHeight: "16rem",
+      },
+      ".cm-scroller": {
+        overflow: "auto",
+        padding: "0.25rem",
+      },
+      ".cm-content": {
+        caretColor: "var(--theme-foreground)",
+      },
+      ".cm-cursor, .cm-dropCursor": {
+        borderLeftColor: "var(--theme-foreground)",
+      },
+      "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
+        { backgroundColor: "Highlight" },
+
+      ".cm-selectionMatch": {
+        backgroundColor: "Highlight",
+      },
+      ".cm-activeLine": { backgroundColor: "transparent" },
+      ".cm-gutters": {
+        backgroundColor: "var(--theme-secondary)",
+        color: "var(--theme-muted)",
+        border: "none",
+      },
+      ".cm-activeLineGutter": {
+        backgroundColor: "var(--theme-secondary)",
+      },
+      ".cm-foldPlaceholder": {
+        backgroundColor: "transparent",
+        border: "none",
+        color: "var(--theme-foreground)",
+      },
+      ".cm-tooltip": {
+        border: "1px solid var(--theme-border)",
+        backgroundColor: "var(--theme-secondary)",
+        borderRadius: "0.75rem",
+        overflow: "hidden",
+        color: "var(--theme-foreground)",
+      },
+      ".cm-completionLabel": {
+        color: "var(--theme-foreground)",
+      },
+      ".cm-completionMatchedText": {
+        textDecoration: "none",
+        color: "var(--theme-foreground)",
+      },
+      ".cm-tooltip-autocomplete > ul > li": {
+        padding: "6px 8px !important",
+      },
+      ".cm-tooltip-autocomplete > ul > li[aria-selected]": {
+        backgroundColor: "var(--theme-input)",
+      },
+      ".cm-lineNumbers .cm-gutterElement": {
+        minWidth: "24px",
+      },
+      ".cm-completionIcon": { display: "none" },
+    });
+
+    const highlighting = HighlightStyle.define([
+      {
+        tag: [t.keyword, t.function(t.variableName), t.tagName, t.heading],
+        color: "var(--theme-primary)",
+      },
+      {
+        tag: [t.string, t.className, t.constant(t.name), t.attributeName],
+        color: "var(--theme-muted)",
+      },
+      {
+        tag: [t.name, t.propertyName, t.operator, t.punctuation],
+        color: "var(--theme-foreground)",
+      },
+      {
+        tag: [t.comment, t.meta],
+        color: "color-mix(in oklab, var(--theme-muted) 60%, transparent)",
+      },
+      {
+        tag: t.invalid,
+        color: "red",
+        textDecoration: "underline wavy",
+      },
+    ]);
+
+    const customSyntaxTheme = syntaxHighlighting(highlighting);
+
+    editorTheme = [customTheme, customSyntaxTheme];
+    editorExtensions = [color, disableGrammarly];
+    cssLang = css();
+    CodeMirrorComponent = CodeMirror;
   });
-
-  export const customTheme = EditorView.theme({
-    "&": {
-      color: "var(--theme-foreground)",
-      backgroundColor: "var(--theme-secondary)",
-      minHeight: "16rem",
-    },
-    ".cm-scroller": {
-      overflow: "auto",
-      padding: "0.25rem",
-    },
-    ".cm-content": {
-      caretColor: "var(--theme-foreground)",
-    },
-    ".cm-cursor, .cm-dropCursor": {
-      borderLeftColor: "var(--theme-foreground)",
-    },
-    "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
-      { backgroundColor: "Highlight" },
-
-    ".cm-selectionMatch": {
-      backgroundColor: "Highlight",
-    },
-    ".cm-activeLine": { backgroundColor: "transparent" },
-    ".cm-gutters": {
-      backgroundColor: "var(--theme-secondary)",
-      color: "var(--theme-muted)",
-      border: "none",
-    },
-    ".cm-activeLineGutter": {
-      backgroundColor: "var(--theme-secondary)",
-    },
-    ".cm-foldPlaceholder": {
-      backgroundColor: "transparent",
-      border: "none",
-      color: "var(--theme-foreground)",
-    },
-    ".cm-tooltip": {
-      border: "1px solid var(--theme-border)",
-      backgroundColor: "var(--theme-secondary)",
-      borderRadius: "0.75rem",
-      overflow: "hidden",
-      color: "var(--theme-foreground)",
-    },
-    ".cm-completionLabel": {
-      color: "var(--theme-foreground)",
-    },
-    ".cm-completionMatchedText": {
-      textDecoration: "none",
-      color: "var(--theme-foreground)",
-    },
-    ".cm-tooltip-autocomplete > ul > li": {
-      padding: "6px 8px !important",
-    },
-    ".cm-tooltip-autocomplete > ul > li[aria-selected]": {
-      backgroundColor: "var(--theme-input)",
-    },
-    ".cm-lineNumbers .cm-gutterElement": {
-      minWidth: "24px",
-    },
-    ".cm-completionIcon": { display: "none" },
-  });
-
-  const highlighting = HighlightStyle.define([
-    {
-      tag: [t.keyword, t.function(t.variableName), t.tagName, t.heading],
-      color: "var(--theme-primary)",
-    },
-    {
-      tag: [t.string, t.className, t.constant(t.name), t.attributeName],
-      color: "var(--theme-muted)",
-    },
-    {
-      tag: [t.name, t.propertyName, t.operator, t.punctuation],
-      color: "var(--theme-foreground)",
-    },
-    {
-      tag: [t.comment, t.meta],
-      color: "color-mix(in oklab, var(--theme-muted) 60%, transparent)",
-    },
-    {
-      tag: t.invalid,
-      color: "red",
-      textDecoration: "underline wavy",
-    },
-  ]);
-
-  const customSyntaxTheme = syntaxHighlighting(highlighting);
 
   function unlockTruffle() {
     if (!storage.hiddenThemes.includes("Truffle")) {
@@ -277,14 +300,16 @@
     <div
       class="editor-container max-w-xl rounded-lg overflow-hidden border border-border bg-card"
     >
-      <CodeMirror
-        theme={[customTheme, customSyntaxTheme]}
-        extensions={[color, disableGrammarly]}
-        lineWrapping={true}
-        onchange={(value) => storage.updateSetting("customCSS", value)}
-        value={storage.settings.customCSS}
-        lang={css()}
-      />
+      {#if CodeMirrorComponent}
+        <CodeMirrorComponent
+          theme={editorTheme}
+          extensions={editorExtensions}
+          lineWrapping={true}
+          onchange={(value) => storage.updateSetting("customCSS", value)}
+          value={storage.settings.customCSS}
+          lang={cssLang}
+        />
+      {/if}
     </div>
   </Card>
 </div>

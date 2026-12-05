@@ -1,15 +1,19 @@
+import { createCacheKeys, getCache } from "#lib/cache.js";
 import { env, waitUntil } from "cloudflare:workers";
 
 export async function GET({ request, platform }) {
   const runtimeEnv = platform?.env ?? env;
-  const cache =
-    platform?.caches?.default ||
-    (typeof caches !== "undefined" ? caches.default : null);
+  const cache = getCache(platform);
+  const { putKey, matchKey } = createCacheKeys(
+    "/api/catalog",
+    request,
+    platform,
+  );
 
   let response = null;
   if (cache) {
     try {
-      response = await cache.match(request);
+      response = await cache.match(matchKey);
     } catch {}
   }
   if (response) {
@@ -27,10 +31,12 @@ export async function GET({ request, platform }) {
 
   const r2Object = await bucket.get("catalog.json");
   if (!r2Object) {
-    console.error('Catalog file "catalog.json" not found in the FILES bucket.');
+    console.error(
+      'Catalog file "catalog.json" was not found in the FILES bucket.',
+    );
     return Response.json(
       {
-        error: 'Catalog file "catalog.json" not found in the FILES bucket.',
+        error: 'Catalog file "catalog.json" was not found in the FILES bucket.',
       },
       { status: 404 },
     );
@@ -53,7 +59,7 @@ export async function GET({ request, platform }) {
 
   if (cache) {
     try {
-      waitUntil(cache.put(request, response.clone()));
+      waitUntil(cache.put(putKey, response.clone()).catch(() => {}));
     } catch {}
   }
 

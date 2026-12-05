@@ -1,41 +1,36 @@
+import { createCacheKeys, getCache } from "#lib/cache.js";
+import { offlineCollections } from "#lib/offlineData.js";
 import { env, waitUntil } from "cloudflare:workers";
 
-export const offlineCollections = {};
+export { offlineCollections };
 
 const offline = import.meta.env.MODE === "offline";
 
 let memoryCollections = null;
 let memoryCollectionsExpiry = 0;
+let inflightCollections = null;
 
 function isValidCollections(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export async function getCollections(platform, pageUrl) {
-  if (offline) {
-    return offlineCollections;
-  }
-
+async function loadCollections(platform) {
   const now = Date.now();
-  if (memoryCollections && now < memoryCollectionsExpiry) {
-    return memoryCollections;
-  }
+  const cache = getCache(platform);
+  const { putKey: cacheRequest } = createCacheKeys(
+    "/api/collections",
+    null,
+    platform,
+  );
 
-  const cache =
-    platform?.caches?.default ||
-    (typeof caches !== "undefined" ? caches.default : null);
-  const cacheRequest = pageUrl
-    ? new Request(new URL("/api/collections", pageUrl))
-    : null;
-
-  if (cache && cacheRequest) {
+  if (cache) {
     try {
       const cachedResponse = await cache.match(cacheRequest);
       if (cachedResponse) {
         const cachedCollections = await cachedResponse.json();
         if (isValidCollections(cachedCollections)) {
           memoryCollections = cachedCollections;
-          memoryCollectionsExpiry = now + 60_000;
+          memoryCollectionsExpiry = now + 300_000;
           return cachedCollections;
         }
       }
@@ -46,7 +41,7 @@ export async function getCollections(platform, pageUrl) {
     const bucket = platform?.env?.FILES ?? env?.FILES;
     if (!bucket) {
       console.warn(
-        "Cloudflare R2 binding not found. Configure the FILES bucket in wrangler.json or pass it when running wrangler pages dev.",
+        "Cloudflare R2 binding not found. Configure the FILES bucket in wrangler.json.",
       );
       return {};
     }
@@ -66,9 +61,9 @@ export async function getCollections(platform, pageUrl) {
     }
 
     memoryCollections = collectionsData;
-    memoryCollectionsExpiry = now + 60_000;
+    memoryCollectionsExpiry = now + 300_000;
 
-    if (cache && cacheRequest) {
+    if (cache) {
       const headers = new Headers({
         "Content-Type": "application/json",
         "Cache-Control":
@@ -77,10 +72,13 @@ export async function getCollections(platform, pageUrl) {
         "Cross-Origin-Embedder-Policy": "credentialless",
         "Cross-Origin-Resource-Policy": "cross-origin",
       });
+      if (collectionsObject.httpEtag) {
+        headers.set("ETag", collectionsObject.httpEtag);
+      }
       const response = new Response(rawText, { headers });
 
       try {
-        waitUntil(cache.put(cacheRequest, response));
+        waitUntil(cache.put(cacheRequest, response).catch(() => {}));
       } catch {}
     }
 
@@ -88,4 +86,22 @@ export async function getCollections(platform, pageUrl) {
   } catch {
     return {};
   }
+}
+
+export async function getCollections(platform, _pageUrl) {
+  if (offline) {
+    return offlineCollections;
+  }
+
+  if (memoryCollections && Date.now() < memoryCollectionsExpiry) {
+    return memoryCollections;
+  }
+
+  if (!inflightCollections) {
+    inflightCollections = loadCollections(platform).finally(() => {
+      inflightCollections = null;
+    });
+  }
+
+  return inflightCollections;
 }

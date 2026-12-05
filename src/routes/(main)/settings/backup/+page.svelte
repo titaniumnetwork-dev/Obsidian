@@ -1,14 +1,32 @@
 <script>
-  import CBOR from "#lib/cbor-x";
   import { Download, Upload } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
-  import LittleExport from "#lib/little-export.js";
   import { storage } from "#lib/storage.svelte";
   import { refreshAll } from "$app/navigation";
 
+  let backupLibsPromise = null;
+
+  function loadBackupLibs() {
+    if (import.meta.env.SSR) return Promise.resolve(null);
+    if (!backupLibsPromise) {
+      backupLibsPromise = Promise.all([
+        import("#lib/cbor-x"),
+        import("#lib/little-export.js"),
+      ]).then(([cborMod, exportMod]) => ({
+        CBOR: cborMod.default,
+        LittleExport: exportMod.default,
+      }));
+    }
+    return backupLibsPromise;
+  }
+
   async function uploadBackup(file) {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
     await LittleExport.importData({
       source: file,
       download: true,
@@ -20,6 +38,10 @@
   }
 
   async function downloadBackup() {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
     await LittleExport.exportData({
       fileName: "Obsidian Backup",
       decoder: new CBOR.Decoder(),
@@ -27,6 +49,10 @@
   }
 
   async function uploadData(file) {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
     await LittleExport.importData({
       source: file,
       localStorage: true,
@@ -55,6 +81,10 @@
   }
 
   async function downloadData() {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
     await LittleExport.exportData({
       fileName: "Obsidian Data",
       localStorage: true,
@@ -80,6 +110,10 @@
   }
 
   async function uploadGData(file) {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
     await LittleExport.importData({
       source: file,
       download: true,
@@ -99,6 +133,10 @@
   }
 
   async function downloadGData() {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
     await LittleExport.exportData({
       fileName: "Obsidian Game Data",
       exclude: {

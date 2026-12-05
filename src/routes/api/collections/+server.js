@@ -1,15 +1,19 @@
+import { createCacheKeys, getCache } from "#lib/cache.js";
 import { env, waitUntil } from "cloudflare:workers";
 
 export async function GET({ request, platform }) {
   const runtimeEnv = platform?.env ?? env;
-  const cache =
-    platform?.caches?.default ||
-    (typeof caches !== "undefined" ? caches.default : null);
+  const cache = getCache(platform);
+  const { putKey, matchKey } = createCacheKeys(
+    "/api/collections",
+    request,
+    platform,
+  );
 
   let response = null;
   if (cache) {
     try {
-      response = await cache.match(request);
+      response = await cache.match(matchKey);
     } catch {}
   }
   if (response) {
@@ -56,7 +60,7 @@ export async function GET({ request, platform }) {
 
   if (cache) {
     try {
-      waitUntil(cache.put(request, response.clone()));
+      waitUntil(cache.put(putKey, response.clone()).catch(() => {}));
     } catch {}
   }
 

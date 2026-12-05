@@ -2,12 +2,19 @@ import { getMetaDataForRoute } from "#lib/metadata.js";
 import { sequence } from "@sveltejs/kit/hooks";
 import { env, waitUntil } from "cloudflare:workers";
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
 async function securityHeaders({ event, resolve }) {
-  event.platform ??= {
-    env,
-    caches: globalThis.caches,
-    ctx: { waitUntil },
-  };
+  event.platform ??= {};
+  event.platform.env ??= env;
+  event.platform.caches ??= globalThis.caches;
   event.platform.ctx ??= event.platform.context ??
     event.context ?? { waitUntil };
 
@@ -43,67 +50,72 @@ async function handleSocialBots({ event, resolve }) {
     /Googlebot|Google-InspectionTool|Storebot-Google|GoogleOther/i.test(
       userAgent,
     );
+
+  if (!isSocialBot && !isGoogleBot) {
+    return resolve(event);
+  }
+
   const pathSegments = url.pathname.split("/").filter(Boolean);
+  const metaData = await getMetaDataForRoute(pathSegments, url, event.platform);
 
-  if (isSocialBot || isGoogleBot) {
-    const metaData = await getMetaDataForRoute(
-      pathSegments,
-      url,
-      event.platform,
-    );
+  if (metaData) {
+    const safeTitle = escapeHtml(metaData.title);
+    const safeDescription = escapeHtml(metaData.description);
+    const safeImage = escapeHtml(metaData.image);
+    const safeSiteName = escapeHtml(metaData.siteName);
+    const safeUrl = escapeHtml(url.href);
+    const safeOrigin = escapeHtml(url.origin);
 
-    if (metaData) {
-      if (isSocialBot) {
-        const html = `<!DOCTYPE html>
+    if (isSocialBot) {
+      const html = `<!DOCTYPE html>
             <html lang="en">
             <head>
                 <meta charset="utf-8" />
-                <title>${metaData.title}</title>
-                <meta property="og:title" content="${metaData.title}" />
-                <meta property="og:description" content="${metaData.description}" />
-                <meta property="og:image" content="${metaData.image}" />
-                <meta property="og:url" content="${url.href}" />
+                <title>${safeTitle}</title>
+                <meta property="og:title" content="${safeTitle}" />
+                <meta property="og:description" content="${safeDescription}" />
+                <meta property="og:image" content="${safeImage}" />
+                <meta property="og:url" content="${safeUrl}" />
                 <meta property="og:type" content="website" />
-                ${metaData.siteName ? `<meta property="og:site_name" content="${metaData.siteName}" />` : ""}
-                <meta name="twitter:title" content="${metaData.title}" />
-                <meta name="twitter:description" content="${metaData.description}" />
-                <meta name="twitter:image" content="${metaData.image}" />
+                ${safeSiteName ? `<meta property="og:site_name" content="${safeSiteName}" />` : ""}
+                <meta name="twitter:title" content="${safeTitle}" />
+                <meta name="twitter:description" content="${safeDescription}" />
+                <meta name="twitter:image" content="${safeImage}" />
                 ${metaData.large ? `<meta name="twitter:card" content="summary_large_image">` : ""}
                 <meta name="theme-color" content="#e5e5e5">
             </head>
             <body></body>
             </html>`;
 
-        return new Response(html, {
-          headers: { "content-type": "text/html;charset=UTF-8" },
-        });
-      }
+      return new Response(html, {
+        headers: { "content-type": "text/html;charset=UTF-8" },
+      });
+    }
 
-      if (isGoogleBot) {
-        const googleHeadTags = `
-          <title>${metaData.title}</title>
-          <meta name="description" content="${metaData.description}" />
-          <link rel="icon" type="image/png" href="${url.origin}/assets/logo.png" />
-          <link rel="apple-touch-icon" href="${url.origin}/assets/logo.png" />
-          <meta property="og:title" content="${metaData.title}" />
-          <meta property="og:description" content="${metaData.description}" />
-          <meta property="og:image" content="${metaData.image}" />
-          <meta property="og:url" content="${url.href}" />
+    if (isGoogleBot) {
+      const googleHeadTags = `
+          <title>${safeTitle}</title>
+          <meta name="description" content="${safeDescription}" />
+          <link rel="icon" type="image/png" href="${safeOrigin}/assets/logo.png" />
+          <link rel="apple-touch-icon" href="${safeOrigin}/assets/logo.png" />
+          <meta property="og:title" content="${safeTitle}" />
+          <meta property="og:description" content="${safeDescription}" />
+          <meta property="og:image" content="${safeImage}" />
+          <meta property="og:url" content="${safeUrl}" />
           <meta property="og:type" content="website" />
-          <meta property="og:site_name" content="${metaData.siteName || "Obsidian"}" />
+          <meta property="og:site_name" content="${safeSiteName || "Obsidian"}" />
         `;
 
-        return resolve(event, {
-          transformPageChunk: ({ html }) =>
-            html
-              .replace(/<title>.*?<\/title>/is, "")
-              .replace(
-                /<link[^>]*rel=["'](?:shortcut |apple-touch-)?icon["'][^>]*>/gi,
-                "",
-              )
-              .replace("<head>", `<head>${googleHeadTags}`),
-        });
-      }
+      return resolve(event, {
+        transformPageChunk: ({ html }) =>
+          html
+            .replace(/<title>.*?<\/title>/is, "")
+            .replace(
+              /<link[^>]*rel=["'](?:shortcut |apple-touch-)?icon["'][^>]*>/gi,
+              "",
+            )
+            .replace("<head>", `<head>${googleHeadTags}`),
+      });
     }
   }
 

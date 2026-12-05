@@ -73,14 +73,14 @@
     {
       "src": "/assets/screenshot_home.png",
       "sizes": "1280x720",
-      "type": "image/webp",
+      "type": "image/png",
       "form_factor": "wide",
       "label": "The Obsidian homepage"
     },
     {
       "src": "/assets/screenshot_slope.png",
       "sizes": "1280x720",
-      "type": "image/webp",
+      "type": "image/png",
       "form_factor": "wide",
       "label": "Slope store page"
     }

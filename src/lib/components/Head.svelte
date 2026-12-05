@@ -7,7 +7,7 @@
 
   let { title, forceTitle, icon, ads = true } = $props();
 
-  let favicon = $state();
+  let favicon = $state("/assets/logo.png");
   let pageTitle = $state();
 
   let isLocalVisible = $state(true);
@@ -106,7 +106,7 @@
   const activeIcon = $derived(
     shouldMask && storage.settings.maskIcon
       ? storage.settings.maskIcon
-      : favicon,
+      : favicon || "/assets/logo.png",
   );
 </script>
 

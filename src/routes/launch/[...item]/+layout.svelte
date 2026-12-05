@@ -1,4 +1,5 @@
 <script>
+  import { fetchClientCatalog } from "#lib/clientCatalog.js";
   import MobileBlocker from "#lib/components/MobileBlocker.svelte";
   import "#lib/consoleMessage.js";
   import "#lib/konami.svelte.js";
@@ -10,7 +11,10 @@
   let { children, data } = $props();
 
   onMount(async () => {
-    storage.loadStorage(data.catalogData);
+    const catalogData = data.catalogData?.length
+      ? data.catalogData
+      : await fetchClientCatalog();
+    storage.loadStorage(catalogData);
 
     window.addEventListener("keydown", (e) => {
       if (e.code === storage.settings.panicKey) {
