@@ -5,7 +5,7 @@ export async function getMetaDataForRoute(pathSegments, url, platform) {
   const origin = url.origin;
 
   if ((section === "library" || section === "store") && slug) {
-    const catalogData = await getCatalog(platform, url);
+    const catalogData = await getCatalog(platform);
     const currentData = catalogData.find((g) => g.id === slug);
 
     if (currentData) {

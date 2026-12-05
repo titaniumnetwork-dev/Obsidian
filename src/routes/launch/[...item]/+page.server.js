@@ -1,8 +1,8 @@
 import { getCatalog } from "#lib/catalog.js";
 import { error } from "@sveltejs/kit";
 
-export async function load({ platform, params, url }) {
-  const catalogData = await getCatalog(platform, url);
+export async function load({ platform, params }) {
+  const catalogData = await getCatalog(platform);
 
   const currentData = catalogData.find((item) => item.id === params.item);
 

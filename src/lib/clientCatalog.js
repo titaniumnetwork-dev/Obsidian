@@ -2,67 +2,48 @@ import { offlineCatalog, offlineCollections } from "#lib/offlineData.js";
 
 const offline = import.meta.env.MODE === "offline";
 
-let cachedCatalog = null;
-let catalogPromise = null;
-let cachedCollections = null;
-let collectionsPromise = null;
+function createClientLoader({ path, fallback, offlineData, isValid }) {
+  let cachedValue = null;
+  let request;
 
-export async function fetchClientCatalog(fetchFn = fetch) {
-  if (offline) {
-    return offlineCatalog;
-  }
+  return async function load(fetchFn = fetch) {
+    if (offline) return offlineData;
+    if (cachedValue) return cachedValue;
 
-  if (cachedCatalog) {
-    return cachedCatalog;
-  }
+    if (!request) {
+      request = (async () => {
+        try {
+          const response = await fetchFn(path);
+          if (!response.ok) return fallback();
 
-  if (!catalogPromise) {
-    catalogPromise = (async () => {
-      try {
-        const res = await fetchFn("/api/catalog");
-        if (!res.ok) return [];
-        const data = await res.json();
-        if (!Array.isArray(data)) return [];
-        cachedCatalog = data;
-        return data;
-      } catch {
-        return [];
-      } finally {
-        catalogPromise = null;
-      }
-    })();
-  }
+          const data = await response.json();
+          if (!isValid(data)) return fallback();
 
-  return catalogPromise;
-}
-
-export async function fetchClientCollections(fetchFn = fetch) {
-  if (offline) {
-    return offlineCollections;
-  }
-
-  if (cachedCollections) {
-    return cachedCollections;
-  }
-
-  if (!collectionsPromise) {
-    collectionsPromise = (async () => {
-      try {
-        const res = await fetchFn("/api/collections");
-        if (!res.ok) return {};
-        const data = await res.json();
-        if (typeof data !== "object" || data === null || Array.isArray(data)) {
-          return {};
+          cachedValue = data;
+          return data;
+        } catch {
+          return fallback();
+        } finally {
+          request = null;
         }
-        cachedCollections = data;
-        return data;
-      } catch {
-        return {};
-      } finally {
-        collectionsPromise = null;
-      }
-    })();
-  }
+      })();
+    }
 
-  return collectionsPromise;
+    return request;
+  };
 }
+
+export const fetchClientCatalog = createClientLoader({
+  path: "/api/catalog",
+  fallback: () => [],
+  offlineData: offlineCatalog,
+  isValid: Array.isArray,
+});
+
+export const fetchClientCollections = createClientLoader({
+  path: "/api/collections",
+  fallback: () => ({}),
+  offlineData: offlineCollections,
+  isValid: (value) =>
+    typeof value === "object" && value !== null && !Array.isArray(value),
+});
