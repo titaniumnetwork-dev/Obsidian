@@ -14,7 +14,6 @@ export function createR2JsonLoader({
 }) {
   let value;
   let expiresAt = 0;
-  let inFlight;
 
   async function load(platform) {
     const now = Date.now();
@@ -80,14 +79,9 @@ export function createR2JsonLoader({
   }
 
   return function getR2Json(platform) {
-    if (value !== undefined && Date.now() < expiresAt) return value;
-
-    if (!inFlight) {
-      inFlight = load(platform).finally(() => {
-        inFlight = null;
-      });
+    if (value !== undefined && Date.now() < expiresAt) {
+      return Promise.resolve(value);
     }
-
-    return inFlight;
+    return load(platform);
   };
 }

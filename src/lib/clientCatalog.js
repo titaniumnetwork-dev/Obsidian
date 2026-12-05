@@ -1,14 +1,16 @@
 import { offlineCatalog, offlineCollections } from "#lib/offlineData.js";
+import { browser } from "$app/env";
 
 const offline = import.meta.env.MODE === "offline";
 
 function createClientLoader({ path, fallback, offlineData, isValid }) {
   let cachedValue = null;
-  let request;
+  let request = null;
 
   return async function load(fetchFn = fetch) {
     if (offline) return offlineData;
-    if (cachedValue) return cachedValue;
+    if (!browser) return fallback();
+    if (cachedValue !== null) return cachedValue;
 
     if (!request) {
       request = (async () => {

@@ -18,7 +18,7 @@ function sanitizeBindMap(map) {
 }
 
 class StorageManager {
-  tabID = crypto.randomUUID();
+  tabID = typeof window === "undefined" ? "" : crypto.randomUUID();
   active = $state({});
   installed = $state([]);
   library = $state([]);
@@ -54,7 +54,10 @@ class StorageManager {
   libraryModeDismissed = $state(false);
 
   constructor() {
-    if (typeof BroadcastChannel !== "undefined") {
+    if (
+      typeof window !== "undefined" &&
+      typeof BroadcastChannel !== "undefined"
+    ) {
       this.storageChannel = new BroadcastChannel("storage-sync");
       this.storageChannel.onmessage = ({ data: msg }) => {
         switch (msg.type) {
