@@ -1,5 +1,4 @@
 @import "tailwindcss";
-
 html[data-theme="Dark"] {
   --theme-typeset: var(--font-sans);
   --theme-background: #0c0c0c;
@@ -398,6 +397,14 @@ html {
 ::view-transition-new(root) {
   animation-duration: 150ms;
   animation-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  .animate-shake {
+    animation: none;
+  }
 }
 
 @theme {

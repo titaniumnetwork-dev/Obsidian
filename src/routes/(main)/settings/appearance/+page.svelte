@@ -190,6 +190,7 @@
             variant="ghost"
             onclick={() => storage.updateTheme(theme.name)}
             data-active={storage.theme === theme.name}
+            aria-pressed={storage.theme === theme.name}
             class="data-[active=true]:bg-secondary border border-border"
           >
             <div
@@ -217,6 +218,7 @@
               variant="ghost"
               onclick={() => storage.updateTheme(theme.name)}
               data-active={storage.theme === theme.name}
+              aria-pressed={storage.theme === theme.name}
               class="data-[active=true]:bg-secondary border border-border"
             >
               <div
@@ -241,6 +243,7 @@
         aria-label="Compact Cards"
         onclick={() => storage.updateSetting("cards", "compact")}
         data-active={storage.settings.cards === "compact"}
+        aria-pressed={storage.settings.cards === "compact"}
         class="data-[active=true]:bg-secondary border border-border h-auto py-3 px-2 flex flex-col items-center justify-between gap-2.5"
       >
         <div class="h-16 flex items-center justify-center">
@@ -253,6 +256,7 @@
         aria-label="Default Cards"
         onclick={() => storage.updateSetting("cards", "default")}
         data-active={storage.settings.cards === "default"}
+        aria-pressed={storage.settings.cards === "default"}
         class="data-[active=true]:bg-secondary border border-border h-auto py-3 px-2 flex flex-col items-center justify-between gap-2.5"
       >
         <div class="h-16 flex flex-col items-center justify-center gap-1.5">
@@ -268,6 +272,7 @@
         aria-label="Showcase Cards"
         onclick={() => storage.updateSetting("cards", "showcase")}
         data-active={storage.settings.cards === "showcase"}
+        aria-pressed={storage.settings.cards === "showcase"}
         class="data-[active=true]:bg-secondary border border-border h-auto py-3 px-2 flex flex-col items-center justify-between gap-2.5"
       >
         <div class="h-16 flex items-center justify-center">
@@ -295,6 +300,7 @@
           variant="ghost"
           onclick={() => storage.updateRounding(rounding)}
           data-active={storage.rounding === rounding}
+          aria-pressed={storage.rounding === rounding}
           class="data-[active=true]:bg-secondary border border-border"
         >
           <span>{rounding}</span>
@@ -308,7 +314,7 @@
       <p class="text-sm text-muted">Ultimate customizability</p>
     </div>
     <div
-      class="editor-container max-w-xl rounded-lg overflow-hidden border border-border bg-card"
+      class="editor-container rounded-lg overflow-hidden border border-border bg-card"
     >
       {#if editor}
         <editor.Component

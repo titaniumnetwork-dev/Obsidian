@@ -162,7 +162,7 @@ class StorageManager {
     localStorage.setItem("settings", JSON.stringify(this.settings));
 
     const dismissed = localStorage.getItem("libraryModeDismissed");
-    if (dismissed) this.libraryModeDismissed = Boolean(dismissed);
+    this.libraryModeDismissed = dismissed === "true";
 
     this.isLoaded = true;
 

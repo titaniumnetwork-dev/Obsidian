@@ -70,16 +70,8 @@
     }
   });
 
-  onMount(async () => {
-    const [catalogData, collectionsData] = await Promise.all([
-      data.catalogData?.length ? data.catalogData : fetchClientCatalog(),
-      data.collectionsData && Object.keys(data.collectionsData).length > 0
-        ? data.collectionsData
-        : fetchClientCollections(),
-    ]);
-
-    await storage.loadStorage(catalogData, collectionsData);
-
+  onMount(() => {
+    let active = true;
     const handlePanicKey = (e) => {
       if (e.code === storage.settings.panicKey) {
         if (storage.settings.panicURL) {
@@ -89,17 +81,31 @@
       }
     };
 
-    window.addEventListener("keydown", handlePanicKey);
+    (async () => {
+      const [catalogData, collectionsData] = await Promise.all([
+        data.catalogData?.length ? data.catalogData : fetchClientCatalog(),
+        data.collectionsData && Object.keys(data.collectionsData).length > 0
+          ? data.collectionsData
+          : fetchClientCollections(),
+      ]);
 
-    if (navigator.storage && navigator.storage.persist) {
-      if (await navigator.storage.persisted()) {
-        return;
+      if (!active) return;
+
+      await storage.loadStorage(catalogData, collectionsData);
+      window.addEventListener("keydown", handlePanicKey);
+
+      if (
+        navigator.storage?.persist &&
+        !(await navigator.storage.persisted())
+      ) {
+        await navigator.storage.persist();
       }
-
-      const granted = await navigator.storage.persist();
-    }
+    })().catch((err) => {
+      console.error("Failed to initialize app storage:", err);
+    });
 
     return () => {
+      active = false;
       window.removeEventListener("keydown", handlePanicKey);
     };
   });

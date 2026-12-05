@@ -40,14 +40,7 @@ export function createCacheKeys(path, request = null, platform = null) {
   }
 
   const matchHeaders = new Headers();
-  for (const name of [
-    "range",
-    "if-none-match",
-    "if-modified-since",
-    "if-range",
-    "if-match",
-    "if-unmodified-since",
-  ]) {
+  for (const name of ["range", "if-none-match", "if-modified-since"]) {
     const value = request.headers.get(name);
     if (value) {
       matchHeaders.set(name, value);

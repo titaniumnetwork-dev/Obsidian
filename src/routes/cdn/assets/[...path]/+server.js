@@ -66,6 +66,18 @@ function createNotFoundResponse(cache, putKey, headOnly = false) {
   return cachedResponse;
 }
 
+function canUseCachedResponse(request, method) {
+  if (
+    request.headers.has("If-Range") ||
+    request.headers.has("If-Match") ||
+    request.headers.has("If-Unmodified-Since")
+  ) {
+    return false;
+  }
+
+  return method !== "HEAD" || !request.headers.has("Range");
+}
+
 export async function HEAD({ request, platform, params }) {
   const cleanPath = (params.path || "").replace(/^\/+/, "");
   const cache = getCache(platform);
@@ -79,7 +91,7 @@ export async function HEAD({ request, platform, params }) {
     return createNotFoundResponse(cache, putKey, true);
   }
 
-  if (cache) {
+  if (cache && canUseCachedResponse(request, "HEAD")) {
     try {
       const cached = await cache.match(matchKey);
       if (cached) {
@@ -126,7 +138,7 @@ export async function GET({ request, platform, params }) {
     return createNotFoundResponse(cache, putKey);
   }
 
-  if (cache) {
+  if (cache && canUseCachedResponse(request, "GET")) {
     try {
       const cachedResponse = await cache.match(matchKey);
       if (cachedResponse) return cachedResponse;
