@@ -50,19 +50,6 @@ export default defineConfig(({ mode }) => ({
           mode === "offline"
             ? { configPath: "wrangler.json", remoteBindings: false }
             : { configPath: "wrangler.json" },
-        routes: {
-          include: ["/*"],
-          // Make sure to update this
-          exclude: [
-            "<build>",
-            "<prerendered>",
-            "/assets/*",
-            "/emulatorjs/*",
-            "/ruffle/*",
-            "/favicon.ico",
-            "/manifest.json",
-          ],
-        },
       }),
     }),
   ],

@@ -1,11 +1,11 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "obsidian",
-  "compatibility_date": "2026-10-02",
-  "pages_build_output_dir": ".svelte-kit/cloudflare",
-  "compatibility_flags": ["nodejs_compat"],
-  "limits": {
-    "cpu_ms": 50
+  "compatibility_date": "2026-12-04",
+  "main": ".svelte-kit/cloudflare/_worker.js",
+  "assets": {
+    "directory": ".svelte-kit/cloudflare",
+    "binding": "ASSETS"
   },
   "r2_buckets": [
     {
