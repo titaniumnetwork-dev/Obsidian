@@ -53,4 +53,23 @@ export default defineConfig(({ mode }) => ({
       }),
     }),
   ],
+  resolve: {
+    dedupe: [
+      "svelte",
+      "@codemirror/state",
+      "@codemirror/view",
+      "@codemirror/language",
+    ],
+  },
+  optimizeDeps: {
+    exclude: [
+      "svelte-codemirror-editor",
+      "codemirror",
+      "@codemirror/lang-css",
+      "@codemirror/language",
+      "@codemirror/state",
+      "@codemirror/view",
+      "@lezer/highlight",
+    ],
+  },
 }));

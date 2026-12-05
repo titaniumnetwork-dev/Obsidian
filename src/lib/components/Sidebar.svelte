@@ -6,10 +6,15 @@
     if (import.meta.env.SSR) return null;
     if (cachedEvaluate) return cachedEvaluate;
     if (!evaluatePromise) {
-      evaluatePromise = import("mathjs").then((mod) => {
-        cachedEvaluate = mod.evaluate;
-        return cachedEvaluate;
-      });
+      evaluatePromise = import("mathjs")
+        .then((mod) => {
+          cachedEvaluate = mod.evaluate;
+          return cachedEvaluate;
+        })
+        .catch((err) => {
+          evaluatePromise = null;
+          throw err;
+        });
     }
     return evaluatePromise;
   }

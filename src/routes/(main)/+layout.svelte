@@ -11,10 +11,21 @@
   import { storage } from "#lib/storage.svelte";
   import "#lib/style/layout.css";
   import { afterNavigate, beforeNavigate } from "$app/navigation";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { Toaster } from "svelte-sonner";
 
   let { children, data } = $props();
+
+  $effect.pre(() => {
+    const collectionsData = data.collectionsData;
+    if (collectionsData && Object.keys(collectionsData).length > 0) {
+      untrack(() => {
+        if (storage.collections !== collectionsData) {
+          storage.collections = collectionsData;
+        }
+      });
+    }
+  });
 
   let scrollContainer = $state(null);
   const scrollPositions = new Map();

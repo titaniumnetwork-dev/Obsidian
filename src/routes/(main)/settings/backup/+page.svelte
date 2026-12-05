@@ -14,10 +14,15 @@
       backupLibsPromise = Promise.all([
         import("#lib/cbor-x"),
         import("#lib/little-export.js"),
-      ]).then(([cborMod, exportMod]) => ({
-        CBOR: cborMod.default,
-        LittleExport: exportMod.default,
-      }));
+      ])
+        .then(([cborMod, exportMod]) => ({
+          CBOR: cborMod.default,
+          LittleExport: exportMod.default,
+        }))
+        .catch((err) => {
+          backupLibsPromise = null;
+          throw err;
+        });
     }
     return backupLibsPromise;
   }
