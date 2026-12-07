@@ -5,16 +5,9 @@ import {
   getSession,
   saveSession,
   verifySameOrigin,
-} from "#lib/server/discord.ts";
-import type { RequestHandler } from "./$types";
+} from "#lib/server/discord.js";
 
-export const POST: RequestHandler = async ({
-  cookies,
-  platform,
-  request,
-  setHeaders,
-  url,
-}) => {
+export async function POST({ cookies, platform, request, setHeaders, url }) {
   setHeaders({ "Cache-Control": "no-store" });
 
   if (!verifySameOrigin(request, url)) {
@@ -42,4 +35,4 @@ export const POST: RequestHandler = async ({
   }
 
   return new Response(null, { status: 204 });
-};
+}

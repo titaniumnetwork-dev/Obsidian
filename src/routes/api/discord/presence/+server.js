@@ -8,38 +8,18 @@ import {
   refreshDiscordToken,
   saveSession,
   verifySameOrigin,
-  type DiscordEnv,
-  type DiscordSession,
-} from "#lib/server/discord.ts";
-import type { RequestHandler } from "./$types";
+} from "#lib/server/discord.js";
 
-interface PresencePayload {
-  slug?: unknown;
-  name?: unknown;
-  details?: unknown;
-  state?: unknown;
-  imageUrl?: unknown;
-  startTimestamp?: unknown;
-}
-
-interface CatalogEntry {
-  id: string;
-  title: string;
-  developer?: string;
-  type?: string;
-}
-
-const PUBLIC_ORIGIN = "https://playobsidian.com";
 const SLUG_RE = /^[a-z0-9-]+$/i;
 
-function sanitizeText(value: unknown, maxLength = 128): string | undefined {
+function sanitizeText(value, maxLength = 128) {
   if (typeof value !== "string") return undefined;
   const trimmed = value.trim();
   if (!trimmed) return undefined;
   return trimmed.slice(0, maxLength);
 }
 
-function sanitizeHttpsUrl(value: unknown): string | undefined {
+function sanitizeHttpsUrl(value) {
   if (typeof value !== "string") return undefined;
   try {
     const parsed = new URL(value);
@@ -50,7 +30,7 @@ function sanitizeHttpsUrl(value: unknown): string | undefined {
   }
 }
 
-function sanitizeTimestamp(value: unknown): number | undefined {
+function sanitizeTimestamp(value) {
   if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
   const ts = Math.floor(value);
   if (ts <= 0 || ts > Date.now() + 60_000) return undefined;
@@ -58,17 +38,17 @@ function sanitizeTimestamp(value: unknown): number | undefined {
 }
 
 function buildHeadlessBody(
-  session: DiscordSession,
-  discordEnv: DiscordEnv,
-  activityName: string,
-  details: string | undefined,
-  state: string | undefined,
-  largeImage: string | undefined,
-  storeUrl: string | undefined,
-  startTimestamp: number | undefined,
+  session,
+  discordEnv,
+  activityName,
+  details,
+  state,
+  largeImage,
+  storeUrl,
+  startTimestamp,
   includeButtons = true,
 ) {
-  const activity: Record<string, unknown> = {
+  const activity = {
     type: 0,
     name: activityName,
     application_id: discordEnv.clientId,
@@ -95,18 +75,14 @@ function buildHeadlessBody(
     ];
   }
 
-  const body: Record<string, unknown> = { activities: [activity] };
+  const body = { activities: [activity] };
   if (session.headless_token) {
     body.token = session.headless_token;
   }
   return body;
 }
 
-async function sendHeadlessSession(
-  session: DiscordSession,
-  discordEnv: DiscordEnv,
-  body: Record<string, unknown>,
-): Promise<Response> {
+async function sendHeadlessSession(session, discordEnv, body) {
   return fetch(`${discordEnv.apiBase}/users/@me/headless-sessions`, {
     method: "POST",
     headers: {
@@ -117,13 +93,7 @@ async function sendHeadlessSession(
   });
 }
 
-export const POST: RequestHandler = async ({
-  cookies,
-  platform,
-  request,
-  setHeaders,
-  url,
-}) => {
+export async function POST({ cookies, platform, request, setHeaders, url }) {
   setHeaders({ "Cache-Control": "no-store" });
 
   if (!verifySameOrigin(request, url)) {
@@ -149,7 +119,7 @@ export const POST: RequestHandler = async ({
     return Response.json({ ok: false }, { status: 413 });
   }
 
-  let bodyInput: PresencePayload;
+  let bodyInput;
   try {
     const parsed = await request.json();
     if (
@@ -159,7 +129,7 @@ export const POST: RequestHandler = async ({
     ) {
       return Response.json({ ok: false }, { status: 400 });
     }
-    bodyInput = parsed as PresencePayload;
+    bodyInput = parsed;
   } catch {
     return Response.json({ ok: false }, { status: 400 });
   }
@@ -179,10 +149,10 @@ export const POST: RequestHandler = async ({
   const rawSlug = sanitizeText(bodyInput.slug, 64);
   const validSlug = rawSlug && SLUG_RE.test(rawSlug) ? rawSlug : undefined;
 
-  let trustedGame: CatalogEntry | undefined;
+  let trustedGame;
   if (validSlug) {
     try {
-      const catalog = (await getCatalog(platform, url)) as CatalogEntry[];
+      const catalog = await getCatalog(platform, url);
       trustedGame = catalog.find((item) => item.id === validSlug);
     } catch {}
   }
@@ -199,10 +169,10 @@ export const POST: RequestHandler = async ({
     : sanitizeText(bodyInput.details);
   const state = trustedGame ? undefined : sanitizeText(bodyInput.state);
   const largeImage = trustedGame
-    ? `${PUBLIC_ORIGIN}/cdn/assets/assets/${trustedGame.id}/icon.webp`
+    ? `${discordEnv.publicOrigin}/cdn/assets/assets/${trustedGame.id}/icon.webp`
     : sanitizeHttpsUrl(bodyInput.imageUrl);
   const storeUrl = trustedGame
-    ? `${PUBLIC_ORIGIN}/store/${trustedGame.id}`
+    ? `${discordEnv.publicOrigin}/store/${trustedGame.id}`
     : undefined;
   const startTimestamp = sanitizeTimestamp(bodyInput.startTimestamp);
 
@@ -273,10 +243,10 @@ export const POST: RequestHandler = async ({
     }
 
     if (discordRes.status === 429) {
-      let retryAfter: number | undefined;
+      let retryAfter;
       try {
-        const rateData = (await discordRes.json()) as { retry_after?: number };
-        retryAfter = rateData.retry_after;
+        const rateData = await discordRes.json();
+        retryAfter = rateData?.retry_after;
       } catch {
         const headerRetry = discordRes.headers.get("Retry-After");
         if (headerRetry) retryAfter = Number(headerRetry);
@@ -299,8 +269,8 @@ export const POST: RequestHandler = async ({
       return Response.json({ ok: false });
     }
 
-    const resData = (await discordRes.json()) as { token?: string };
-    if (resData.token && resData.token !== currentSession.headless_token) {
+    const resData = await discordRes.json();
+    if (resData?.token && resData.token !== currentSession.headless_token) {
       currentSession = {
         ...currentSession,
         headless_token: resData.token,
@@ -315,4 +285,4 @@ export const POST: RequestHandler = async ({
   } catch {
     return Response.json({ ok: false });
   }
-};
+}

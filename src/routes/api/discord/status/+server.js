@@ -1,12 +1,6 @@
-import { getDiscordStatus } from "#lib/server/discord.ts";
-import type { RequestHandler } from "./$types";
+import { getDiscordStatus } from "#lib/server/discord.js";
 
-export const GET: RequestHandler = async ({
-  cookies,
-  platform,
-  setHeaders,
-  url,
-}) => {
+export async function GET({ cookies, platform, setHeaders, url }) {
   setHeaders({ "Cache-Control": "no-store" });
   const status = await getDiscordStatus(cookies, platform, url);
   if (!status.connected) {
@@ -17,4 +11,4 @@ export const GET: RequestHandler = async ({
   }
 
   return Response.json(status);
-};
+}

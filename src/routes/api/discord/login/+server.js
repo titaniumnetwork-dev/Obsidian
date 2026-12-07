@@ -2,23 +2,19 @@ import {
   checkRateLimit,
   getDiscordEnv,
   isSecureRequest,
+  randomHexToken,
+  saveOAuthState,
   STATE_COOKIE,
-} from "#lib/server/discord.ts";
+} from "#lib/server/discord.js";
 import { redirect } from "@sveltejs/kit";
-import type { RequestHandler } from "./$types";
 
-export const GET: RequestHandler = async ({
-  cookies,
-  platform,
-  request,
-  setHeaders,
-  url,
-}) => {
+export async function GET({ cookies, platform, request, setHeaders, url }) {
   setHeaders({ "Cache-Control": "no-store" });
   const clientIp = request.headers.get("cf-connecting-ip") || "local";
   if (!checkRateLimit(`login:${clientIp}`, 15, 60_000)) {
     return new Response(null, { status: 429 });
   }
+
   const discordEnv = getDiscordEnv(platform, url);
   if (!discordEnv) {
     return Response.json(
@@ -27,10 +23,16 @@ export const GET: RequestHandler = async ({
     );
   }
 
-  const stateBytes = crypto.getRandomValues(new Uint8Array(24));
-  const state = Array.from(stateBytes, (b) =>
-    b.toString(16).padStart(2, "0"),
-  ).join("");
+  const state = randomHexToken(24);
+
+  await saveOAuthState(
+    state,
+    {
+      returnOrigin: url.origin,
+      redirectUri: discordEnv.redirectUri,
+    },
+    discordEnv,
+  );
 
   cookies.set(STATE_COOKIE, state, {
     httpOnly: true,
@@ -51,4 +53,4 @@ export const GET: RequestHandler = async ({
   authorizeUrl.searchParams.set("state", state);
 
   redirect(302, authorizeUrl.toString(), { external: true });
-};
+}

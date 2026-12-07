@@ -135,8 +135,8 @@ Rename `.env.example` to `.env` and configure values
 
 Obsidian supports Discord Rich Presence via Discord's Headless Sessions REST API. If the Discord environment variables or KV namespace are not configured, the Discord Rich Presence setting is automatically hidden.
 
-1. Create a Discord Application in the [Discord Developer Portal](https://discord.com/developers/applications) and add your OAuth2 Redirect URI(s) under **OAuth2 -> Redirects**:
-   - Production: `https://<your-domain>/api/discord/callback`
+1. Create a Discord Application in the [Discord Developer Portal](https://discord.com/developers/applications) and add your central OAuth2 Redirect URI under **OAuth2 -> Redirects**:
+   - Production: `https://<your-main-domain>/api/discord/callback`
    - Local dev: `https://localhost:5173/api/discord/callback`
 2. Create the KV namespace for encrypted Discord sessions and put the returned ID in `wrangler.json` (`kv_namespaces[0].id`):
    ```bash
@@ -148,8 +148,10 @@ Obsidian supports Discord Rich Presence via Discord's Headless Sessions REST API
    pnpm exec wrangler secret put DISCORD_CLIENT_SECRET
    pnpm exec wrangler secret put SESSION_SECRET
    ```
-   Optional Worker secrets:
-   - `DISCORD_REDIRECT_URI` (defaults to `<origin>/api/discord/callback`)
+   Optional Worker secrets / vars:
+   - `DISCORD_PUBLIC_ORIGIN` (your main `https://` domain, used for Rich Presence icons/store links and as the default central OAuth callback origin across mirror domains; defaults to the current request origin if unset)
+   - `DISCORD_REDIRECT_URI` (explicit OAuth callback URL override; defaults to `<DISCORD_PUBLIC_ORIGIN>/api/discord/callback`)
+   - `DISCORD_ALLOWED_ORIGINS` (comma-separated allowed mirror origins/patterns for KV handoff, e.g. `https://example.com,https://*.example.com`)
    - `DISCORD_API_PROXY_URL` (defaults to `https://discord.com/api/v10`)
 
 ## Developers

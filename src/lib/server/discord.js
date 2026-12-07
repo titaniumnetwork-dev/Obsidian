@@ -1,4 +1,3 @@
-import type { Cookies } from "@sveltejs/kit";
 import { env as workerEnv } from "cloudflare:workers";
 
 export const SESSION_COOKIE = "obsidian_discord_session";
@@ -9,32 +8,51 @@ const REFRESH_BUFFER_MS = 5 * 60 * 1000;
 const DEFAULT_API_BASE = "https://discord.com/api/v10";
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TOKEN_RE = /^[0-9a-f]{48}$/;
 
-export interface DiscordUser {
-  id: string;
-  username: string;
-  displayName?: string;
-  avatar: string | null;
+function resolvePublicOrigin(
+  configuredPublicOrigin,
+  configuredRedirectUri,
+  url,
+) {
+  for (const candidate of [configuredPublicOrigin, configuredRedirectUri]) {
+    if (!candidate) continue;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === "https:") return parsed.origin;
+    } catch {}
+  }
+  return url.origin;
 }
 
-export interface DiscordSession {
-  access_token: string;
-  refresh_token: string;
-  expires_at: number;
-  headless_token?: string;
-  user: DiscordUser;
+function resolveRedirectUri(configured, publicOrigin, url) {
+  const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  if (isLocal) {
+    if (configured) {
+      try {
+        const parsed = new URL(configured);
+        if (
+          parsed.hostname === "localhost" ||
+          parsed.hostname === "127.0.0.1"
+        ) {
+          return parsed.toString();
+        }
+      } catch {}
+    }
+    return `${url.origin}/api/discord/callback`;
+  }
+
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (parsed.protocol === "https:") return parsed.toString();
+    } catch {}
+  }
+
+  return `${publicOrigin}/api/discord/callback`;
 }
 
-export interface DiscordEnv {
-  kv: KVNamespace;
-  clientId: string;
-  clientSecret: string;
-  sessionSecret: string;
-  redirectUri: string;
-  apiBase: string;
-}
-
-function resolveApiBase(configured?: string): string {
+function resolveApiBase(configured) {
   if (!configured) return DEFAULT_API_BASE;
   try {
     const parsed = new URL(configured);
@@ -45,11 +63,8 @@ function resolveApiBase(configured?: string): string {
   }
 }
 
-export function getDiscordEnv(
-  platform: App.Platform | undefined,
-  url: URL,
-): DiscordEnv | null {
-  const source = (platform?.env ?? workerEnv) as Env | undefined;
+export function getDiscordEnv(platform, url) {
+  const source = platform?.env ?? workerEnv;
   const kv = source?.DISCORD_SESSIONS;
   const clientId = source?.DISCORD_CLIENT_ID;
   const clientSecret = source?.DISCORD_CLIENT_SECRET;
@@ -59,8 +74,16 @@ export function getDiscordEnv(
     return null;
   }
 
-  const redirectUri =
-    source?.DISCORD_REDIRECT_URI || `${url.origin}/api/discord/callback`;
+  const publicOrigin = resolvePublicOrigin(
+    source?.DISCORD_PUBLIC_ORIGIN,
+    source?.DISCORD_REDIRECT_URI,
+    url,
+  );
+  const redirectUri = resolveRedirectUri(
+    source?.DISCORD_REDIRECT_URI,
+    publicOrigin,
+    url,
+  );
   const apiBase = resolveApiBase(source?.DISCORD_API_PROXY_URL);
 
   return {
@@ -68,16 +91,61 @@ export function getDiscordEnv(
     clientId,
     clientSecret,
     sessionSecret,
+    publicOrigin,
     redirectUri,
+    allowedOrigins: source?.DISCORD_ALLOWED_ORIGINS?.trim() || "",
     apiBase,
   };
 }
 
-export function isSecureRequest(url: URL): boolean {
+export function randomHexToken(byteLength = 24) {
+  const bytes = crypto.getRandomValues(new Uint8Array(byteLength));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function isValidHexToken(value) {
+  return typeof value === "string" && TOKEN_RE.test(value);
+}
+
+export function isAllowedReturnOrigin(origin, discordEnv, currentUrl) {
+  let parsed;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return false;
+  }
+
+  if (parsed.origin !== origin) return false;
+  if (parsed.origin === currentUrl.origin) return true;
+  if (parsed.protocol !== "https:") return false;
+
+  const raw = discordEnv.allowedOrigins;
+  if (!raw || raw === "*") return true;
+
+  const entries = raw
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+
+  return entries.some((entry) => {
+    if (entry === origin.toLowerCase()) return true;
+    const hostPattern = entry.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    if (hostPattern.startsWith("*.")) {
+      const suffix = hostPattern.slice(1);
+      return (
+        parsed.hostname.endsWith(suffix) &&
+        parsed.hostname.length > suffix.length
+      );
+    }
+    return parsed.hostname === hostPattern;
+  });
+}
+
+export function isSecureRequest(url) {
   return url.protocol === "https:" || url.hostname !== "localhost";
 }
 
-export function verifySameOrigin(request: Request, url: URL): boolean {
+export function verifySameOrigin(request, url) {
   const secFetchSite = request.headers.get("sec-fetch-site");
   if (secFetchSite === "cross-site") {
     return false;
@@ -91,7 +159,7 @@ export function verifySameOrigin(request: Request, url: URL): boolean {
   return true;
 }
 
-export function timingSafeEqual(a: string, b: string): boolean {
+export function timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) {
@@ -100,7 +168,7 @@ export function timingSafeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-function bytesToBase64(bytes: Uint8Array): string {
+function bytesToBase64(bytes) {
   let binary = "";
   for (let i = 0; i < bytes.length; i++) {
     binary += String.fromCharCode(bytes[i]);
@@ -108,7 +176,7 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-function base64ToBytes(encoded: string): Uint8Array {
+function base64ToBytes(encoded) {
   const binary = atob(encoded);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) {
@@ -117,7 +185,7 @@ function base64ToBytes(encoded: string): Uint8Array {
   return bytes;
 }
 
-async function deriveKeyBytes(secret: string): Promise<Uint8Array> {
+async function deriveKeyBytes(secret) {
   if (/^[0-9a-f]{64}$/i.test(secret)) {
     const raw = new Uint8Array(32);
     for (let i = 0; i < 32; i++) {
@@ -136,25 +204,19 @@ async function deriveKeyBytes(secret: string): Promise<Uint8Array> {
   );
 }
 
-async function importAesKey(secret: string): Promise<CryptoKey> {
+async function importAesKey(secret) {
   const rawKey = await deriveKeyBytes(secret);
-  return crypto.subtle.importKey(
-    "raw",
-    rawKey as BufferSource,
-    { name: "AES-GCM" },
-    false,
-    ["encrypt", "decrypt"],
-  );
+  return crypto.subtle.importKey("raw", rawKey, { name: "AES-GCM" }, false, [
+    "encrypt",
+    "decrypt",
+  ]);
 }
 
-async function signSessionId(
-  sessionId: string,
-  secret: string,
-): Promise<string> {
+async function signSessionId(sessionId, secret) {
   const rawKey = await deriveKeyBytes(secret);
   const key = await crypto.subtle.importKey(
     "raw",
-    rawKey as BufferSource,
+    rawKey,
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
@@ -173,10 +235,7 @@ async function signSessionId(
   return `${sessionId}.${hex}`;
 }
 
-async function verifySessionCookie(
-  value: string | undefined,
-  secret: string,
-): Promise<string | null> {
+async function verifySessionCookie(value, secret) {
   if (!value) return null;
   const dot = value.indexOf(".");
   if (dot === -1) return null;
@@ -194,13 +253,9 @@ async function verifySessionCookie(
   return sessionId;
 }
 
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+const rateBuckets = new Map();
 
-export function checkRateLimit(
-  key: string,
-  maxRequests: number,
-  windowMs: number,
-): boolean {
+export function checkRateLimit(key, maxRequests, windowMs) {
   const now = Date.now();
   const existing = rateBuckets.get(key);
   if (!existing || now >= existing.resetAt) {
@@ -220,23 +275,17 @@ export function checkRateLimit(
   return true;
 }
 
-async function encryptSession(
-  session: DiscordSession,
-  secret: string,
-): Promise<string> {
+async function encryptJson(value, secret) {
   const key = await importAesKey(secret);
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const encoded = new TextEncoder().encode(JSON.stringify(session));
+  const encoded = new TextEncoder().encode(JSON.stringify(value));
   const encrypted = new Uint8Array(
     await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded),
   );
   return `${bytesToBase64(iv)}.${bytesToBase64(encrypted)}`;
 }
 
-async function decryptSession(
-  payload: string,
-  secret: string,
-): Promise<DiscordSession | null> {
+async function decryptJson(payload, secret) {
   const dotIndex = payload.indexOf(".");
   if (dotIndex === -1) return null;
 
@@ -245,29 +294,61 @@ async function decryptSession(
     const ciphertext = base64ToBytes(payload.slice(dotIndex + 1));
     const key = await importAesKey(secret);
     const decrypted = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: iv as BufferSource },
+      { name: "AES-GCM", iv },
       key,
-      ciphertext as BufferSource,
+      ciphertext,
     );
-    const parsed = JSON.parse(new TextDecoder().decode(decrypted));
-    if (!parsed?.access_token || !parsed?.user?.id) {
-      return null;
-    }
-    return parsed as DiscordSession;
+    return JSON.parse(new TextDecoder().decode(decrypted));
   } catch {
     return null;
   }
 }
 
-export async function getDiscordStatus(
-  cookies: Cookies,
-  platform: App.Platform | undefined,
-  url: URL,
-): Promise<{
-  configured: boolean;
-  connected: boolean;
-  user: DiscordUser | null;
-}> {
+async function decryptSession(payload, secret) {
+  const parsed = await decryptJson(payload, secret);
+  if (!parsed?.access_token || !parsed?.user?.id) {
+    return null;
+  }
+  return parsed;
+}
+
+export async function saveOAuthState(state, payload, discordEnv) {
+  const encrypted = await encryptJson(payload, discordEnv.sessionSecret);
+  await discordEnv.kv.put(`oauth:${state}`, encrypted, {
+    expirationTtl: 600,
+  });
+}
+
+export async function consumeOAuthState(state, discordEnv) {
+  if (!isValidHexToken(state)) return null;
+  const key = `oauth:${state}`;
+  const stored = await discordEnv.kv.get(key);
+  if (!stored) return null;
+  await discordEnv.kv.delete(key).catch(() => {});
+  const parsed = await decryptJson(stored, discordEnv.sessionSecret);
+  if (!parsed?.returnOrigin || !parsed?.redirectUri) return null;
+  return parsed;
+}
+
+export async function saveHandoff(handoffToken, payload, discordEnv) {
+  const encrypted = await encryptJson(payload, discordEnv.sessionSecret);
+  await discordEnv.kv.put(`handoff:${handoffToken}`, encrypted, {
+    expirationTtl: 120,
+  });
+}
+
+export async function consumeHandoff(handoffToken, discordEnv) {
+  if (!isValidHexToken(handoffToken)) return null;
+  const key = `handoff:${handoffToken}`;
+  const stored = await discordEnv.kv.get(key);
+  if (!stored) return null;
+  await discordEnv.kv.delete(key).catch(() => {});
+  const parsed = await decryptJson(stored, discordEnv.sessionSecret);
+  if (!parsed?.sessionId || !parsed?.state) return null;
+  return parsed;
+}
+
+export async function getDiscordStatus(cookies, platform, url) {
   const discordEnv = getDiscordEnv(platform, url);
   if (!discordEnv) {
     return { configured: false, connected: false, user: null };
@@ -285,10 +366,7 @@ export async function getDiscordStatus(
   };
 }
 
-export async function getSession(
-  cookies: Cookies,
-  discordEnv: DiscordEnv,
-): Promise<{ sessionId: string; session: DiscordSession } | null> {
+export async function getSession(cookies, discordEnv) {
   const sessionId = await verifySessionCookie(
     cookies.get(SESSION_COOKIE),
     discordEnv.sessionSecret,
@@ -304,23 +382,14 @@ export async function getSession(
   return { sessionId, session };
 }
 
-export async function saveSession(
-  sessionId: string,
-  session: DiscordSession,
-  discordEnv: DiscordEnv,
-): Promise<void> {
-  const encrypted = await encryptSession(session, discordEnv.sessionSecret);
+export async function saveSession(sessionId, session, discordEnv) {
+  const encrypted = await encryptJson(session, discordEnv.sessionSecret);
   await discordEnv.kv.put(sessionId, encrypted, {
     expirationTtl: SESSION_TTL_SECONDS,
   });
 }
 
-export async function setSessionCookie(
-  cookies: Cookies,
-  sessionId: string,
-  secret: string,
-  url: URL,
-): Promise<void> {
+export async function setSessionCookie(cookies, sessionId, secret, url) {
   const signed = await signSessionId(sessionId, secret);
   cookies.set(SESSION_COOKIE, signed, {
     httpOnly: true,
@@ -331,11 +400,7 @@ export async function setSessionCookie(
   });
 }
 
-export async function clearSession(
-  cookies: Cookies,
-  discordEnv: DiscordEnv | null,
-  url: URL,
-): Promise<void> {
+export async function clearSession(cookies, discordEnv, url) {
   if (discordEnv) {
     const sessionId = await verifySessionCookie(
       cookies.get(SESSION_COOKIE),
@@ -353,10 +418,7 @@ export async function clearSession(
   });
 }
 
-export async function refreshDiscordToken(
-  session: DiscordSession,
-  discordEnv: DiscordEnv,
-): Promise<DiscordSession | null> {
+export async function refreshDiscordToken(session, discordEnv) {
   if (!session.refresh_token) return null;
 
   const body = new URLSearchParams({
@@ -374,12 +436,8 @@ export async function refreshDiscordToken(
     });
     if (!res.ok) return null;
 
-    const data = (await res.json()) as {
-      access_token?: string;
-      refresh_token?: string;
-      expires_in?: number;
-    };
-    if (!data.access_token) return null;
+    const data = await res.json();
+    if (!data?.access_token) return null;
 
     return {
       ...session,
@@ -392,14 +450,11 @@ export async function refreshDiscordToken(
   }
 }
 
-export function needsTokenRefresh(session: DiscordSession): boolean {
+export function needsTokenRefresh(session) {
   return Date.now() >= session.expires_at - REFRESH_BUFFER_MS;
 }
 
-export async function deleteHeadlessSession(
-  session: DiscordSession,
-  discordEnv: DiscordEnv,
-): Promise<void> {
+export async function deleteHeadlessSession(session, discordEnv) {
   if (!session.headless_token) return;
   try {
     await fetch(`${discordEnv.apiBase}/users/@me/headless-sessions/delete`, {
@@ -413,10 +468,7 @@ export async function deleteHeadlessSession(
   } catch {}
 }
 
-export async function revokeDiscordToken(
-  token: string,
-  discordEnv: DiscordEnv,
-): Promise<void> {
+export async function revokeDiscordToken(token, discordEnv) {
   try {
     await fetch(`${discordEnv.apiBase}/oauth2/token/revoke`, {
       method: "POST",
