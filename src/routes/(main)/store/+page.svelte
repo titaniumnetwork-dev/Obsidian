@@ -159,9 +159,11 @@
               style={"--hero: url('/cdn/assets/assets/" +
                 item.id +
                 "/hero.webp')"}
-              class="shrink-0 [background:linear-gradient(to_left,var(--color-overlay)0%,var(--theme-card)60%)padding-box,var(--hero)left/cover_padding-box,var(--color-card)] w-full h-96 flex flex-col items-start justify-between p-4 gap-4 rounded-lg border border-border relative"
+              class="shrink-0 [background:linear-gradient(to_top,var(--theme-card)35%,var(--color-overlay)100%)padding-box,var(--hero)center/cover_padding-box,var(--color-card)] md:[background:linear-gradient(to_left,var(--color-overlay)0%,var(--theme-card)60%)padding-box,var(--hero)left/cover_padding-box,var(--color-card)] w-full h-80 sm:h-88 md:h-96 flex flex-col items-start justify-between p-4 gap-4 rounded-lg border border-border relative"
             >
-              <div class="absolute top-5 right-5 flex flex-wrap gap-2">
+              <div
+                class="hidden sm:flex absolute top-5 right-5 flex-wrap gap-2"
+              >
                 {#each item.tags as tag}
                   <a
                     href={"/store/tag/" + tag}
@@ -171,13 +173,19 @@
                   </a>
                 {/each}
               </div>
-              <div class="h-full w-full flex gap-4 items-center px-13">
-                <div class="flex-1 flex items-center">
-                  <div class="w-full">
-                    <h1 class="text-6xl font-bold mb-4 w-2/3 line-clamp-2">
+              <div
+                class="h-full w-full flex gap-4 items-end pb-7 sm:pb-6 md:pb-0 md:items-center px-8 sm:px-12 md:px-13"
+              >
+                <div class="flex-1 flex items-center min-w-0">
+                  <div class="w-full min-w-0">
+                    <h1
+                      class="text-2xl sm:text-4xl md:text-6xl font-bold mb-2 md:mb-4 w-full md:w-2/3 line-clamp-2"
+                    >
                       {item.title}
                     </h1>
-                    <p class="w-2/3 mb-4 line-clamp-3">
+                    <p
+                      class="text-xs sm:text-sm md:text-base w-full md:w-2/3 mb-3 md:mb-4 line-clamp-2 md:line-clamp-3"
+                    >
                       {item.description}
                     </p>
                     {#if storage.installed.includes(item.id)}
@@ -189,7 +197,7 @@
                         <span>View in Library</span>
                       </a>
                     {:else}
-                      <div class="flex gap-2">
+                      <div class="flex flex-wrap gap-2">
                         <button
                           onclick={(e) => {
                             e.preventDefault();
@@ -219,18 +227,20 @@
         <button
           aria-label="Previous Slide"
           onclick={prev}
-          class="absolute left-4 top-1/2 -translate-y-1/2 bg-secondary border border-input size-9 cursor-pointer rounded-full flex justify-center items-center shrink-0"
+          class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 bg-secondary border border-input size-7 sm:size-9 cursor-pointer rounded-full flex justify-center items-center shrink-0"
         >
           <ChevronLeft size="16" />
         </button>
         <button
           aria-label="Next Slide"
           onclick={next}
-          class="absolute right-4 top-1/2 -translate-y-1/2 bg-secondary border border-input size-9 cursor-pointer rounded-full flex justify-center items-center shrink-0"
+          class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 bg-secondary border border-input size-7 sm:size-9 cursor-pointer rounded-full flex justify-center items-center shrink-0"
         >
           <ChevronRight size="16" />
         </button>
-        <div class="absolute right-0 left-0 bottom-4 w-fit mx-auto flex">
+        <div
+          class="absolute right-0 left-0 bottom-2 md:bottom-4 w-fit mx-auto flex"
+        >
           {#each carouselData as carouselPage, index}
             {@const current = index === carouselIndex}
             <button
@@ -249,45 +259,45 @@
     </div>
     <div class="flex flex-col px-4 gap-4">
       <h2 class="text-lg font-semibold flex items-center">Genres</h2>
-      <div class="flex gap-4">
+      <div class="grid grid-cols-3 md:grid-cols-6 gap-2.5 md:gap-4">
         <a
           href="/store/tag/Action"
-          class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
+          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Sword />
           <p class="font-medium">Action</p>
         </a>
         <a
           href="/store/tag/Puzzle"
-          class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
+          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Puzzle />
           <p class="font-medium">Puzzle</p>
         </a>
         <a
           href="/store/tag/Shooter"
-          class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
+          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Crosshair />
           <p class="font-medium">Shooter</p>
         </a>
         <a
           href="/store/tag/Racing"
-          class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
+          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <CarFront />
           <p class="font-medium">Racing</p>
         </a>
         <a
           href="/store/tag/Horror"
-          class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
+          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Ghost />
           <p class="font-medium">Horror</p>
         </a>
         <a
           href="/store/tag/Arcade"
-          class="flex flex-1 flex-col items-center justify-center bg-card rounded-lg p-6 text-sm border border-border gap-1.5 cursor-pointer"
+          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Zap />
           <p class="font-medium">Arcade</p>
@@ -310,15 +320,18 @@
       newBadge={true}
       row={2}
     />
-    <Card class="flex-row items-center mx-4" size="sm">
-      <div class="flex-col gap-1">
+    <Card class="flex-col sm:flex-row sm:items-center mx-4" size="sm">
+      <div class="flex flex-col gap-1 min-w-0">
         <p class="font-medium">Not sure what to play?</p>
         <p class="text-sm text-muted">
           Roll the dice and jump into a random <Obfuscate text="game"
           ></Obfuscate> from the catalog.
         </p>
       </div>
-      <Button class="ml-auto" onclick={pickRandom}>
+      <Button
+        class="w-full sm:w-auto sm:ml-auto justify-center shrink-0"
+        onclick={pickRandom}
+      >
         <Dice5 size="16" />
         <span class="pointer-events-none">Random Game</span>
       </Button>
@@ -474,7 +487,9 @@
   {/if}
 </div>
 {#if storage.catalog.length > 0 && sortedLibrary.length === 0}
-  <div class="flex flex-col gap-4 h-full w-full justify-center items-center">
+  <div
+    class="flex flex-col gap-4 h-full w-full justify-center items-center px-4 py-8"
+  >
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <SearchX class="mb-2" size="32" />
       <p class="text-base font-medium text-center">No results found</p>

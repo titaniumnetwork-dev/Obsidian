@@ -9,7 +9,7 @@
 
 <Head title={page.status === 404 ? "Page Not Found" : "An Error Occurred"} />
 
-<div class="flex flex-col gap-4 items-center my-8">
+<div class="flex flex-col gap-4 items-center px-4 my-8 text-center">
   <ErrorGame />
   <div class="flex items-center flex-col gap-2">
     <h1 class="text-2xl font-semibold">

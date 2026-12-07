@@ -4,13 +4,14 @@
     fetchClientCollections,
   } from "#lib/clientCatalog.js";
   import Footer from "#lib/components/Footer.svelte";
-  import MobileBlocker from "#lib/components/MobileBlocker.svelte";
+  import MobileBottomBar from "#lib/components/MobileBottomBar.svelte";
   import Sidebar from "#lib/components/Sidebar.svelte";
   import "#lib/consoleMessage.js";
   import "#lib/konami.svelte.js";
   import { storage } from "#lib/storage.svelte";
   import "#lib/style/layout.css";
   import { afterNavigate, beforeNavigate } from "$app/navigation";
+  import { page } from "$app/state";
   import { onMount, untrack } from "svelte";
   import { Toaster } from "svelte-sonner";
 
@@ -150,9 +151,9 @@
     unstyled: true,
     classes: {
       toast:
-        "w-max text-sm p-4 bg-card flex gap-4 items-center border border-border rounded-xl shadow-md",
-      content: "flex-1 flex flex-col",
-      description: "whitespace-nowrap text-muted",
+        "w-max max-w-[calc(100vw-2rem)] text-sm p-4 bg-card flex gap-4 items-center border border-border rounded-xl shadow-md",
+      content: "flex-1 flex flex-col min-w-0",
+      description: "sm:whitespace-nowrap text-muted",
       actionButton:
         "h-9 px-2.5 bg-primary text-primary-foreground rounded-md cursor-pointer",
     },
@@ -160,11 +161,19 @@
 />
 
 {#if storage.isLoaded}
-  <MobileBlocker>
+  <div class="flex flex-col md:flex-row w-full h-full min-h-0 overflow-hidden">
     <Sidebar />
-    <div bind:this={scrollContainer} class="w-full overflow-auto flex flex-col">
+    <div
+      bind:this={scrollContainer}
+      class="flex-1 min-w-0 min-h-0 overflow-auto flex flex-col"
+    >
       {@render children()}
-      <Footer />
+      {#if page.url.pathname === "/"}
+        <Footer />
+      {:else}
+        <div class="h-4 shrink-0"></div>
+      {/if}
     </div>
-  </MobileBlocker>
+    <MobileBottomBar />
+  </div>
 {/if}

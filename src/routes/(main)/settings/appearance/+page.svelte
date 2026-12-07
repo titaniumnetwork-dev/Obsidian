@@ -166,7 +166,7 @@
   const roundings = ["Sharp", "Default", "Soft"];
 </script>
 
-<div class="grid grid-cols-2 gap-4">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
   <Card size="sm">
     <div class="flex justify-between">
       <div>
@@ -195,7 +195,7 @@
           >
             <div
               style={"background: " + theme.primary}
-              class="h-4 w-4 rounded-full border border-input"
+              class="h-4 w-4 rounded-full border border-input shrink-0"
             ></div>
             <span>{theme.name}</span>
           </Button>
@@ -223,7 +223,7 @@
             >
               <div
                 style={"background: " + theme.primary}
-                class="h-4 w-4 rounded-full border border-input"
+                class="h-4 w-4 rounded-full border border-input shrink-0"
               ></div>
               <span>{theme.name}</span>
             </Button>
@@ -308,13 +308,13 @@
       {/each}
     </div>
   </Card>
-  <Card size="sm">
+  <Card size="sm" class="min-w-0">
     <div>
       <p class="font-medium">Custom CSS</p>
       <p class="text-sm text-muted">Ultimate customizability</p>
     </div>
     <div
-      class="editor-container min-h-64 rounded-lg overflow-hidden border border-border bg-card"
+      class="editor-container w-full min-w-0 min-h-64 rounded-lg overflow-hidden border border-border bg-card"
     >
       {#if editor}
         <editor.Component

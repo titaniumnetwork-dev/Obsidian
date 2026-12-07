@@ -15,9 +15,9 @@
 
 <svelte:window onclick={handleClickOutside} />
 
-<div class="grid grid-cols-2 gap-4">
-  <Card size="sm" class="flex-row justify-between">
-    <div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <Card size="sm" class="flex-row items-center justify-between gap-4">
+    <div class="min-w-0">
       <p class="font-medium">Collapsed</p>
       <p class="text-sm text-muted">
         Choose between the full sidebar or a compact layout
@@ -61,7 +61,7 @@
           <ChevronDown size="16" class="shrink-0" />
         </summary>
         <div
-          class="absolute -left-px -right-px min-w-[calc(100%+2px)] w-max mt-2.5 bg-card rounded-lg max-h-60 overflow-y-auto border border-input z-10 flex flex-col p-1"
+          class="absolute left-0 min-w-[calc(100%+2px)] w-max max-w-[calc(100vw-4rem)] mt-2.5 bg-card rounded-lg max-h-60 overflow-y-auto border border-input z-10 flex flex-col p-1"
         >
           <button
             class="rounded-md flex items-center px-2 py-1.5 gap-2 cursor-pointer hover:bg-secondary text-sm transition-colors justify-between"

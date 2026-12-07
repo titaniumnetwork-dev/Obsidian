@@ -33,12 +33,20 @@
       tick().then(() => {
         if (menuEl) {
           const rect = menuEl.getBoundingClientRect();
-          const newX =
+          const rawX =
             ctx.x + rect.width > window.innerWidth ? ctx.x - rect.width : ctx.x;
-          const newY =
+          const rawY =
             ctx.y + rect.height > window.innerHeight
               ? ctx.y - rect.height
               : ctx.y;
+          const newX = Math.max(
+            8,
+            Math.min(rawX, window.innerWidth - rect.width - 8),
+          );
+          const newY = Math.max(
+            8,
+            Math.min(rawY, window.innerHeight - rect.height - 8),
+          );
           ctx.updatePosition(newX, newY);
           menuEl.focus();
         }

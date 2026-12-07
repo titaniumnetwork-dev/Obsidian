@@ -87,17 +87,22 @@
 
 <Head />
 
-<div class="flex flex-col pt-4 gap-10">
+<div class="flex flex-col pt-4 gap-6 md:gap-10">
   <div class="px-4">
     <div
       class="bg-card border border-border rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]"
     >
-      <div class="p-8 flex flex-col justify-center gap-4">
-        <div class="flex items-center gap-4">
-          <Logo onclick={handleRapidClick} class="logo size-14 shrink-0" />
-          <h1 class="text-5xl font-bold">Obsidian</h1>
+      <div
+        class="p-5 sm:p-6 md:p-8 flex flex-col justify-center gap-3.5 md:gap-4"
+      >
+        <div class="flex items-center gap-3 md:gap-4">
+          <Logo
+            onclick={handleRapidClick}
+            class="logo size-11 sm:size-12 md:size-14 shrink-0"
+          />
+          <h1 class="text-4xl md:text-5xl font-bold">Obsidian</h1>
         </div>
-        <p class="max-w-lg">
+        <p class="max-w-lg text-sm md:text-base text-muted md:text-foreground">
           An <Obfuscate
             class="pointer-events-none"
             text="unblocked"
@@ -105,24 +110,29 @@
           full web ports, preserved Flash titles, and retro console emulators. Your
           save data and playtime are stored locally.
         </p>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <Button href="/store">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pt-1">
+          <Button href="/store" class="col-span-2 justify-center sm:w-auto">
             <Store size="16" />
-            <span>Browse {storage.catalog.length} <Obfuscate text="Games"></Obfuscate></span>
+            <span>
+              Browse {storage.catalog.length}
+              <Obfuscate text="Games"></Obfuscate>
+            </span>
           </Button>
-          <Button variant="outline" href="/library">
+          <Button variant="outline" href="/library" class="justify-center">
             <Library size="16" />
             <span>Your Library</span>
           </Button>
-          <Button variant="outline" href="/emulation">
+          <Button variant="outline" href="/emulation" class="justify-center">
             <Gamepad size="16" />
             <span>Emulation</span>
           </Button>
         </div>
       </div>
       {#if heroGames.length > 0}
-        <div class="relative hidden lg:block overflow-hidden max-h-80">
-          <div class="grid grid-cols-3 gap-3 p-4">
+        <div class="relative overflow-hidden max-h-32 sm:max-h-40 lg:max-h-80">
+          <div
+            class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-2.5 sm:gap-3 px-5 pb-4 lg:p-4 [&>*:nth-child(n+4)]:hidden sm:[&>*:nth-child(n+4)]:block"
+          >
             {#each heroGames as item (item.id)}
               <a
                 href={(storage.installed.includes(item.id)
@@ -167,32 +177,40 @@
       row={true}
     />
   </div>
-  <Card class="flex-row items-center mx-4" size="sm">
+  <Card class="flex-col sm:flex-row sm:items-center mx-4" size="sm">
     {#if pwa.installPrompt}
-      <div class="flex-col gap-1">
+      <div class="flex flex-col gap-1 min-w-0">
         <p class="font-medium">Install Obsidian as an app</p>
         <p class="text-sm text-muted">
           Launch full-screen from your desktop or home screen without browser
           tabs.
         </p>
       </div>
-      <Button class="ml-auto" onclick={installApp}>
+      <Button
+        class="w-full sm:w-auto sm:ml-auto justify-center shrink-0"
+        onclick={installApp}
+      >
         <Download size="16" />
         <span>Install App</span>
       </Button>
     {:else}
-      <MessageSquare class="shrink-0" />
-      <div class="flex-col gap-1">
-        <p class="font-medium">
-          Join the <Obfuscate text="TN"></Obfuscate> Community
-        </p>
-        <p class="text-sm text-muted">
-          Request <Obfuscate text="games"></Obfuscate>, report bugs, or hang out
-          with other players in the <Obfuscate text="TitaniumNetwork"
-          ></Obfuscate> Discord.
-        </p>
+      <div class="flex items-start sm:items-center gap-4 min-w-0">
+        <MessageSquare class="shrink-0 mt-0.5 sm:mt-0" />
+        <div class="flex flex-col gap-1 min-w-0">
+          <p class="font-medium">
+            Join the <Obfuscate text="TN"></Obfuscate> Community
+          </p>
+          <p class="text-sm text-muted">
+            Request <Obfuscate text="games"></Obfuscate>, report bugs, or hang
+            out with other players in the <Obfuscate text="TitaniumNetwork"
+            ></Obfuscate> Discord.
+          </p>
+        </div>
       </div>
-      <Button href={links.discord} class="ml-auto">
+      <Button
+        href={links.discord}
+        class="w-full sm:w-auto sm:ml-auto justify-center shrink-0"
+      >
         <SiDiscord size="16" />
         <span>Join Discord Server</span>
       </Button>

@@ -60,14 +60,14 @@
 
 <Head title={emuData.title} />
 
-<div class="flex flex-col items-center justify-center px-4 mt-auto">
+<div class="flex flex-col items-center justify-center px-4 py-4 my-auto">
   <div
-    class="w-full max-w-xl p-6 bg-card border border-border rounded-xl flex flex-col gap-6"
+    class="w-full max-w-xl p-4 sm:p-6 bg-card border border-border rounded-xl flex flex-col gap-4 sm:gap-6"
   >
     <div class="flex flex-col gap-4">
       <div class="flex gap-4 items-center">
-        <emuData.icon class="size-8" />
-        <div>
+        <emuData.icon class="size-8 shrink-0" />
+        <div class="min-w-0">
           <p class="font-medium">{emuData.title}</p>
           <p class="text-sm text-muted">
             Emulation powered by <a
@@ -84,7 +84,7 @@
         ondragover={handleDragOver}
         ondragleave={handleDragLeave}
         ondrop={handleDrop}
-        class="w-full p-12 rounded-lg bg-secondary flex flex-col justify-center items-center cursor-pointer gap-4 border border-dashed
+        class="w-full p-6 sm:p-12 rounded-lg bg-secondary flex flex-col justify-center items-center text-center cursor-pointer gap-4 border border-dashed
  border-transparent data-[dragging=true]:border-input"
       >
         <div
@@ -154,7 +154,7 @@
   </div>
   <div
     data-overlay-style={storage.settings.overlay}
-    class="fixed data-[overlay-style=default]:top-17 data-[overlay-style=default]:h-[calc(100vh-4.25rem)] data-[overlay-style=compact]:top-0 data-[overlay-style=compact]:h-full bottom-0 right-0 left-0 w-full flex items-center justify-center"
+    class="fixed z-10 bg-background data-[overlay-style=default]:top-17 data-[overlay-style=default]:h-[calc(100dvh-4.25rem)] data-[overlay-style=compact]:top-0 data-[overlay-style=compact]:h-dvh bottom-0 right-0 left-0 w-full flex items-center justify-center"
   >
     <iframe
       bind:this={frame}

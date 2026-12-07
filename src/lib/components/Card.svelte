@@ -39,22 +39,26 @@
          data-[cards-style=showcase]:border-border
          data-[cards-style=showcase]:rounded-xl data-[cards-style=showcase]:p-2.5"
 >
-  {#if storage.settings.cards === "showcase"}
+  {#if storage.settings.cards === "showcase" || newBadge === true}
     <div
-      class="absolute top-4 left-4 group-data-[cards-style=showcase]/card:top-4.5 group-data-[cards-style=showcase]/card:left-4.5 pointer-events-none flex gap-1"
+      class="absolute top-3 inset-x-3 group-data-[cards-style=showcase]/card:top-4 group-data-[cards-style=showcase]/card:inset-x-4 pointer-events-none flex items-center justify-between gap-1 z-1"
     >
-      <div
-        class="h-5 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center"
-      >
-        {data.tags[0]}
-      </div>
-    </div>
-  {/if}
-  {#if newBadge === true}
-    <div
-      class="absolute top-4 right-4 group-data-[cards-style=showcase]/card:top-4.5 group-data-[cards-style=showcase]/card:right-4.5 h-5 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center pointer-events-none"
-    >
-      New
+      {#if storage.settings.cards === "showcase"}
+        <div
+          class="h-5 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center min-w-0"
+        >
+          <span class="truncate">{data.tags[0]}</span>
+        </div>
+      {:else}
+        <span></span>
+      {/if}
+      {#if newBadge === true}
+        <div
+          class="h-5 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center shrink-0"
+        >
+          New
+        </div>
+      {/if}
     </div>
   {/if}
   <ContextMenu>
@@ -200,15 +204,15 @@
   <div
     class="flex flex-col group-data-[cards-style=compact]/card:hidden not-group-data-[cards-style=compact]/card:pt-2 group-data-[cards-style=showcase]/card:px-1"
   >
-    <div class="flex">
+    <div class="flex items-center">
       <a
         href={storeLink}
-        class="text-nowrap overflow-hidden text-ellipsis text-sm font-medium cursor-pointer pr-2 flex-1"
+        class="text-nowrap overflow-hidden text-ellipsis text-sm font-medium cursor-pointer md:pr-2 flex-1 min-w-0"
       >
         {data.title}
       </a>
       <div
-        class="opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 group-data-[cards-style=showcase]/card:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity text-muted flex items-center"
+        class="hidden md:flex opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 group-data-[cards-style=showcase]/card:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity text-muted items-center shrink-0"
       >
         {#if buttons === "default"}
           {#if storage.active[data.id]}

@@ -70,7 +70,7 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<div class="grid grid-cols-2 gap-4">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
   <Card size="sm">
     <div>
       <p class="font-medium">Tab Mask</p>
@@ -107,7 +107,7 @@
         </Button>
       {/each}
     </div>
-    <div class="flex gap-2">
+    <div class="flex flex-col sm:flex-row gap-2">
       <Input
         value={storage.settings.maskTitle}
         oninput={(e) => storage.updateSetting("maskTitle", e.target.value)}
@@ -120,8 +120,8 @@
       />
     </div>
   </Card>
-  <Card size="sm" class="flex-row justify-between">
-    <div>
+  <Card size="sm" class="flex-row items-center justify-between gap-4">
+    <div class="min-w-0">
       <p class="font-medium">Auto Mask</p>
       <p class="text-sm text-muted">Apply tab masking on another website</p>
     </div>
@@ -137,7 +137,7 @@
       <p class="font-medium">Panic Key</p>
       <p class="text-sm text-muted">Quickly redirect to another website</p>
     </div>
-    <div class="flex gap-2">
+    <div class="flex items-center gap-2">
       <Button
         size={binding || storage.settings.panicKey.length === 0
           ? "default"
@@ -155,14 +155,15 @@
         {/if}
       </Button>
       <Input
+        class="min-w-0 flex-1"
         value={storage.settings.panicURL}
         oninput={(e) => storage.updateSetting("panicURL", e.target.value)}
         placeholder="URL"
       />
     </div>
   </Card>
-  <Card size="sm" class="flex-row justify-between">
-    <div>
+  <Card size="sm" class="flex-row items-center justify-between gap-4">
+    <div class="min-w-0">
       <p class="font-medium">Close Prevention</p>
       <p class="text-sm text-muted">Prevent the tab from being closed</p>
     </div>
@@ -173,11 +174,13 @@
         storage.updateSetting("closePrevention", e.target.checked)}
     />
   </Card>
-  <Card size="sm" class="flex-row justify-between">
-    <div>
+  <Card size="sm" class="flex-row items-center justify-between gap-4">
+    <div class="min-w-0">
       <p class="font-medium">about:blank Cloak</p>
       <p class="text-sm text-muted">Open Obsidian in an about:blank window</p>
     </div>
-    <Button variant="outline" onclick={aboutBlankCloak}>Open</Button>
+    <Button variant="outline" class="shrink-0" onclick={aboutBlankCloak}>
+      Open
+    </Button>
   </Card>
 </div>

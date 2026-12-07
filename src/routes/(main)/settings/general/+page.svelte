@@ -47,9 +47,9 @@
   }
 </script>
 
-<div class="grid grid-cols-2 gap-4">
-  <Card size="sm" class="flex-row justify-between">
-    <div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <Card size="sm" class="flex-row items-center justify-between gap-4">
+    <div class="min-w-0">
       <p class="font-medium">Library Mode</p>
       <p class="text-sm text-muted">Make the library page the home page</p>
     </div>
@@ -150,8 +150,8 @@
     </div>
   </Card>
   {#if isAdDomain()}
-    <Card size="sm" class="flex-row justify-between">
-      <div>
+    <Card size="sm" class="flex-row items-center justify-between gap-4">
+      <div class="min-w-0">
         <p class="font-medium">Show Ads</p>
         <p class="text-sm text-muted">Support Obsidian by showing ads</p>
       </div>
@@ -164,15 +164,19 @@
   {/if}
   {#if discordPresence.configured}
     <Card size="sm">
-      <div class="flex items-center justify-between gap-4">
-        <div>
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+      >
+        <div class="min-w-0">
           <p class="font-medium">Discord Rich Presence</p>
           <p class="text-sm text-muted">
             Show your active <Obfuscate text="game"></Obfuscate> on Discord
           </p>
         </div>
         {#if discordPresence.connected}
-          <div class="flex items-center gap-3 shrink-0">
+          <div
+            class="flex items-center justify-between sm:justify-end gap-3 shrink-0"
+          >
             <Switch
               aria-label="Discord Rich Presence"
               checked={storage.settings.discordPresence}
@@ -192,7 +196,7 @@
             href="/api/discord/login"
             data-sveltekit-reload
             size="sm"
-            class="shrink-0"
+            class="w-full sm:w-auto justify-center shrink-0"
           >
             <SiDiscord size="16" />
             <span>Connect Discord</span>

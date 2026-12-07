@@ -121,9 +121,11 @@
 
 <svelte:window onclick={handleClickOutside} />
 
-<div class="flex gap-2 p-4 justify-between bg-background sticky top-0 z-10">
-  <div class="flex gap-2">
-    <InputGroup width="fixed">
+<div
+  class="flex flex-col lg:flex-row lg:items-center gap-2 p-4 lg:justify-between bg-background sticky top-0 z-10"
+>
+  <div class="flex items-center gap-2 w-full lg:w-auto">
+    <InputGroup class="flex-1 min-w-0 lg:flex-none lg:w-96">
       <InputGroupAddon>
         <Search size="16" class="text-muted" />
       </InputGroupAddon>
@@ -147,7 +149,7 @@
       {/if}
     </InputGroup>
     <details
-      class="relative bg-input/30 rounded-lg border border-input h-9"
+      class="relative bg-input/30 rounded-lg border border-input h-9 shrink-0"
       bind:this={tagsNode}
     >
       <summary
@@ -155,20 +157,20 @@
       >
         {#if tagFilter.length === 0}
           <Tag size="16" />
-          <span>Select Tags</span>
+          <span class="hidden sm:inline">Select Tags</span>
           <ChevronDown size="16" />
         {:else if allTagsSelected}
           <Tag size="16" />
         {:else}
           <Tag size="16" />
-          <span>
+          <span class="max-w-20 sm:max-w-none truncate">
             {tagFilter.length > 1 ? tagFilter.length + " Tags" : tagFilter[0]}
           </span>
           <ChevronDown size="16" />
         {/if}
       </summary>
       <div
-        class="absolute -left-px -right-px min-w-[calc(100%+2px)] w-max mt-2.5 bg-card rounded-lg max-h-60 overflow-y-auto border border-input z-10 flex flex-col p-1"
+        class="absolute right-0 lg:left-0 lg:right-auto min-w-[calc(100%+2px)] w-max max-w-[calc(100vw-2rem)] mt-2.5 bg-card rounded-lg max-h-60 overflow-y-auto border border-input z-10 flex flex-col p-1"
       >
         <label
           class="rounded-md flex items-center px-2 py-1.5 gap-1.5 cursor-pointer hover:bg-secondary text-sm transition-colors"
@@ -227,19 +229,20 @@
         size="icon"
         onclick={(e) => pickRandom(e)}
         aria-label="Random"
+        class="shrink-0"
       >
         <Dice5 class="pointer-events-none" size="16" />
       </Button>
     {/if}
   </div>
-  <div class="flex gap-2">
+  <div class="flex items-center justify-between gap-2 w-full lg:w-auto">
     <div
-      class="bg-card flex items-center p-1 h-9 rounded-lg text-sm border border-input gap-1"
+      class="bg-card flex items-center p-1 h-9 rounded-lg text-sm border border-input gap-1 overflow-x-auto scrollbar-none min-w-0"
     >
       <button
         onclick={() => ((sortCategory = "all"), removeURLParam("category"))}
         data-active={sortCategory === "all"}
-        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
+        class="h-full flex items-center shrink-0 data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
         All
       </button>
@@ -249,7 +252,7 @@
           setURLParam("category", "HTML")
         )}
         data-active={sortCategory === "HTML"}
-        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
+        class="h-full flex items-center shrink-0 data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
         HTML
       </button>
@@ -259,7 +262,7 @@
           setURLParam("category", "Flash")
         )}
         data-active={sortCategory === "Flash"}
-        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
+        class="h-full flex items-center shrink-0 data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
         Flash
       </button>
@@ -269,21 +272,21 @@
           setURLParam("category", "Emulation")
         )}
         data-active={sortCategory === "Emulation"}
-        class="h-full flex items-center data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
+        class="h-full flex items-center shrink-0 data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
         Emulation
       </button>
     </div>
     <details
-      class="relative bg-input/30 rounded-lg border border-input h-9"
+      class="relative bg-input/30 rounded-lg border border-input h-9 shrink-0"
       bind:this={sortNode}
     >
       <summary
         class="flex gap-1.5 cursor-pointer text-sm justify-between items-center h-full select-none px-2"
       >
-        <ArrowDownUp size="16" />
-        <span>Sort: </span>
-        <span>
+        <ArrowDownUp size="16" class="shrink-0" />
+        <span class="hidden sm:inline">Sort: </span>
+        <span class="truncate max-w-24 sm:max-w-none">
           {#if storage.settings.sortBy === "alphabetical"}
             Name
           {:else if storage.settings.sortBy === "alphabetical_reverse"}
@@ -297,7 +300,7 @@
         <ChevronDown size="16" class="shrink-0" />
       </summary>
       <div
-        class="absolute -left-px -right-px min-w-[calc(100%+2px)] w-max mt-2.5 bg-card rounded-lg max-h-60 overflow-y-auto border border-input z-10 flex flex-col p-1"
+        class="absolute right-0 min-w-[calc(100%+2px)] w-max mt-2.5 bg-card rounded-lg max-h-60 overflow-y-auto border border-input z-10 flex flex-col p-1"
       >
         <button
           class="rounded-md flex items-center px-2 py-1.5 gap-2 cursor-pointer hover:bg-secondary text-sm transition-colors justify-between"
@@ -353,8 +356,8 @@
 </div>
 {#if sortedLibrary.length > 0}
   {#if !storage.libraryModeDismissed}
-    <Card class="flex-row items-center mx-4 mb-4" size="sm">
-      <div class="flex-col gap-1">
+    <Card class="flex-col sm:flex-row sm:items-center mx-4 mb-4" size="sm">
+      <div class="flex flex-col gap-1 min-w-0">
         <p class="font-medium">Library Mode</p>
         <p class="text-sm text-muted">
           Hide the home page and jump straight into your <Obfuscate
@@ -362,8 +365,9 @@
           ></Obfuscate> Turn off anytime in settings.
         </p>
       </div>
-      <div class="flex gap-2 ml-auto">
+      <div class="flex gap-2 w-full sm:w-auto sm:ml-auto shrink-0">
         <Button
+          class="flex-1 sm:flex-initial justify-center"
           onclick={() => {
             (storage.updateSetting("libraryMode", true),
               storage.setLibraryModeDismissed(true));
@@ -373,7 +377,7 @@
         </Button>
         <Button
           variant="outline"
-          class="bg-secondary"
+          class="bg-secondary flex-1 sm:flex-initial justify-center"
           onclick={() => storage.setLibraryModeDismissed(true)}
         >
           <span>Dismiss</span>
@@ -384,7 +388,9 @@
 {/if}
 <Cards data={sortedLibrary} />
 {#if storage.library.length > 0 && sortedLibrary.length === 0}
-  <div class="flex flex-col gap-4 h-full w-full justify-center items-center">
+  <div
+    class="flex flex-col gap-4 h-full w-full justify-center items-center px-4 py-8"
+  >
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <SearchX class="mb-2" size="32" />
       <p class="text-base font-medium text-center">No results found</p>
@@ -400,7 +406,9 @@
   </div>
 {/if}
 {#if storage.library.length === 0}
-  <div class="flex flex-col gap-4 h-full w-full justify-center items-center">
+  <div
+    class="flex flex-col gap-4 h-full w-full justify-center items-center px-4 py-8"
+  >
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <Ghost class="mb-2" size="32" />
       <p class="text-base font-medium text-center">Nothing in your library</p>

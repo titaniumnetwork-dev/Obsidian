@@ -15,7 +15,7 @@
     variants: {
       width: {
         default: "w-full",
-        fixed: "w-96",
+        fixed: "w-full sm:w-96",
       },
     },
     defaultVariants: {

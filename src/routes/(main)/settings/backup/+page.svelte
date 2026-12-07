@@ -160,7 +160,7 @@
   }
 </script>
 
-<div class="grid grid-cols-2 gap-4">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
   <Card size="sm">
     <div>
       <p class="font-medium">Backup</p>
@@ -168,8 +168,8 @@
         Keep a local Obsidian backup. Your library, settings, and save data
       </p>
     </div>
-    <div class="flex gap-2">
-      <div>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <div class="w-full sm:w-auto">
         <Button
           variant="outline"
           class="w-full justify-center"
@@ -190,7 +190,11 @@
           }}
         />
       </div>
-      <Button onclick={() => downloadBackup()} variant="outline">
+      <Button
+        onclick={() => downloadBackup()}
+        variant="outline"
+        class="w-full sm:w-auto justify-center"
+      >
         <Download size="16" />
         <span>Download Backup</span>
       </Button>
@@ -201,8 +205,8 @@
       <p class="font-medium">Data</p>
       <p class="text-sm text-muted">Your entire library and settings</p>
     </div>
-    <div class="flex gap-2">
-      <div>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <div class="w-full sm:w-auto">
         <Button
           variant="outline"
           class="w-full justify-center"
@@ -223,7 +227,11 @@
           }}
         />
       </div>
-      <Button onclick={() => downloadData()} variant="outline">
+      <Button
+        onclick={() => downloadData()}
+        variant="outline"
+        class="w-full sm:w-auto justify-center"
+      >
         <Download size="16" />
         <span>Download Data</span>
       </Button>
@@ -236,8 +244,8 @@
         All save data from <Obfuscate text="games"></Obfuscate>
       </p>
     </div>
-    <div class="flex gap-2">
-      <div>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <div class="w-full sm:w-auto">
         <Button
           variant="outline"
           class="w-full justify-center"
@@ -260,7 +268,11 @@
           }}
         />
       </div>
-      <Button onclick={() => downloadGData()} variant="outline">
+      <Button
+        onclick={() => downloadGData()}
+        variant="outline"
+        class="w-full sm:w-auto justify-center"
+      >
         <Download size="16" />
         <span>Download <Obfuscate text="Game"></Obfuscate> Data</span>
       </Button>

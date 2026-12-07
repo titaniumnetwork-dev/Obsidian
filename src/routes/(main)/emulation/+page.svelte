@@ -34,8 +34,10 @@
 
 <Head title="Emulation" />
 
-<div class="flex gap-2 p-4 bg-background sticky top-0 z-10">
-  <InputGroup width="fixed">
+<div
+  class="flex flex-col md:flex-row md:items-center gap-2 p-4 bg-background sticky top-0 z-10"
+>
+  <InputGroup class="w-full md:w-96 md:shrink-0">
     <InputGroupAddon>
       <Search size="16" class="text-muted" />
     </InputGroupAddon>
@@ -58,12 +60,14 @@
       </InputGroupAddon>
     {/if}
   </InputGroup>
-  <div class="flex gap-2 overflow-x-auto overflow-y-hidden scrollbar-none">
+  <div
+    class="flex gap-2 overflow-x-auto overflow-y-hidden scrollbar-none min-w-0"
+  >
     <Button
       variant="outline"
       onclick={() => ((filterCompany = ""), removeURLParam("company"))}
       data-active={filterCompany === ""}
-      class="data-[active=true]:bg-secondary"
+      class="shrink-0 data-[active=true]:bg-secondary"
     >
       All
     </Button>
@@ -75,7 +79,7 @@
           setURLParam("company", company)
         )}
         data-active={filterCompany === company}
-        class="data-[active=true]:bg-secondary"
+        class="shrink-0 data-[active=true]:bg-secondary"
       >
         {company}
       </Button>
@@ -83,7 +87,9 @@
   </div>
 </div>
 <div class="flex flex-col px-4">
-  <div class="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-4">
+  <div
+    class="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3 sm:gap-4"
+  >
     {#each filteredEmulators as item (item.id)}
       <a
         class="w-full cursor-pointer flex flex-col gap-2 bg-card rounded-lg p-2 text-sm border border-border"
@@ -105,7 +111,9 @@
   </div>
 </div>
 {#if filteredEmulators.length === 0}
-  <div class="flex flex-col gap-4 h-full w-full justify-center items-center">
+  <div
+    class="flex flex-col gap-4 h-full w-full justify-center items-center px-4 py-8"
+  >
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <SearchX class="mb-2" size="32" />
       <p class="text-base font-medium text-center">No results found</p>

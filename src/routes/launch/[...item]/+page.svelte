@@ -524,34 +524,38 @@
   class="group fixed z-20 flex items-center transition-all data-[overlay-style=default]:top-0 data-[overlay-style=default]:right-0 data-[overlay-style=default]:left-0 data-[overlay-style=default]:h-17 data-[overlay-style=default]:px-4 data-[overlay-style=default]:bg-background data-[overlay-style=default]:border-b data-[overlay-style=default]:border-border data-[overlay-style=default]:justify-between data-[overlay-style=compact]:top-3 data-[overlay-style=compact]:right-3 data-[overlay-style=compact]:p-1.5 data-[overlay-style=compact]:bg-card/90 data-[overlay-style=compact]:backdrop-blur-md data-[overlay-style=compact]:border data-[overlay-style=compact]:border-border data-[overlay-style=compact]:rounded-xl data-[overlay-style=compact]:shadow-lg data-[overlay-style=compact]:justify-end"
 >
   <div
-    class="group-data-[overlay-style=compact]:hidden flex items-center gap-2 text-sm"
+    class="group-data-[overlay-style=compact]:hidden flex items-center gap-2 text-sm min-w-0 flex-1 pr-2"
   >
     <img
       draggable="false"
-      class="size-8 rounded-lg"
+      class="size-8 rounded-lg shrink-0"
       src={`/cdn/assets/assets/${game.id}/icon.webp`}
       alt={game.title}
     />
-    <p>{game.title}</p>
+    <p class="truncate">{game.title}</p>
   </div>
-  <div class="flex items-center gap-1.5 sm:gap-2">
+  <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
     {#if game.type === "Emulation"}
       <button
         popovertarget="emulation"
         title="Emulation"
         aria-label="Emulation"
         data-active={isEmulationOpen}
-        class="[anchor-name:--emulation-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary transition-colors"
+        class="[anchor-name:--emulation-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary transition-colors"
       >
         <Gamepad size="16" />
-        <span class="group-data-[overlay-style=compact]:hidden">Emulation</span>
+        <span
+          class="hidden md:inline group-data-[overlay-style=compact]:hidden"
+        >
+          Emulation
+        </span>
       </button>
       <div
         popover="auto"
         id="emulation"
         bind:this={emulationMenu}
         ontoggle={(e) => (isEmulationOpen = e.newState === "open")}
-        class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--emulation-button] group-data-[overlay-style=default]:[position-area:bottom_span-right] group-data-[overlay-style=compact]:[position-area:bottom_span-left] mt-2.5 z-20 p-1 overflow-visible border border-input"
+        class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--emulation-button] [position-area:bottom_span-left] md:group-data-[overlay-style=default]:[position-area:bottom_span-right] group-data-[overlay-style=compact]:[position-area:bottom_span-left] mt-2.5 z-20 p-1 overflow-visible border border-input"
       >
         <button
           onclick={() => {
@@ -589,7 +593,7 @@
           id="shaders"
           bind:this={shadersMenu}
           ontoggle={(e) => (isShadersOpen = e.newState === "open")}
-          class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--shaders-button] group-data-[overlay-style=default]:[position-area:right_span-bottom] group-data-[overlay-style=compact]:[position-area:left_span-bottom] z-20 p-1 overflow-visible border border-input min-w-36"
+          class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--shaders-button] [position-area:left_span-bottom] md:group-data-[overlay-style=default]:[position-area:right_span-bottom] group-data-[overlay-style=compact]:[position-area:left_span-bottom] z-20 p-1 overflow-visible border border-input min-w-36"
         >
           {#each SHADERS as [id, label]}
             <button
@@ -615,13 +619,15 @@
       data-active={isKeybindsOpen}
       class="[anchor-name:--keybinds-button] h-9 {isGamepadConnected
         ? 'group-data-[overlay-style=compact]:px-2'
-        : 'group-data-[overlay-style=compact]:w-9'} group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm outline-none hover:bg-secondary data-[active=true]:bg-secondary transition-colors"
+        : 'group-data-[overlay-style=compact]:w-9'} group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm outline-none hover:bg-secondary data-[active=true]:bg-secondary transition-colors"
     >
       <Keyboard size="16" />
       {#if isGamepadConnected}
         <Gamepad2 size="16" />
       {/if}
-      <span class="group-data-[overlay-style=compact]:hidden">Keybinds</span>
+      <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
+        Keybinds
+      </span>
     </button>
     <div
       ontoggle={(e) => {
@@ -635,7 +641,7 @@
       id="keybinds"
       tabindex="-1"
       bind:this={keybindsMenu}
-      class="[&:popover-open]:flex flex-col bg-card rounded-xl text-foreground [position-anchor:--keybinds-button] group-data-[overlay-style=default]:[position-area:bottom_center] group-data-[overlay-style=compact]:[position-area:bottom_span-right] mt-2.5 group-data-[overlay-style=compact]:mr-2.5 group-data-[overlay-style=compact]:mt-4 z-20 p-3 border border-input min-w-80 max-w-[calc(100vw-2rem)] gap-2 max-h-[calc(100vh-5rem)] overflow-y-auto outline-none"
+      class="[&:popover-open]:flex flex-col bg-card rounded-xl text-foreground [position-anchor:--keybinds-button] [position-area:bottom_span-left] md:group-data-[overlay-style=default]:[position-area:bottom_center] md:group-data-[overlay-style=compact]:[position-area:bottom_span-right] mt-2.5 group-data-[overlay-style=compact]:mr-2.5 group-data-[overlay-style=compact]:mt-4 z-20 p-3 border border-input w-80 max-w-[calc(100vw-2rem)] gap-2 max-h-[calc(100dvh-5rem)] overflow-y-auto outline-none"
     >
       {#if bindingModal}
         <div class="flex flex-col items-center justify-center gap-2.5 py-3">
@@ -816,17 +822,19 @@
       onclick={() => frame.requestFullscreen()}
       title="Fullscreen"
       aria-label="Fullscreen"
-      class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
+      class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
     >
       <Maximize size="16" />
-      <span class="group-data-[overlay-style=compact]:hidden">Fullscreen</span>
+      <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
+        Fullscreen
+      </span>
     </button>
     <button
       popovertarget="recording"
       title={mediaRecorder ? "Recording" : "Record"}
       aria-label={mediaRecorder ? "Recording" : "Record"}
       data-active={isRecordingOpen}
-      class="[anchor-name:--recording-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary transition-colors"
+      class="[anchor-name:--recording-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary transition-colors"
     >
       {#if mediaRecorder}
         <span class="size-4 flex items-center justify-center shrink-0">
@@ -835,7 +843,7 @@
       {:else}
         <Video size="16" />
       {/if}
-      <span class="group-data-[overlay-style=compact]:hidden">
+      <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
         {mediaRecorder ? "Recording" : "Record"}
       </span>
     </button>
@@ -844,7 +852,7 @@
       id="recording"
       bind:this={recordingMenu}
       ontoggle={(e) => (isRecordingOpen = e.newState === "open")}
-      class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--recording-button] [position-area:bottom_center] mt-2.5 group-data-[overlay-style=compact]:mt-4 z-20 p-1 border border-input min-w-38"
+      class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--recording-button] [position-area:bottom_span-left] md:[position-area:bottom_center] mt-2.5 group-data-[overlay-style=compact]:mt-4 z-20 p-1 border border-input min-w-38"
     >
       {#if videoBlob}
         <button
@@ -883,20 +891,26 @@
       onclick={() => frame.contentWindow.location.reload()}
       title="Reload"
       aria-label="Reload"
-      class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
+      class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
     >
       <RotateCw size="16" />
-      <span class="group-data-[overlay-style=compact]:hidden">Reload</span>
+      <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
+        Reload
+      </span>
     </button>
     {#if window.opener || storage.settings.launch === "currentTab"}
       <button
         onclick={() => (window.opener ? window.close() : quitCurrent())}
         title="Quit"
         aria-label="Quit"
-        class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
+        class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
       >
         <X size="16" />
-        <span class="group-data-[overlay-style=compact]:hidden">Quit</span>
+        <span
+          class="hidden md:inline group-data-[overlay-style=compact]:hidden"
+        >
+          Quit
+        </span>
       </button>
     {/if}
   </div>
@@ -904,7 +918,7 @@
 
 <div
   data-overlay-style={storage.settings.overlay}
-  class="fixed data-[overlay-style=default]:top-17 data-[overlay-style=default]:h-[calc(100vh-4.25rem)] data-[overlay-style=compact]:top-0 data-[overlay-style=compact]:h-full bottom-0 right-0 left-0 w-full flex items-center justify-center"
+  class="fixed data-[overlay-style=default]:top-17 data-[overlay-style=default]:h-[calc(100dvh-4.25rem)] data-[overlay-style=compact]:top-0 data-[overlay-style=compact]:h-dvh bottom-0 right-0 left-0 w-full flex items-center justify-center"
 >
   <iframe
     bind:this={frame}

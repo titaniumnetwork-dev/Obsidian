@@ -33,7 +33,9 @@
 
 <Cards title={data.tag} data={sortedLibrary} link="/store/" buttons="store" />
 {#if !sortedLibrary.length}
-  <div class="flex flex-col gap-4 h-full w-full justify-center items-center">
+  <div
+    class="flex flex-col gap-4 h-full w-full justify-center items-center px-4 py-8"
+  >
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <SearchX class="mb-2" size="32" />
       <p class="text-base font-medium text-center">No results found</p>

@@ -48,46 +48,62 @@
   );
 </script>
 
-<div class="p-4 flex flex-col gap-4 item">
+{#snippet tagPills()}
+  {#each data.currentData.tags as tag}
+    <button
+      onclick={() => {
+        if (storage.installed.includes(data.currentData.id)) {
+          goto("/library?tags=" + JSON.stringify([tag]));
+        } else {
+          goto("/store/tag/" + tag);
+        }
+      }}
+      class="h-6 px-2.5 py-0.5 text-xs rounded-full bg-secondary flex items-center cursor-pointer"
+    >
+      {tag}
+    </button>
+  {/each}
+{/snippet}
+
+<div class="p-4 flex flex-col gap-5 md:gap-4 item">
   <div
-    style={"--hero: url('/cdn/assets/assets/" +
-      data.currentData.id +
-      "/hero.webp')"}
-    class="relative [background:linear-gradient(to_bottom,var(--color-overlay)_0%,var(--theme-background)_100%)_padding-box,var(--hero)center/cover_padding-box,var(--color-background)] w-full h-112 flex flex-col items-start justify-between p-4 gap-4 rounded-t-lg border-x border-t border-transparent"
+    class="md:relative w-full md:h-112 flex flex-col gap-4 md:justify-between md:p-4"
   >
     <div
-      class="pointer-events-none absolute -inset-x-px -top-px bottom-0 rounded-t-lg border-x border-t border-background mask-[linear-gradient(to_bottom,transparent_50%,black_100%)]"
-    ></div>
-    <div
-      class="pointer-events-none absolute -inset-x-px -top-px bottom-0 rounded-t-lg border-x border-t border-border mask-[linear-gradient(to_bottom,black_50%,transparent_100%)]"
-    ></div>
-    <div class="flex flex-wrap gap-2 ml-auto">
-      {#each data.currentData.tags as tag}
-        <button
-          onclick={() => {
-            if (storage.installed.includes(data.currentData.id)) {
-              goto("/library?tags=" + JSON.stringify([tag]));
-            } else {
-              goto("/store/tag/" + tag);
-            }
-          }}
-          class="h-6 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center cursor-pointer"
-        >
-          {tag}
-        </button>
-      {/each}
+      style={"--hero: url('/cdn/assets/assets/" +
+        data.currentData.id +
+        "/hero.webp')"}
+      class="relative aspect-video w-full md:aspect-auto md:absolute md:inset-0 md:h-full rounded-t-lg border-x border-t border-transparent [background:linear-gradient(to_bottom,var(--color-overlay)_0%,var(--theme-background)_100%)_padding-box,var(--hero)center/cover_padding-box,var(--color-background)]"
+    >
+      <div
+        class="pointer-events-none absolute -inset-x-px -top-px bottom-0 rounded-t-lg border-x border-t border-background mask-[linear-gradient(to_bottom,transparent_50%,black_100%)]"
+      ></div>
+      <div
+        class="pointer-events-none absolute -inset-x-px -top-px bottom-0 rounded-t-lg border-x border-t border-border mask-[linear-gradient(to_bottom,black_50%,transparent_100%)]"
+      ></div>
     </div>
-    <div class="w-full">
-      <h1 class="text-6xl font-bold mb-4 sm:w-2/3">
+    <div
+      class="hidden md:flex md:relative md:z-10 flex-wrap gap-2 justify-end ml-auto"
+    >
+      {@render tagPills()}
+    </div>
+    <div
+      class="w-full min-w-0 md:relative md:z-10 flex flex-col gap-3 md:gap-4"
+    >
+      <h1
+        class="text-3xl sm:text-5xl md:text-6xl font-bold md:w-2/3 wrap-break-word"
+      >
         {data.currentData.title}
       </h1>
-      <div class="flex gap-2">
-        <div class="flex gap-2">
+      <div
+        class="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-2 w-full"
+      >
+        <div class="flex items-center gap-2 w-full sm:w-auto">
           {#if storage.installed.includes(data.currentData.id)}
             {#if storage.active[data.currentData.id]}
               <Button
                 onclick={() => storage.resumeActive(data.currentData.id)}
-                class="w-42 justify-center rounded-full"
+                class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
               >
                 <Pause size="20" />
                 <span>Resume</span>
@@ -97,14 +113,14 @@
                 size="icon"
                 aria-label="Quit"
                 onclick={() => storage.quitActive(data.currentData.id)}
-                class="rounded-full"
+                class="rounded-full shrink-0"
               >
                 <X size="16" />
               </Button>
             {:else}
               <Button
                 onclick={() => storage.setActive(data.currentData.id)}
-                class="w-42 justify-center rounded-full"
+                class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
               >
                 {#if data.currentData.id === "db2fd199-a687-4055-818b-6aac58f4f070"}
                   <Cookie size="20" />
@@ -123,7 +139,7 @@
                   title: data.currentData.title,
                   url: "/store/" + data.currentData.id,
                 })}
-              class="rounded-full"
+              class="rounded-full shrink-0"
             >
               <ShareNodes size="16" />
             </Button>
@@ -132,7 +148,7 @@
               size="icon"
               popovertarget="options"
               aria-label="Options"
-              class="[anchor-name:--options-button] rounded-full"
+              class="[anchor-name:--options-button] rounded-full shrink-0"
             >
               <Ellipsis size="16" />
             </Button>
@@ -141,7 +157,7 @@
               id="options"
               bind:this={optionsMenu}
               class="[&:popover-open]:flex flex-col bg-card rounded-lg text-foreground [position-anchor:--options-button]
-              [position-area:top_span-right] border border-input p-1 mb-2.5 min-w-36"
+              [position-area:top_span-left] sm:[position-area:top_span-right] border border-input p-1 mb-2.5 min-w-36"
             >
               {#if storage.favorites.includes(data.currentData.id)}
                 <button
@@ -210,15 +226,20 @@
               onclick={() =>
                 storage.install(data.currentData.id) &
                 goto("/library/" + data.currentData.id)}
-              class="w-42 justify-center rounded-full"
+              class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
             >
               <Plus size="20" />
               <span>Add to Library</span>
             </Button>
           {/if}
         </div>
-        <div class="flex gap-2 ml-auto overflow-x-auto overflow-y-hidden">
-          <Button variant="outline" class="whitespace-nowrap cursor-default">
+        <div
+          class="flex flex-wrap lg:flex-nowrap gap-2 lg:ml-auto lg:overflow-x-auto lg:overflow-y-hidden lg:scrollbar-none w-full lg:w-auto"
+        >
+          <Button
+            variant="outline"
+            class="h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap cursor-default shrink-0"
+          >
             <Clock size="16" />
             <span>
               {storage.playTime[data.currentData.id]?.lastPlayed
@@ -228,7 +249,10 @@
                 : "Never Played"}
             </span>
           </Button>
-          <Button variant="outline" class="whitespace-nowrap cursor-default">
+          <Button
+            variant="outline"
+            class="h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap cursor-default shrink-0"
+          >
             <ChartPie size="16" />
             <span>
               {storage.playTime[data.currentData.id]?.playTime
@@ -238,18 +262,27 @@
                 : "No Playtime"}
             </span>
           </Button>
-          <Button variant="outline" class="whitespace-nowrap cursor-default">
+          <Button
+            variant="outline"
+            class="h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap cursor-default shrink-0"
+          >
             <User size="16" />
             <span>{data.currentData.developer}</span>
           </Button>
           {#if data.currentData.version}
-            <Button variant="outline" class="whitespace-nowrap cursor-default">
+            <Button
+              variant="outline"
+              class="h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap cursor-default shrink-0"
+            >
               <Tag size="16" />
               <span>{data.currentData.version}</span>
             </Button>
           {/if}
           {#if data.currentData.emulator}
-            <Button variant="outline" class="whitespace-nowrap cursor-default">
+            <Button
+              variant="outline"
+              class="h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap cursor-default shrink-0"
+            >
               <Gamepad size="16" />
               <span>
                 {emulators.filter(
@@ -262,15 +295,22 @@
       </div>
     </div>
   </div>
-  <div class="w-2/3 ml-4">
-    <p>{data.currentData.description}</p>
+  <div class="w-full md:w-2/3 md:ml-4">
+    <p class="text-sm sm:text-base leading-relaxed">
+      {data.currentData.description}
+    </p>
   </div>
+  {#if data.currentData.tags?.length > 0}
+    <div class="flex md:hidden flex-wrap gap-2">
+      {@render tagPills()}
+    </div>
+  {/if}
   {#if currentCollection && collectionData.length > 0}
-    <div class="flex flex-col gap-2 ml-4">
+    <div class="flex flex-col gap-2 md:ml-4">
       <h2 class="text-lg font-semibold">
         {currentCollection.title} Collection
       </h2>
-      <div class="flex flex-wrap gap-2">
+      <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
         {#each collectionData as item (item.id)}
           {@const itemInstalled = storage.installed.includes(item.id)}
           <ContextMenu>
@@ -279,13 +319,13 @@
                 href={itemInstalled
                   ? "/library/" + item.id
                   : "/store/" + item.id}
-                class="cursor-pointer h-12 max-w-60 rounded-md text-sm flex items-center justify-between p-2 gap-2 bg-input/30 whitespace-nowrap border border-input"
+                class="cursor-pointer h-12 w-full sm:w-auto sm:max-w-60 rounded-md text-sm flex items-center justify-between p-2 gap-2 bg-input/30 whitespace-nowrap border border-input"
               >
                 <div class="flex gap-2 items-center overflow-hidden">
                   <img
                     draggable="false"
                     alt={item.title + " logo"}
-                    class="size-8 rounded-sm"
+                    class="size-8 rounded-sm shrink-0"
                     src={"/cdn/assets/assets/" + item.id + "/icon.webp"}
                   />
                   <span class="overflow-hidden text-ellipsis">

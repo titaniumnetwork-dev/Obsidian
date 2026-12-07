@@ -61,7 +61,7 @@
       bind:this={gridNode}
       bind:clientWidth={gridWidth}
       data-cards-style={storage.settings.cards}
-      class="grid data-[cards-style=compact]:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] data-[cards-style=default]:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] data-[cards-style=showcase]:grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] gap-4"
+      class="grid data-[cards-style=compact]:grid-cols-3 sm:data-[cards-style=compact]:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] data-[cards-style=default]:grid-cols-2 sm:data-[cards-style=default]:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] data-[cards-style=showcase]:grid-cols-2 sm:data-[cards-style=showcase]:grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] gap-3 sm:gap-4"
     >
       {#each newData as item (item.id)}
         <Card data={item} {link} {buttons} {newBadge} />

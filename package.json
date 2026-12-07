@@ -2,7 +2,7 @@
   "name": "obsidian",
   "author": "Nebelung",
   "description": "An u‍nblocked games website with full web ports, preserved Flash titles, and retro console emulators. Your save data and playtime are stored locally.",
-  "version": "1.3.4",
+  "version": "1.4.0",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {

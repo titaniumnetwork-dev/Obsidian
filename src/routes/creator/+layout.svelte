@@ -1,6 +1,5 @@
 <script>
   import { fetchClientCatalog } from "#lib/clientCatalog.js";
-  import MobileBlocker from "#lib/components/MobileBlocker.svelte";
   import "#lib/consoleMessage.js";
   import "#lib/konami.svelte.js";
   import { storage } from "#lib/storage.svelte";
@@ -86,7 +85,5 @@
 />
 
 {#if storage.isLoaded}
-  <MobileBlocker>
-    {@render children()}
-  </MobileBlocker>
+  {@render children()}
 {/if}
