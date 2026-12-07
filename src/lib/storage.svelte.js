@@ -47,6 +47,7 @@ class StorageManager {
     launch: "newTab",
     libraryMode: false,
     ads: true,
+    discordPresence: true,
   });
   favorites = $state([]);
   isLoaded = $state(false);

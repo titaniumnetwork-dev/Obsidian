@@ -1,11 +1,44 @@
 <script>
   import { isAdDomain } from "#lib/ads.js";
   import { aspects } from "#lib/aspects";
+  import { ExternalLink, Gamepad } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
   import Switch from "#lib/components/ui/Switch.svelte";
+  import { discordPresence } from "#lib/discordPresence.svelte.js";
   import { storage } from "#lib/storage.svelte.js";
+  import { SiDiscord } from "@icons-pack/svelte-simple-icons";
+  import { untrack } from "svelte";
+
+  let { data } = $props();
+
+  $effect.pre(() => {
+    const status = data.discordStatus;
+    untrack(() => discordPresence.applyStatus(status));
+  });
+
+  const previewGame = $derived(
+    storage.catalog.find(
+      (item) => item.id === "db2fd199-a687-4055-818b-6aac58f4f070",
+    ) ?? storage.catalog[0],
+  );
+
+  const discordAvatarUrl = $derived.by(() => {
+    const user = discordPresence.user;
+    if (!user) return "";
+    if (user.avatar) {
+      return user.avatar.startsWith("http")
+        ? user.avatar
+        : `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`;
+    }
+    try {
+      const index = Number((BigInt(user.id) >> 22n) % 6n);
+      return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
+    } catch {
+      return "https://cdn.discordapp.com/embed/avatars/0.png";
+    }
+  });
 
   function updateAdsToggle(e) {
     storage.updateSetting("ads", e.target.checked);
@@ -127,6 +160,118 @@
         checked={storage.settings.ads}
         onchange={updateAdsToggle}
       />
+    </Card>
+  {/if}
+  {#if discordPresence.configured}
+    <Card size="sm">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <p class="font-medium">Discord Rich Presence</p>
+          <p class="text-sm text-muted">
+            Show your active <Obfuscate text="game"></Obfuscate> on Discord
+          </p>
+        </div>
+        {#if discordPresence.connected}
+          <div class="flex items-center gap-3 shrink-0">
+            <Switch
+              aria-label="Discord Rich Presence"
+              checked={storage.settings.discordPresence}
+              onchange={(e) =>
+                storage.updateSetting("discordPresence", e.target.checked)}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              onclick={() => discordPresence.disconnect()}
+            >
+              <span>Disconnect</span>
+            </Button>
+          </div>
+        {:else}
+          <Button
+            href="/api/discord/login"
+            data-sveltekit-reload
+            size="sm"
+            class="shrink-0"
+          >
+            <SiDiscord size="16" />
+            <span>Connect Discord</span>
+          </Button>
+        {/if}
+      </div>
+
+      {#if discordPresence.connected && discordPresence.user}
+        <div class="flex items-center gap-2.5">
+          <img
+            src={discordAvatarUrl}
+            alt={discordPresence.user.displayName ||
+              discordPresence.user.username}
+            class="size-9 rounded-full object-cover bg-secondary shrink-0"
+          />
+          <div class="min-w-0">
+            <p class="font-medium leading-tight truncate">
+              {discordPresence.user.displayName ||
+                discordPresence.user.username}
+            </p>
+            {#if discordPresence.user.displayName && discordPresence.user.displayName !== discordPresence.user.username}
+              <p class="text-xs text-muted truncate">
+                @{discordPresence.user.username}
+              </p>
+            {/if}
+          </div>
+        </div>
+      {/if}
+
+      <div
+        class="w-full rounded-lg border border-border bg-secondary/40 p-3 flex flex-col gap-2.5 transition-opacity {discordPresence.connected &&
+        !storage.settings.discordPresence
+          ? 'opacity-50'
+          : ''}"
+      >
+        <div class="flex items-center justify-between text-xs text-muted">
+          <span class="font-semibold">Playing</span>
+          {#if discordPresence.connected && !storage.settings.discordPresence}
+            <span>Disabled</span>
+          {/if}
+        </div>
+        <div class="flex items-center gap-3">
+          {#if previewGame}
+            <img
+              src="/cdn/assets/assets/{previewGame.id}/icon.webp"
+              alt={previewGame.title}
+              class="size-12 rounded-md object-cover bg-secondary shrink-0"
+            />
+          {:else}
+            <div
+              class="size-12 rounded-md bg-secondary flex items-center justify-center shrink-0"
+            >
+              <Gamepad size="20" />
+            </div>
+          {/if}
+          <div class="min-w-0">
+            <p class="text-sm font-semibold truncate">
+              {previewGame?.title || "Cookie Clicker"}
+            </p>
+            {#if previewGame?.developer}
+              <p class="text-xs text-muted truncate">
+                {previewGame.developer}
+              </p>
+            {/if}
+            <p
+              class="text-xs font-medium text-emerald-500 flex items-center gap-1 mt-0.5"
+            >
+              <Gamepad size="12" />
+              <span>0:08</span>
+            </p>
+          </div>
+        </div>
+        <div
+          class="h-7 rounded-md bg-secondary border border-border text-xs font-medium flex items-center justify-center gap-1.5 text-foreground/90"
+        >
+          <span>Play on Obsidian</span>
+          <ExternalLink size="12" />
+        </div>
+      </div>
     </Card>
   {/if}
 </div>

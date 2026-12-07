@@ -3,6 +3,16 @@ import { error } from "@sveltejs/kit";
 import { env, waitUntil } from "cloudflare:workers";
 
 const MAX_CACHEABLE_BYTES = 15 * 1024 * 1024;
+const MAX_PATH_LENGTH = 512;
+
+function isSafeAssetPath(path) {
+  if (!path || path.length > MAX_PATH_LENGTH) return false;
+  if (path.includes("\0") || path.includes("\\") || path.includes("//")) {
+    return false;
+  }
+  const segments = path.split("/");
+  return !segments.some((s) => s === "" || s === "." || s === "..");
+}
 
 function setCommonHeaders(headers, object) {
   const contentType =
@@ -80,16 +90,21 @@ function canUseCachedResponse(request, method) {
 
 export async function HEAD({ request, platform, params }) {
   const cleanPath = (params.path || "").replace(/^\/+/, "");
+  if (!cleanPath) {
+    const cache = getCache(platform);
+    const { putKey } = createCacheKeys("/cdn/assets/", request, platform);
+    return createNotFoundResponse(cache, putKey, true);
+  }
+  if (!isSafeAssetPath(cleanPath)) {
+    return createErrorResponse(400, "Invalid asset path", true);
+  }
+
   const cache = getCache(platform);
   const { putKey, matchKey } = createCacheKeys(
     `/cdn/assets/${cleanPath}`,
     request,
     platform,
   );
-
-  if (!cleanPath) {
-    return createNotFoundResponse(cache, putKey, true);
-  }
 
   if (cache && canUseCachedResponse(request, "HEAD")) {
     try {
@@ -127,16 +142,21 @@ export async function HEAD({ request, platform, params }) {
 
 export async function GET({ request, platform, params }) {
   const cleanPath = (params.path || "").replace(/^\/+/, "");
+  if (!cleanPath) {
+    const cache = getCache(platform);
+    const { putKey } = createCacheKeys("/cdn/assets/", request, platform);
+    return createNotFoundResponse(cache, putKey);
+  }
+  if (!isSafeAssetPath(cleanPath)) {
+    return createErrorResponse(400, "Invalid asset path");
+  }
+
   const cache = getCache(platform);
   const { putKey, matchKey } = createCacheKeys(
     `/cdn/assets/${cleanPath}`,
     request,
     platform,
   );
-
-  if (!cleanPath) {
-    return createNotFoundResponse(cache, putKey);
-  }
 
   if (cache && canUseCachedResponse(request, "GET")) {
     try {

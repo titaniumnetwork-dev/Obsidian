@@ -21,15 +21,42 @@
   import KenneyGamepadIcon from "#lib/components/KenneyGamepadIcon.svelte";
   import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
   import Button from "#lib/components/ui/Button.svelte";
+  import { discordPresence } from "#lib/discordPresence.svelte.js";
   import { emulators } from "#lib/emulators.js";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
-  import { untrack } from "svelte";
+  import { onMount, untrack } from "svelte";
 
   let { data } = $props();
 
   const game = $derived(data.currentData);
   const aspectRatio = $derived(storage.settings.aspect || "h-full w-full");
+  const launchStart = Date.now();
+
+  onMount(() => {
+    discordPresence.refreshStatus();
+  });
+
+  $effect(() => {
+    if (
+      !discordPresence.connected ||
+      !storage.settings.discordPresence ||
+      !game
+    ) {
+      return;
+    }
+
+    const activeGame = game;
+    discordPresence.sendPresence(activeGame, launchStart);
+    const intervalId = setInterval(() => {
+      discordPresence.sendPresence(activeGame, launchStart);
+    }, discordPresence.heartbeatIntervalMs);
+
+    return () => {
+      clearInterval(intervalId);
+      discordPresence.clearPresence();
+    };
+  });
 
   const SHADERS = [
     ["disabled", "None"],
@@ -486,7 +513,11 @@
   ads={false}
 />
 
-<svelte:window onkeydown={handleGameKey} onkeyup={handleGameKey} />
+<svelte:window
+  onkeydown={handleGameKey}
+  onkeyup={handleGameKey}
+  onpagehide={() => discordPresence.clearOnPageHide()}
+/>
 
 <div
   data-overlay-style={storage.settings.overlay}

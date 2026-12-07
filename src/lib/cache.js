@@ -22,17 +22,7 @@ export function getCacheOrigin(platform) {
 export function createCacheKeys(path, request = null, platform = null) {
   const origin = getCacheOrigin(platform);
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  let search = "";
-
-  if (request) {
-    const incomingUrl = new URL(request.url);
-    const version = incomingUrl.searchParams.get("v");
-    if (version) {
-      search = `?v=${encodeURIComponent(version)}`;
-    }
-  }
-
-  const canonicalUrl = `${origin}${normalizedPath}${search}`;
+  const canonicalUrl = `${origin}${normalizedPath}`;
   const putKey = new Request(canonicalUrl, { method: "GET" });
 
   if (!request) {

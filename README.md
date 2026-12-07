@@ -131,6 +131,27 @@ README.md
 ## Adsterra
 Rename `.env.example` to `.env` and configure values
 
+## Discord Rich Presence
+
+Obsidian supports Discord Rich Presence via Discord's Headless Sessions REST API. If the Discord environment variables or KV namespace are not configured, the Discord Rich Presence setting is automatically hidden.
+
+1. Create a Discord Application in the [Discord Developer Portal](https://discord.com/developers/applications) and add your OAuth2 Redirect URI(s) under **OAuth2 -> Redirects**:
+   - Production: `https://<your-domain>/api/discord/callback`
+   - Local dev: `https://localhost:5173/api/discord/callback`
+2. Create the KV namespace for encrypted Discord sessions and put the returned ID in `wrangler.json` (`kv_namespaces[0].id`):
+   ```bash
+   pnpm exec wrangler kv namespace create DISCORD_SESSIONS
+   ```
+3. Configure secrets locally in `.env` (see `.env.example`) and on Cloudflare Workers before deploying (generate a 32-byte hex `SESSION_SECRET` with `openssl rand -hex 32`):
+   ```bash
+   pnpm exec wrangler secret put DISCORD_CLIENT_ID
+   pnpm exec wrangler secret put DISCORD_CLIENT_SECRET
+   pnpm exec wrangler secret put SESSION_SECRET
+   ```
+   Optional Worker secrets:
+   - `DISCORD_REDIRECT_URI` (defaults to `<origin>/api/discord/callback`)
+   - `DISCORD_API_PROXY_URL` (defaults to `https://discord.com/api/v10`)
+
 ## Developers
 
 [Nebelung](https://github.com/Nebelung-Dev) - Creator and developer

@@ -12,5 +12,12 @@
       "bucket_name": "files",
       "remote": true
     }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "DISCORD_SESSIONS",
+      "id": "81c3d4cbe1a44af186cc2d95808ccfe7",
+      "remote": true
+    }
   ]
 }
