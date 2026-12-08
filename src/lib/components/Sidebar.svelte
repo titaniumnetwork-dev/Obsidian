@@ -49,6 +49,7 @@
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
+  import { onMount } from "svelte";
   import Obfuscate from "./Obfuscate.svelte";
   import AlertDialog from "./ui/AlertDialog.svelte";
   import AlertDialogClose from "./ui/AlertDialogClose.svelte";
@@ -343,7 +344,15 @@
   let settingsOpen = $state(false);
 
   let sidebarScrollEl;
+
+  let online = $state(true);
+
+  onMount(() => {
+    online = navigator.onLine;
+  });
 </script>
+
+<svelte:window bind:online />
 
 <div
   data-collapsed={storage.settings.sidebarCollapsed}
@@ -385,10 +394,12 @@
           <CommandContent>
             <CommandInput
               bind:value={searchQuery}
-              placeholder="Search library or store"
+              placeholder={online
+                ? "Search library or store"
+                : "Search library"}
             />
             <CommandList>
-              {#if searchQuery.length && !mathResult && !searchingLibrary.length && !searchingStore.length}
+              {#if searchQuery.length && !mathResult && !searchingLibrary.length && (!online || !searchingStore.length)}
                 <CommandEmpty>No results found</CommandEmpty>
               {/if}
               {#if mathResult}
@@ -511,7 +522,7 @@
                   {/each}
                 </CommandGroup>
               {/if}
-              {#if searchQuery && searchingStore.length > 0}
+              {#if online && searchQuery && searchingStore.length > 0}
                 <CommandGroup heading="Store">
                   {#each searchingStore as game (game.id)}
                     <CommandItem

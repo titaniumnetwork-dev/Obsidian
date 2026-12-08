@@ -7,6 +7,7 @@
   import MobileBottomBar from "#lib/components/MobileBottomBar.svelte";
   import Sidebar from "#lib/components/Sidebar.svelte";
   import "#lib/consoleMessage.js";
+  import { discordPresence } from "#lib/discordPresence.svelte.js";
   import "#lib/konami.svelte.js";
   import { storage } from "#lib/storage.svelte";
   import "#lib/style/layout.css";
@@ -73,6 +74,7 @@
 
   onMount(() => {
     let active = true;
+
     const handlePanicKey = (e) => {
       if (e.code === storage.settings.panicKey) {
         if (storage.settings.panicURL) {
@@ -93,6 +95,9 @@
       if (!active) return;
 
       await storage.loadStorage(catalogData, collectionsData);
+      if (navigator.onLine) {
+        discordPresence.refreshStatus();
+      }
       window.addEventListener("keydown", handlePanicKey);
 
       if (

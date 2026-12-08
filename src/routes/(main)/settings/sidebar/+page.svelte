@@ -16,7 +16,10 @@
 <svelte:window onclick={handleClickOutside} />
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-  <Card size="sm" class="flex-row items-center justify-between gap-4">
+  <Card
+    size="sm"
+    class="flex-row items-center md:items-start justify-between gap-4"
+  >
     <div class="min-w-0">
       <p class="font-medium">Collapsed</p>
       <p class="text-sm text-muted">

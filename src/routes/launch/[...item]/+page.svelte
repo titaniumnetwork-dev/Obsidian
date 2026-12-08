@@ -20,6 +20,7 @@
   } from "#lib/components/icons";
   import KenneyGamepadIcon from "#lib/components/KenneyGamepadIcon.svelte";
   import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
+  import Offline from "#lib/components/Offline.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import { discordPresence } from "#lib/discordPresence.svelte.js";
   import { emulators } from "#lib/emulators.js";
@@ -34,6 +35,7 @@
   const launchStart = Date.now();
 
   onMount(() => {
+    online = navigator.onLine;
     discordPresence.refreshStatus();
   });
 
@@ -84,6 +86,7 @@
   let bindingModal = $state(null);
 
   let framePath = $derived.by(() => {
+    if (!game) return "";
     const { type, id, version, internalVersion, path, emulator, rom } = game;
     const ver = version || internalVersion;
 
@@ -98,13 +101,13 @@
   });
 
   untrack(() => {
-    if (data && !storage.installed.includes(data.currentData.id)) {
+    if (data.currentData && !storage.installed.includes(data.currentData.id)) {
       goto(`/store/${data.currentData.id}`);
     }
   });
 
   $effect(() => {
-    if (game.type !== "Emulation") return;
+    if (!game || game.type !== "Emulation") return;
     try {
       const suffix = `${game.rom.split(".")[0]}-settings`;
       const raw = Object.entries(localStorage).find(([k]) =>
@@ -116,8 +119,10 @@
     }
   });
 
-  const keybinds = $derived(storage.keybinds[game.id] ?? []);
-  const gamepadBinds = $derived(storage.gamepadBinds[game.id] ?? []);
+  const keybinds = $derived(game ? (storage.keybinds[game.id] ?? []) : []);
+  const gamepadBinds = $derived(
+    game ? (storage.gamepadBinds[game.id] ?? []) : [],
+  );
   const activeBinds = $derived(
     controlsTab === "keyboard" ? keybinds : gamepadBinds,
   );
@@ -489,9 +494,26 @@
   }
 
   function quitCurrent() {
-    storage.quitActive(game.id);
-    window.location = `/library/${game.id}`;
+    if (game) {
+      storage.quitActive(game.id);
+      window.location = `/library/${game.id}`;
+    } else {
+      window.location = "/library";
+    }
   }
+
+  let online = $state(
+    typeof navigator !== "undefined" ? navigator.onLine : true,
+  );
+
+  $effect(() => {
+    if (!online) {
+      if (isEmulationOpen) emulationMenu?.hidePopover();
+      if (isShadersOpen) shadersMenu?.hidePopover();
+      if (isKeybindsOpen) keybindsMenu?.hidePopover();
+      if (isRecordingOpen) recordingMenu?.hidePopover();
+    }
+  });
 </script>
 
 {#snippet gamepadIcons(trigger)}
@@ -508,12 +530,13 @@
 {/snippet}
 
 <Head
-  forceTitle={game.title}
-  icon={`/cdn/assets/assets/${game.id}/icon.webp`}
+  forceTitle={game?.title ?? "Offline"}
+  icon={game ? `/cdn/assets/assets/${game.id}/icon.webp` : undefined}
   ads={false}
 />
 
 <svelte:window
+  bind:online
   onkeydown={handleGameKey}
   onkeyup={handleGameKey}
   onpagehide={() => discordPresence.clearOnPageHide()}
@@ -526,22 +549,27 @@
   <div
     class="group-data-[overlay-style=compact]:hidden flex items-center gap-2 text-sm min-w-0 flex-1 pr-2"
   >
-    <img
-      draggable="false"
-      class="size-8 rounded-lg shrink-0"
-      src={`/cdn/assets/assets/${game.id}/icon.webp`}
-      alt={game.title}
-    />
-    <p class="truncate">{game.title}</p>
+    {#if game}
+      <img
+        draggable="false"
+        class="size-8 rounded-lg shrink-0"
+        src={`/cdn/assets/assets/${game.id}/icon.webp`}
+        alt={game.title}
+      />
+      <p class="truncate">{game.title}</p>
+    {:else}
+      <p class="truncate">Offline</p>
+    {/if}
   </div>
   <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-    {#if game.type === "Emulation"}
+    {#if game?.type === "Emulation"}
       <button
         popovertarget="emulation"
+        disabled={!game || !online}
         title="Emulation"
         aria-label="Emulation"
         data-active={isEmulationOpen}
-        class="[anchor-name:--emulation-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary transition-colors"
+        class="[anchor-name:--emulation-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
       >
         <Gamepad size="16" />
         <span
@@ -614,12 +642,13 @@
     {/if}
     <button
       popovertarget="keybinds"
+      disabled={!game || !online}
       title="Keybinds"
       aria-label="Keybinds"
       data-active={isKeybindsOpen}
       class="[anchor-name:--keybinds-button] h-9 {isGamepadConnected
         ? 'group-data-[overlay-style=compact]:px-2'
-        : 'group-data-[overlay-style=compact]:w-9'} group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm outline-none hover:bg-secondary data-[active=true]:bg-secondary transition-colors"
+        : 'group-data-[overlay-style=compact]:w-9'} group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm outline-none hover:bg-secondary data-[active=true]:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
     >
       <Keyboard size="16" />
       {#if isGamepadConnected}
@@ -819,10 +848,11 @@
       {/if}
     </div>
     <button
-      onclick={() => frame.requestFullscreen()}
+      onclick={() => frame?.requestFullscreen()}
+      disabled={!game || !online}
       title="Fullscreen"
       aria-label="Fullscreen"
-      class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
+      class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
     >
       <Maximize size="16" />
       <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
@@ -831,10 +861,11 @@
     </button>
     <button
       popovertarget="recording"
+      disabled={!game || !online}
       title={mediaRecorder ? "Recording" : "Record"}
       aria-label={mediaRecorder ? "Recording" : "Record"}
       data-active={isRecordingOpen}
-      class="[anchor-name:--recording-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary transition-colors"
+      class="[anchor-name:--recording-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
     >
       {#if mediaRecorder}
         <span class="size-4 flex items-center justify-center shrink-0">
@@ -888,10 +919,11 @@
       {/if}
     </div>
     <button
-      onclick={() => frame.contentWindow.location.reload()}
+      onclick={() => frame?.contentWindow?.location.reload()}
+      disabled={!game || !online}
       title="Reload"
       aria-label="Reload"
-      class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
+      class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
     >
       <RotateCw size="16" />
       <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
@@ -920,14 +952,18 @@
   data-overlay-style={storage.settings.overlay}
   class="fixed data-[overlay-style=default]:top-17 data-[overlay-style=default]:h-[calc(100dvh-4.25rem)] data-[overlay-style=compact]:top-0 data-[overlay-style=compact]:h-dvh bottom-0 right-0 left-0 w-full flex items-center justify-center"
 >
-  <iframe
-    bind:this={frame}
-    onload={frameLoaded}
-    title={game.title}
-    class="bg-background select-none max-h-full max-w-full {aspectRatio}"
-    src={framePath}
-    allow="display-capture; autoplay; gamepad"
-    sandbox="allow-forms allow-scripts allow-same-origin allow-modals allow-pointer-lock allow-downloads"
-    style="isolation: isolate; transform-style: flat;"
-  ></iframe>
+  {#if game && online}
+    <iframe
+      bind:this={frame}
+      onload={frameLoaded}
+      title={game.title}
+      class="bg-background select-none max-h-full max-w-full {aspectRatio}"
+      src={framePath}
+      allow="display-capture; autoplay; gamepad"
+      sandbox="allow-forms allow-scripts allow-same-origin allow-modals allow-pointer-lock allow-downloads"
+      style="isolation: isolate; transform-style: flat;"
+    ></iframe>
+  {:else}
+    <Offline class="max-h-full max-w-full" />
+  {/if}
 </div>

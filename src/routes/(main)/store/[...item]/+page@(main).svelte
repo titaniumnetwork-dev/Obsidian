@@ -1,19 +1,32 @@
 <script>
   import Head from "#lib/components/Head.svelte";
   import LibraryItem from "#lib/components/LibraryItem.svelte";
+  import Offline from "#lib/components/Offline.svelte";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
-  import { untrack } from "svelte";
+  import { onMount, untrack } from "svelte";
 
   let { data } = $props();
 
   untrack(() => {
-    if (storage.installed.includes(data.currentData.id)) {
+    if (data.currentData && storage.installed.includes(data.currentData.id)) {
       goto("/library/" + data.currentData.id);
     }
   });
+
+  let online = $state(true);
+
+  onMount(() => {
+    online = navigator.onLine;
+  });
 </script>
 
-<Head title={data.currentData.title} />
+<svelte:window bind:online />
 
-<LibraryItem {data} />
+<Head title={data.currentData?.title ?? "Offline"} />
+
+{#if online && data.currentData}
+  <LibraryItem {data} />
+{:else}
+  <Offline />
+{/if}

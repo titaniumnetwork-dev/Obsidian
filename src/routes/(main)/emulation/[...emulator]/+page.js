@@ -1,7 +1,7 @@
 import { routes } from "#lib/emulators";
 import { error } from "@sveltejs/kit";
 
-export async function load({ fetch, params }) {
+export async function load({ params }) {
   const validRoute = routes.find((route) => route === params.emulator);
 
   if (!validRoute) {

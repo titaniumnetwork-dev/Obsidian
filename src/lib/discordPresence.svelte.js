@@ -1,9 +1,36 @@
 const HEARTBEAT_MS = 10 * 60 * 1000;
+const STATUS_STORAGE_KEY = "discordStatus";
+
+function readStoredStatus() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(STATUS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    return {
+      configured: Boolean(parsed.configured),
+      connected: Boolean(parsed.connected),
+      user: parsed.user ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredStatus(status) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(STATUS_STORAGE_KEY, JSON.stringify(status));
+  } catch {}
+}
 
 class DiscordPresenceController {
-  configured = $state(false);
-  connected = $state(false);
-  user = $state(null);
+  #initial = readStoredStatus();
+  configured = $state(this.#initial?.configured ?? false);
+  connected = $state(this.#initial?.connected ?? false);
+  user = $state(this.#initial?.user ?? null);
+  hasStoredStatus = Boolean(this.#initial);
   loading = $state(false);
   #statusPromise = null;
 
@@ -12,6 +39,12 @@ class DiscordPresenceController {
     this.configured = Boolean(data.configured);
     this.connected = Boolean(data.connected);
     this.user = data.user ?? null;
+    this.hasStoredStatus = true;
+    writeStoredStatus({
+      configured: this.configured,
+      connected: this.connected,
+      user: this.user,
+    });
   }
 
   async refreshStatus(force = false) {
@@ -43,6 +76,11 @@ class DiscordPresenceController {
     } catch {}
     this.connected = false;
     this.user = null;
+    writeStoredStatus({
+      configured: this.configured,
+      connected: false,
+      user: null,
+    });
   }
 
   async sendPresence(game, startTimestamp) {
@@ -63,6 +101,11 @@ class DiscordPresenceController {
         if (data?.connected === false) {
           this.connected = false;
           this.user = null;
+          writeStoredStatus({
+            configured: this.configured,
+            connected: false,
+            user: null,
+          });
         }
       }
     } catch {}

@@ -9,13 +9,25 @@
   import { discordPresence } from "#lib/discordPresence.svelte.js";
   import { storage } from "#lib/storage.svelte.js";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
-  import { untrack } from "svelte";
+  import { onMount } from "svelte";
 
-  let { data } = $props();
+  let online = $state(true);
+  let lastOnline = false;
 
-  $effect.pre(() => {
-    const status = data.discordStatus;
-    untrack(() => discordPresence.applyStatus(status));
+  onMount(() => {
+    online = navigator.onLine;
+    lastOnline = online;
+    if (online) {
+      discordPresence.refreshStatus();
+    }
+  });
+
+  $effect(() => {
+    const isOnline = online;
+    if (isOnline && !lastOnline && !discordPresence.loading) {
+      discordPresence.refreshStatus();
+    }
+    lastOnline = isOnline;
   });
 
   const previewGame = $derived(
@@ -47,8 +59,13 @@
   }
 </script>
 
+<svelte:window bind:online />
+
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-  <Card size="sm" class="flex-row items-center justify-between gap-4">
+  <Card
+    size="sm"
+    class="flex-row items-center md:items-start justify-between gap-4"
+  >
     <div class="min-w-0">
       <p class="font-medium">Library Mode</p>
       <p class="text-sm text-muted">Make the library page the home page</p>
@@ -150,7 +167,11 @@
     </div>
   </Card>
   {#if isAdDomain()}
-    <Card size="sm" class="flex-row items-center justify-between gap-4">
+    <Card
+      size="sm"
+      data-offline={!online}
+      class="flex-row items-center md:items-start justify-between gap-4 transition-opacity data-[offline=true]:opacity-50 data-[offline=true]:pointer-events-none"
+    >
       <div class="min-w-0">
         <p class="font-medium">Show Ads</p>
         <p class="text-sm text-muted">Support Obsidian by showing ads</p>
@@ -158,12 +179,18 @@
       <Switch
         aria-label="Show Ads"
         checked={storage.settings.ads}
+        disabled={!online}
+        class={!online ? "disabled:opacity-100" : ""}
         onchange={updateAdsToggle}
       />
     </Card>
   {/if}
   {#if discordPresence.configured}
-    <Card size="sm">
+    <Card
+      size="sm"
+      data-offline={!online}
+      class="transition-opacity data-[offline=true]:opacity-50 data-[offline=true]:pointer-events-none"
+    >
       <div
         class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
       >
@@ -180,12 +207,16 @@
             <Switch
               aria-label="Discord Rich Presence"
               checked={storage.settings.discordPresence}
+              disabled={!online}
+              class={!online ? "disabled:opacity-100" : ""}
               onchange={(e) =>
                 storage.updateSetting("discordPresence", e.target.checked)}
             />
             <Button
               variant="outline"
               size="sm"
+              disabled={!online}
+              class={!online ? "disabled:opacity-100" : ""}
               onclick={() => discordPresence.disconnect()}
             >
               <span>Disconnect</span>
@@ -196,7 +227,10 @@
             href="/api/discord/login"
             data-sveltekit-reload
             size="sm"
-            class="w-full sm:w-auto justify-center shrink-0"
+            disabled={!online}
+            class="w-full sm:w-auto justify-center shrink-0 {!online
+              ? 'disabled:opacity-100'
+              : ''}"
           >
             <SiDiscord size="16" />
             <span>Connect Discord</span>

@@ -1,4 +1,6 @@
 import { tags as catalogTagOrder } from "#lib/tags";
+import { cacheItemArt, syncArtCache, uncacheItemArt } from "./artCache.js";
+import { carousel, featured } from "./featured.js";
 
 function readJSON(key, fallback) {
   try {
@@ -51,6 +53,8 @@ class StorageManager {
   });
   favorites = $state([]);
   isLoaded = $state(false);
+  artSynced = false;
+  artSyncListenerAttached = false;
   playTime = $state({});
   libraryModeDismissed = $state(false);
 
@@ -137,6 +141,33 @@ class StorageManager {
     if (share) this.storageChannel?.postMessage($state.snapshot(payload));
   }
 
+  syncArt() {
+    if (
+      this.artSynced ||
+      typeof navigator === "undefined" ||
+      !navigator.onLine ||
+      this.catalog.length === 0
+    ) {
+      return;
+    }
+
+    this.artSynced = true;
+    syncArtCache("library-assets", this.installed);
+
+    const homeArtIds = [
+      ...carousel,
+      ...featured,
+      ...this.catalog
+        .toSorted((a, b) => b.dateAdded - a.dateAdded)
+        .slice(0, 10)
+        .map((item) => item.id),
+    ];
+
+    if (homeArtIds.length > 0) {
+      syncArtCache("home-assets", homeArtIds);
+    }
+  }
+
   async loadStorage(catalogData, collectionsData) {
     this.tags = catalogTagOrder;
     if (collectionsData) this.collections = collectionsData;
@@ -170,6 +201,20 @@ class StorageManager {
 
     const dismissed = localStorage.getItem("libraryModeDismissed");
     this.libraryModeDismissed = dismissed === "true";
+
+    if (typeof navigator !== "undefined" && navigator.onLine) {
+      this.syncArt();
+    } else if (typeof window !== "undefined" && !this.artSyncListenerAttached) {
+      this.artSyncListenerAttached = true;
+      window.addEventListener(
+        "online",
+        () => {
+          this.artSyncListenerAttached = false;
+          this.syncArt();
+        },
+        { once: true },
+      );
+    }
 
     this.isLoaded = true;
 
@@ -333,6 +378,7 @@ class StorageManager {
     this.library = this.catalog.filter((item) =>
       this.installed.includes(item.id),
     );
+    cacheItemArt(ID);
     this.broadcast(share, { type: "install", ID });
   }
 
@@ -354,6 +400,8 @@ class StorageManager {
     if (this.favorites.includes(ID)) {
       this.removeFavorite(ID, false);
     }
+
+    uncacheItemArt(ID);
 
     this.broadcast(share, { type: "uninstall", ID });
   }

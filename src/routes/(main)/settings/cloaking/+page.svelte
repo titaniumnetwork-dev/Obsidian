@@ -16,22 +16,27 @@
     {
       title: "Google",
       icon: "https://www.google.com/favicon.ico",
+      preview: "/assets/masks/google.ico",
     },
     {
       title: "Wikipedia",
       icon: "https://www.wikipedia.org/static/favicon/wikipedia.ico",
+      preview: "/assets/masks/wikipedia.ico",
     },
     {
       title: "Canvas",
       icon: "https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico",
+      preview: "/assets/masks/canvas.ico",
     },
     {
       title: "Google Classroom",
       icon: "https://ssl.gstatic.com/classroom/ic_product_classroom_144.png",
+      preview: "/assets/masks/classroom.png",
     },
     {
       title: "Khan Academy",
       icon: "https://www.khanacademy.org/favicon.ico",
+      preview: "/assets/masks/khan-academy.ico",
     },
   ];
 
@@ -101,7 +106,7 @@
           <img
             draggable="false"
             alt={mask.title}
-            src={mask.icon}
+            src={mask.preview}
             class="size-4 object-contain"
           />
         </Button>
@@ -120,7 +125,10 @@
       />
     </div>
   </Card>
-  <Card size="sm" class="flex-row items-center justify-between gap-4">
+  <Card
+    size="sm"
+    class="flex-row items-center md:items-start justify-between gap-4"
+  >
     <div class="min-w-0">
       <p class="font-medium">Auto Mask</p>
       <p class="text-sm text-muted">Apply tab masking on another website</p>
@@ -162,7 +170,10 @@
       />
     </div>
   </Card>
-  <Card size="sm" class="flex-row items-center justify-between gap-4">
+  <Card
+    size="sm"
+    class="flex-row items-center md:items-start justify-between gap-4"
+  >
     <div class="min-w-0">
       <p class="font-medium">Close Prevention</p>
       <p class="text-sm text-muted">Prevent the tab from being closed</p>
