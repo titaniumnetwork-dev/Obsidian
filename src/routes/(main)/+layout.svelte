@@ -75,6 +75,22 @@
   onMount(() => {
     let active = true;
 
+    const checkSwUpdate = () => {
+      if (!navigator.onLine) return;
+      navigator.serviceWorker
+        ?.getRegistration()
+        .then((reg) => reg?.update().catch(() => {}));
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        checkSwUpdate();
+      }
+    };
+
+    checkSwUpdate();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
     const handlePanicKey = (e) => {
       if (e.code === storage.settings.panicKey) {
         if (storage.settings.panicURL) {
@@ -112,6 +128,7 @@
 
     return () => {
       active = false;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("keydown", handlePanicKey);
     };
   });

@@ -19,12 +19,56 @@ const normalize = (url) => new URL(url, self.location.origin).pathname;
 
 const SHELL_PATH = normalize(resolve("/shell"));
 
+const CORE_ALIASES = {
+  atari5200: ["a5200"],
+  vb: ["beetle_vb"],
+  nds: ["melonds", "desmume", "desmume2015"],
+  arcade: ["fbneo", "fbalpha2012_cps1", "fbalpha2012_cps2"],
+  nes: ["fceumm", "nestopia"],
+  gb: ["gambatte"],
+  gbc: ["gambatte"],
+  coleco: ["gearcoleco"],
+  segaMS: ["smsplus", "genesis_plus_gx", "picodrive"],
+  segaMD: ["genesis_plus_gx", "picodrive"],
+  segaGG: ["genesis_plus_gx"],
+  segaCD: ["genesis_plus_gx", "picodrive"],
+  sega32x: ["picodrive"],
+  sega: ["genesis_plus_gx", "picodrive"],
+  lynx: ["handy"],
+  mame: ["mame2003_plus", "mame2003"],
+  ngp: ["mednafen_ngp"],
+  pce: ["mednafen_pce"],
+  pcfx: ["mednafen_pcfx"],
+  psx: ["pcsx_rearmed", "mednafen_psx_hw"],
+  ws: ["mednafen_wswan"],
+  gba: ["mgba"],
+  n64: ["mupen64plus_next", "parallel_n64"],
+  "3do": ["opera"],
+  psp: ["ppsspp"],
+  atari7800: ["prosystem"],
+  a7800: ["prosystem"],
+  snes: ["snes9x"],
+  atari2600: ["stella2014"],
+  a2600: ["stella2014"],
+  jaguar: ["virtualjaguar"],
+  segaSaturn: ["yabause"],
+  saturn: ["yabause"],
+  amiga: ["puae"],
+  c64: ["vice_x64sc"],
+  c128: ["vice_x128"],
+  pet: ["vice_xpet"],
+  plus4: ["vice_xplus4"],
+  vic20: ["vice_xvic"],
+  dos: ["dosbox_pure"],
+  neocd: ["fbneo"],
+};
+
+const ALL_ASSETS = assets.map((item) => normalize(resolve(item.path)));
+
 const IMMUTABLE = immutable.map((item) => normalize(resolve(item.path)));
-const STATIC = assets
-  .map((item) => normalize(resolve(item.path)))
-  .filter(
-    (path) => !RUNTIME_PREFIXES.some((prefix) => path.startsWith(prefix)),
-  );
+const STATIC = ALL_ASSETS.filter(
+  (path) => !RUNTIME_PREFIXES.some((prefix) => path.startsWith(prefix)),
+);
 const PRERENDERED = prerendered.map((item) => normalize(resolve(item.path)));
 
 const PRECACHE_SET = new Set([...IMMUTABLE, ...STATIC, ...PRERENDERED]);
@@ -90,6 +134,33 @@ function cleanResponse(response) {
   });
 }
 
+function getRuntimeFiles(runtime, core) {
+  if (runtime === "ruffle") {
+    return ALL_ASSETS.filter((path) => path.startsWith("/ruffle/"));
+  }
+
+  if (runtime !== "emulatorjs") return [];
+
+  const corePrefixes = ["/emulatorjs/cores/", "/emulatorjs/data/cores/"];
+  const resolvedCores = core ? CORE_ALIASES[core] || [core] : [];
+
+  return ALL_ASSETS.filter((path) => {
+    if (!path.startsWith("/emulatorjs/")) return false;
+    const matchedPrefix = corePrefixes.find((prefix) =>
+      path.startsWith(prefix),
+    );
+    if (!matchedPrefix) return true;
+    const rest = path.slice(matchedPrefix.length);
+    if (rest === "cores.json") return true;
+    return resolvedCores.some(
+      (name) =>
+        rest === `${name}.json` ||
+        rest === `reports/${name}.json` ||
+        rest.startsWith(`${name}-`),
+    );
+  });
+}
+
 async function matchCdnCaches(request, pathname) {
   if (pathname.startsWith("/cdn/assets/assets/")) {
     for (const cacheName of ART_CACHES) {
@@ -100,11 +171,47 @@ async function matchCdnCaches(request, pathname) {
     return undefined;
   }
 
-  const match = pathname.match(/^\/cdn\/assets\/(?:html|flash|emulation)\/([^/]+)\//);
+  const match = pathname.match(
+    /^\/cdn\/assets\/(?:html|flash|emulation)\/([^/]+)\//,
+  );
   if (match) {
     const gameCache = `game-${match[1]}`;
     if (await caches.has(gameCache)) {
-      return matchInCache(gameCache, request, pathname);
+      const cached = await matchInCache(gameCache, request, pathname);
+      if (cached) return cached;
+
+      const candidates = [];
+      if (pathname.endsWith("/")) {
+        candidates.push(`${pathname}index.html`);
+      }
+
+      let decoded = pathname;
+      try {
+        decoded = decodeURIComponent(pathname);
+        if (decoded !== pathname) {
+          candidates.push(decoded);
+          if (decoded.endsWith("/")) {
+            candidates.push(`${decoded}index.html`);
+          }
+        }
+      } catch {}
+
+      const encoded =
+        "/" + decoded.split("/").slice(1).map(encodeURIComponent).join("/");
+      if (encoded !== pathname && encoded !== decoded) {
+        candidates.push(encoded);
+        if (encoded.endsWith("/")) {
+          candidates.push(`${encoded}index.html`);
+        }
+      }
+
+      if (candidates.length > 0) {
+        const cache = await caches.open(gameCache);
+        for (const candidate of candidates) {
+          const fallback = await cache.match(candidate, { ignoreVary: true });
+          if (fallback) return fallback;
+        }
+      }
     }
   }
 
@@ -118,7 +225,7 @@ self.addEventListener("install", (event) => {
       cacheMissing(STATIC_CACHE, STATIC),
       cacheMissing(PAGES_CACHE, PRERENDERED),
       seedApiData(),
-    ]),
+    ]).then(() => self.skipWaiting()),
   );
 });
 
@@ -269,6 +376,14 @@ self.addEventListener("fetch", (event) => {
           return fallback();
         }
       })(),
+    );
+  }
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "GET_RUNTIME_FILES" && event.ports[0]) {
+    event.ports[0].postMessage(
+      getRuntimeFiles(event.data.runtime, event.data.core),
     );
   }
 });

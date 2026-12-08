@@ -505,9 +505,46 @@
   let online = $state(
     typeof navigator !== "undefined" ? navigator.onLine : true,
   );
+  let isCachePresent = $state(false);
+  let cacheChecked = $state(false);
+
+  const canPlay = $derived(Boolean(game && (online || isCachePresent)));
+  const showOffline = $derived(!canPlay && (!game || online || cacheChecked));
 
   $effect(() => {
-    if (!online) {
+    const id = game?.id;
+    if (!id || typeof caches === "undefined") {
+      isCachePresent = false;
+      cacheChecked = true;
+      return;
+    }
+
+    let cancelled = false;
+    cacheChecked = false;
+
+    caches
+      .has(`game-${id}`)
+      .then((has) => {
+        if (cancelled) return;
+        isCachePresent = has;
+        cacheChecked = true;
+        if (!has && storage.downloaded[id]) {
+          storage.removeDownloaded(id);
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        isCachePresent = false;
+        cacheChecked = true;
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  $effect(() => {
+    if (!canPlay) {
       if (isEmulationOpen) emulationMenu?.hidePopover();
       if (isShadersOpen) shadersMenu?.hidePopover();
       if (isKeybindsOpen) keybindsMenu?.hidePopover();
@@ -565,7 +602,7 @@
     {#if game?.type === "Emulation"}
       <button
         popovertarget="emulation"
-        disabled={!game || !online}
+        disabled={!canPlay}
         title="Emulation"
         aria-label="Emulation"
         data-active={isEmulationOpen}
@@ -642,7 +679,7 @@
     {/if}
     <button
       popovertarget="keybinds"
-      disabled={!game || !online}
+      disabled={!canPlay}
       title="Keybinds"
       aria-label="Keybinds"
       data-active={isKeybindsOpen}
@@ -849,7 +886,7 @@
     </div>
     <button
       onclick={() => frame?.requestFullscreen()}
-      disabled={!game || !online}
+      disabled={!canPlay}
       title="Fullscreen"
       aria-label="Fullscreen"
       class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
@@ -861,7 +898,7 @@
     </button>
     <button
       popovertarget="recording"
-      disabled={!game || !online}
+      disabled={!canPlay}
       title={mediaRecorder ? "Recording" : "Record"}
       aria-label={mediaRecorder ? "Recording" : "Record"}
       data-active={isRecordingOpen}
@@ -920,7 +957,7 @@
     </div>
     <button
       onclick={() => frame?.contentWindow?.location.reload()}
-      disabled={!game || !online}
+      disabled={!canPlay}
       title="Reload"
       aria-label="Reload"
       class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
@@ -952,7 +989,7 @@
   data-overlay-style={storage.settings.overlay}
   class="fixed data-[overlay-style=default]:top-17 data-[overlay-style=default]:h-[calc(100dvh-4.25rem)] data-[overlay-style=compact]:top-0 data-[overlay-style=compact]:h-dvh bottom-0 right-0 left-0 w-full flex items-center justify-center"
 >
-  {#if game && online}
+  {#if canPlay}
     <iframe
       bind:this={frame}
       onload={frameLoaded}
@@ -963,7 +1000,13 @@
       sandbox="allow-forms allow-scripts allow-same-origin allow-modals allow-pointer-lock allow-downloads"
       style="isolation: isolate; transform-style: flat;"
     ></iframe>
-  {:else}
-    <Offline class="max-h-full max-w-full" />
+  {:else if showOffline}
+    <Offline
+      class="max-h-full max-w-full"
+      title={game ? "Game not downloaded" : "You're offline"}
+      description={game
+        ? "Connect to the internet or download this game from your library to play offline."
+        : "Check your internet connection and try again."}
+    />
   {/if}
 </div>

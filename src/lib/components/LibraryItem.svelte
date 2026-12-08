@@ -4,11 +4,14 @@
     Check,
     Clock,
     Cookie,
+    Download,
     Ellipsis,
     Gamepad,
+    LoaderCircle,
     Pause,
     Play,
     Plus,
+    RotateCw,
     ShareNodes,
     Star,
     Tag,
@@ -17,7 +20,12 @@
     X,
   } from "#lib/components/icons";
   import { emulators } from "#lib/emulators";
-  import { formatLastPlayed, formatPlaytime } from "#lib/formatUtils";
+  import {
+    formatBytes,
+    formatLastPlayed,
+    formatPlaytime,
+  } from "#lib/formatUtils";
+  import { gameDownload } from "#lib/gameDownload.svelte.js";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
   import Obfuscate from "./Obfuscate.svelte";
@@ -34,6 +42,32 @@
   let { data } = $props();
 
   let optionsMenu = $state();
+  let online = $state(
+    typeof navigator !== "undefined" ? navigator.onLine : true,
+  );
+
+  const activeDownload = $derived(gameDownload.active[data.currentData.id]);
+  const downloadedMeta = $derived(storage.downloaded[data.currentData.id]);
+  const downloadNeedsUpdate = $derived(
+    gameDownload.needsUpdate(data.currentData),
+  );
+  const downloadProgress = $derived(
+    activeDownload
+      ? activeDownload.totalBytes > 0
+        ? Math.min(
+            100,
+            Math.round(
+              (activeDownload.loadedBytes / activeDownload.totalBytes) * 100,
+            ),
+          )
+        : activeDownload.totalFiles > 0
+          ? Math.round(
+              (activeDownload.completedFiles / activeDownload.totalFiles) * 100,
+            )
+          : 0
+      : 0,
+  );
+  const playDisabled = $derived(!online && !downloadedMeta);
 
   const currentCollection = $derived(
     Object.values(storage.collections || {}).find((collection) =>
@@ -64,6 +98,8 @@
     </button>
   {/each}
 {/snippet}
+
+<svelte:window bind:online />
 
 <div class="p-4 flex flex-col gap-5 md:gap-4 item">
   <div
@@ -102,6 +138,10 @@
           {#if storage.installed.includes(data.currentData.id)}
             {#if storage.active[data.currentData.id]}
               <Button
+                disabled={playDisabled}
+                title={playDisabled
+                  ? "Connect to the internet or download this game to play offline"
+                  : undefined}
                 onclick={() => storage.resumeActive(data.currentData.id)}
                 class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
               >
@@ -119,6 +159,10 @@
               </Button>
             {:else}
               <Button
+                disabled={playDisabled}
+                title={playDisabled
+                  ? "Connect to the internet or download this game to play offline"
+                  : undefined}
                 onclick={() => storage.setActive(data.currentData.id)}
                 class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
               >
@@ -128,6 +172,61 @@
                   <Play size="20" />
                 {/if}
                 <span>Play</span>
+              </Button>
+            {/if}
+            {#if activeDownload}
+              <div
+                class="h-9 pl-2.5 pr-1.5 w-26 rounded-full bg-input/30 border border-input flex items-center justify-between text-sm shrink-0"
+              >
+                <LoaderCircle size="16" class="animate-spin shrink-0" />
+                <span class="w-[4ch] text-center tabular-nums">
+                  {downloadProgress}%
+                </span>
+                <button
+                  type="button"
+                  disabled={activeDownload.canceling}
+                  onclick={() =>
+                    gameDownload.cancelDownload(data.currentData.id)}
+                  title="Cancel download"
+                  aria-label="Cancel download"
+                  class="size-6 rounded-full flex items-center justify-center text-muted hover:text-foreground hover:bg-secondary cursor-pointer disabled:opacity-50 disabled:cursor-default transition-colors shrink-0"
+                >
+                  <X size="16" />
+                </button>
+              </div>
+            {:else if downloadedMeta}
+              {#if downloadNeedsUpdate && online}
+                <Button
+                  variant="outline"
+                  onclick={() => gameDownload.downloadGame(data.currentData)}
+                  title="Update offline download"
+                  class="rounded-full shrink-0"
+                >
+                  <RotateCw size="16" />
+                  <span>Update</span>
+                </Button>
+              {:else}
+                <div
+                  class="h-9 px-3 rounded-full bg-input/30 border border-input flex items-center gap-1.5 text-sm shrink-0"
+                  title="Downloaded for offline play"
+                >
+                  <Check size="16" class="shrink-0" />
+                  <span class="hidden sm:inline">Downloaded</span>
+                  <span class="text-xs text-muted">
+                    {formatBytes(downloadedMeta.size)}
+                  </span>
+                </div>
+              {/if}
+            {:else if online}
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Download for offline"
+                title="Download for offline"
+                onclick={() => gameDownload.downloadGame(data.currentData)}
+                class="rounded-full shrink-0"
+              >
+                <Download size="16" />
               </Button>
             {/if}
             <Button
@@ -178,6 +277,18 @@
                 >
                   <Star size="16" />
                   <span>Add Favorite</span>
+                </button>
+              {/if}
+              {#if downloadedMeta}
+                <button
+                  onclick={() => {
+                    gameDownload.removeDownload(data.currentData.id);
+                    optionsMenu.hidePopover();
+                  }}
+                  class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
+                >
+                  <Trash size="16" />
+                  <span>Remove Download</span>
                 </button>
               {/if}
               <AlertDialog>

@@ -52,6 +52,8 @@ class StorageManager {
     discordPresence: true,
   });
   favorites = $state([]);
+  downloaded = $state({});
+  downloadCanceler = null;
   isLoaded = $state(false);
   artSynced = false;
   artSyncListenerAttached = false;
@@ -132,6 +134,12 @@ class StorageManager {
           case "setLibraryModeDismissed":
             this.setLibraryModeDismissed(true, false);
             break;
+          case "setDownloaded":
+            this.setDownloaded(msg.ID, msg.meta, false);
+            break;
+          case "removeDownloaded":
+            this.removeDownloaded(msg.ID, false);
+            break;
         }
       };
     }
@@ -185,6 +193,8 @@ class StorageManager {
     this.playTime = readJSON("playTime", {});
     this.installed = readJSON("installed", []);
     this.favorites = readJSON("favorites", []);
+    this.downloaded = readJSON("downloaded", {});
+    this.reconcileDownloaded();
 
     this.catalog = catalogData.filter(
       (item) => !item.hidden || this.installed.includes(item.id),
@@ -401,9 +411,61 @@ class StorageManager {
       this.removeFavorite(ID, false);
     }
 
+    this.downloadCanceler?.(ID);
+    this.removeDownloaded(ID, false);
+    if (typeof caches !== "undefined") {
+      caches.delete(`game-${ID}`).catch(() => {});
+    }
+
     uncacheItemArt(ID);
 
     this.broadcast(share, { type: "uninstall", ID });
+  }
+
+  registerDownloadCanceler(fn) {
+    this.downloadCanceler = fn;
+  }
+
+  async reconcileDownloaded() {
+    if (typeof caches === "undefined") return;
+    const ids = Object.keys(this.downloaded);
+    if (ids.length === 0) return;
+
+    const checks = await Promise.all(
+      ids.map(async (id) => [id, await caches.has(`game-${id}`)]),
+    );
+
+    const next = { ...this.downloaded };
+    let changed = false;
+    for (const [id, exists] of checks) {
+      if (!exists) {
+        delete next[id];
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      this.downloaded = next;
+      localStorage.setItem("downloaded", JSON.stringify(this.downloaded));
+    }
+  }
+
+  setDownloaded(ID, meta, share = true) {
+    this.downloaded = {
+      ...this.downloaded,
+      [ID]: meta,
+    };
+    localStorage.setItem("downloaded", JSON.stringify(this.downloaded));
+    this.broadcast(share, { type: "setDownloaded", ID, meta });
+  }
+
+  removeDownloaded(ID, share = true) {
+    if (!this.downloaded[ID]) return;
+    const next = { ...this.downloaded };
+    delete next[ID];
+    this.downloaded = next;
+    localStorage.setItem("downloaded", JSON.stringify(this.downloaded));
+    this.broadcast(share, { type: "removeDownloaded", ID });
   }
 
   setActive(ID, share = false) {

@@ -1,0 +1,414 @@
+import {
+  Ban,
+  Check,
+  HardDrive,
+  Refresh,
+  Warning,
+  WifiOff,
+} from "#lib/components/icons";
+import { emulators } from "#lib/emulators";
+import { storage } from "#lib/storage.svelte.js";
+import { toast } from "svelte-sonner";
+
+const CONCURRENCY = 6;
+
+class GameDownloadManager {
+  active = $state({});
+  #pending = new Map();
+
+  constructor() {
+    storage.registerDownloadCanceler((id) => this.cancelDownload(id));
+  }
+
+  setActiveEntry(id, entry) {
+    this.active = {
+      ...this.active,
+      [id]: entry,
+    };
+  }
+
+  clearActiveEntry(id) {
+    if (!this.active[id]) return;
+    const next = { ...this.active };
+    delete next[id];
+    this.active = next;
+  }
+
+  isDownloaded(game) {
+    return Boolean(game?.id && storage.downloaded[game.id]);
+  }
+
+  needsUpdate(game) {
+    const entry = game?.id ? storage.downloaded[game.id] : null;
+    if (!entry) return false;
+    const version = game.version || game.internalVersion;
+    return Boolean(version && entry.version !== version);
+  }
+
+  cancelDownload(id) {
+    const current = this.active[id];
+    if (!current || current.canceling) return;
+    current.canceling = true;
+    current.controller.abort();
+  }
+
+  async removeDownload(id) {
+    this.cancelDownload(id);
+    const pending = this.#pending.get(id);
+    if (pending) {
+      await pending.catch(() => {});
+    }
+    if (typeof caches !== "undefined") {
+      await caches.delete(`game-${id}`).catch(() => {});
+    }
+    storage.removeDownloaded(id);
+  }
+
+  async getRuntimeFiles(runtime, core) {
+    if (
+      typeof navigator === "undefined" ||
+      !("serviceWorker" in navigator)
+    ) {
+      return [];
+    }
+
+    let worker = navigator.serviceWorker.controller;
+    if (!worker) {
+      try {
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((resolve) => setTimeout(() => resolve(null), 2500)),
+        ]);
+        worker = reg?.active || null;
+      } catch {
+        worker = null;
+      }
+    }
+
+    if (!worker) return [];
+
+    return new Promise((resolve) => {
+      const channel = new MessageChannel();
+      const timeout = setTimeout(() => {
+        channel.port1.close();
+        resolve([]);
+      }, 3000);
+
+      channel.port1.onmessage = (event) => {
+        clearTimeout(timeout);
+        channel.port1.close();
+        resolve(Array.isArray(event.data) ? event.data : []);
+      };
+
+      worker.postMessage(
+        { type: "GET_RUNTIME_FILES", runtime, core },
+        [channel.port2],
+      );
+    });
+  }
+
+  async cacheResponseWithProgress(cache, url, res, signal, onBytes) {
+    if (!res.body) {
+      await cache.put(url, res);
+    } else {
+      const stream = res.body.pipeThrough(
+        new TransformStream({
+          transform(chunk, controller) {
+            if (signal.aborted) {
+              controller.error(new DOMException("Aborted", "AbortError"));
+              return;
+            }
+            if (chunk?.byteLength) {
+              onBytes(chunk.byteLength);
+            }
+            controller.enqueue(chunk);
+          },
+        }),
+      );
+
+      const headers = new Headers(res.headers);
+      headers.delete("content-encoding");
+      headers.delete("content-length");
+
+      const wrapped = new Response(stream, {
+        status: res.status,
+        statusText: res.statusText,
+        headers,
+      });
+
+      await cache.put(url, wrapped);
+    }
+
+    if (url.endsWith("/index.html")) {
+      const matched = await cache.match(url);
+      if (matched) {
+        await cache.put(url.slice(0, -"index.html".length), matched);
+      }
+    }
+  }
+
+  async downloadGame(game) {
+    if (!game?.id || typeof window === "undefined") return;
+    if (this.active[game.id] || this.#pending.has(game.id)) return;
+
+    if (!navigator.onLine) {
+      toast("You're Offline", {
+        description: "Connect to the internet to download this game.",
+        position: "bottom-center",
+        icon: WifiOff,
+      });
+      return;
+    }
+
+    if (!("caches" in window)) {
+      toast("Download Unavailable", {
+        description: "Offline downloads are not supported in this browser.",
+        position: "bottom-center",
+        icon: Ban,
+      });
+      return;
+    }
+
+    const controller = new AbortController();
+    this.setActiveEntry(game.id, {
+      status: "preparing",
+      downloadingRuntime: false,
+      canceling: false,
+      loadedBytes: 0,
+      totalBytes: 0,
+      completedFiles: 0,
+      totalFiles: 0,
+      controller,
+    });
+
+    const isCurrent = () => this.active[game.id]?.controller === controller;
+
+    const work = (async () => {
+      let handledError = false;
+      let cacheTouched = false;
+
+      try {
+        const manifestRes = await fetch(`/api/download/${game.id}`, {
+          signal: controller.signal,
+        });
+        if (!manifestRes.ok) {
+          throw new Error(`Manifest request failed (${manifestRes.status})`);
+        }
+
+        const manifest = await manifestRes.json();
+        const files = Array.isArray(manifest?.files) ? manifest.files : [];
+        if (files.length === 0) {
+          throw new Error("No files returned for download");
+        }
+
+        const totalBytes = Number(manifest.totalBytes) || 0;
+
+        if (navigator.storage?.estimate) {
+          try {
+            const { quota, usage } = await navigator.storage.estimate();
+            if (
+              typeof quota === "number" &&
+              typeof usage === "number" &&
+              quota - usage < totalBytes * 1.15
+            ) {
+              handledError = true;
+              toast("Not Enough Storage", {
+                description: "Free up space before downloading this game.",
+                position: "bottom-center",
+                icon: HardDrive,
+              });
+              return;
+            }
+          } catch {}
+        }
+
+        navigator.storage?.persist?.().catch(() => {});
+
+        let runtime = null;
+        let core = null;
+        if (game.type === "Flash") {
+          runtime = "ruffle";
+        } else if (game.type === "Emulation") {
+          const emu = emulators.find((item) => item.id === game.emulator);
+          if (!emu?.core) {
+            handledError = true;
+            toast("Download Unavailable", {
+              description: "Unsupported emulator core for offline download.",
+              position: "bottom-center",
+              icon: Ban,
+            });
+            return;
+          }
+          runtime = "emulatorjs";
+          core = emu.core;
+        }
+
+        let missingRuntimeFiles = [];
+        let runtimeCache = null;
+
+        if (runtime) {
+          const runtimeFiles = await this.getRuntimeFiles(runtime, core);
+          if (runtimeFiles.length === 0) {
+            handledError = true;
+            toast("Offline Service Not Ready", {
+              description: "Reload the page and try again.",
+              position: "bottom-center",
+              icon: Refresh,
+              action: {
+                label: "Reload",
+                onClick: () => window.location.reload(),
+              },
+            });
+            return;
+          }
+
+          runtimeCache = await caches.open("app-runtimes");
+          const checks = await Promise.all(
+            runtimeFiles.map(async (url) => {
+              const cached = await runtimeCache.match(url, {
+                ignoreVary: true,
+              });
+              return cached ? null : url;
+            }),
+          );
+          missingRuntimeFiles = checks.filter(Boolean);
+        }
+
+        if (controller.signal.aborted) {
+          throw new DOMException("Aborted", "AbortError");
+        }
+
+        const gameCacheName = `game-${game.id}`;
+        cacheTouched = true;
+        await caches.delete(gameCacheName);
+        const gameCache = await caches.open(gameCacheName);
+
+        const tasks = [
+          ...files.map((file) => ({
+            url: file.url,
+            size: Number(file.size) || 0,
+            cache: gameCache,
+            isGameFile: true,
+          })),
+          ...missingRuntimeFiles.map((url) => ({
+            url,
+            size: 0,
+            cache: runtimeCache,
+            isGameFile: false,
+          })),
+        ];
+
+        const entry = this.active[game.id];
+        if (!entry || !isCurrent()) return;
+        entry.status = "downloading";
+        entry.totalBytes = totalBytes;
+        entry.totalFiles = tasks.length;
+
+        let cursor = 0;
+        let completedGameFiles = 0;
+
+        const worker = async () => {
+          while (cursor < tasks.length) {
+            if (controller.signal.aborted) {
+              throw new DOMException("Aborted", "AbortError");
+            }
+
+            const task = tasks[cursor++];
+            const res = await fetch(task.url, { signal: controller.signal });
+            if (res.status !== 200) {
+              throw new Error(`Failed to fetch ${task.url} (${res.status})`);
+            }
+
+            let countedForFile = 0;
+            await this.cacheResponseWithProgress(
+              task.cache,
+              task.url,
+              res,
+              controller.signal,
+              (chunkBytes) => {
+                if (!task.isGameFile || !isCurrent()) return;
+                if (task.size > 0) {
+                  const remaining = Math.max(0, task.size - countedForFile);
+                  const add = Math.min(chunkBytes, remaining);
+                  countedForFile += add;
+                  this.active[game.id].loadedBytes += add;
+                } else {
+                  countedForFile += chunkBytes;
+                  this.active[game.id].loadedBytes += chunkBytes;
+                }
+              },
+            );
+
+            if (isCurrent()) {
+              if (task.isGameFile) {
+                if (task.size > countedForFile) {
+                  this.active[game.id].loadedBytes +=
+                    task.size - countedForFile;
+                }
+                completedGameFiles += 1;
+              }
+              this.active[game.id].completedFiles += 1;
+              if (
+                missingRuntimeFiles.length > 0 &&
+                completedGameFiles === files.length &&
+                this.active[game.id].completedFiles < tasks.length
+              ) {
+                this.active[game.id].downloadingRuntime = true;
+              }
+            }
+          }
+        };
+
+        const workerCount = Math.min(CONCURRENCY, tasks.length);
+        await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+        if (controller.signal.aborted) {
+          throw new DOMException("Aborted", "AbortError");
+        }
+
+        storage.setDownloaded(game.id, {
+          version: manifest.version,
+          size: totalBytes,
+          fileCount: files.length,
+          downloadedAt: Date.now(),
+        });
+
+        toast("Downloaded Successfully", {
+          description: game.title
+            ? `${game.title} is download and available to play offline`
+            : "Download and available to play offline",
+          position: "bottom-center",
+          icon: Check,
+        });
+      } catch (err) {
+        if (cacheTouched && isCurrent()) {
+          await caches.delete(`game-${game.id}`).catch(() => {});
+          storage.removeDownloaded(game.id);
+        }
+        if (
+          !controller.signal.aborted &&
+          err?.name !== "AbortError" &&
+          !handledError
+        ) {
+          toast("Download Failed", {
+            description: "Failed to download game for offline play",
+            position: "bottom-center",
+            icon: Warning,
+          });
+        }
+      } finally {
+        if (this.#pending.get(game.id) === work) {
+          this.#pending.delete(game.id);
+        }
+        if (isCurrent()) {
+          this.clearActiveEntry(game.id);
+        }
+      }
+    })();
+
+    this.#pending.set(game.id, work);
+    await work;
+  }
+}
+
+export const gameDownload = new GameDownloadManager();
