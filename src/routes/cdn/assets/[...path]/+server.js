@@ -88,6 +88,21 @@ function canUseCachedResponse(request, method) {
   return method !== "HEAD" || !request.headers.has("Range");
 }
 
+function matchesIfRange(ifRange, object) {
+  const value = ifRange?.trim();
+  if (!value || !object) return false;
+  if (value.startsWith("W/")) return false;
+  if (value.startsWith('"')) {
+    const etag = object.httpEtag;
+    return Boolean(etag && !etag.startsWith("W/") && value === etag);
+  }
+  const sinceMs = Date.parse(value);
+  if (Number.isNaN(sinceMs) || !object.uploaded) return false;
+  return (
+    Math.floor(object.uploaded.getTime() / 1000) === Math.floor(sinceMs / 1000)
+  );
+}
+
 export async function HEAD({ request, platform, params }) {
   const cleanPath = (params.path || "").replace(/^\/+/, "");
   if (!cleanPath) {
@@ -169,10 +184,11 @@ export async function GET({ request, platform, params }) {
   if (!bucket) error(500, "R2 binding not found");
 
   const hasRange = request.headers.has("Range");
-  const hasIfRange = request.headers.has("If-Range");
+  const ifRangeHeader = request.headers.get("If-Range");
+  const hasIfRange = Boolean(ifRangeHeader);
   const getOptions = {
     onlyIf: request.headers,
-    ...(hasRange && !hasIfRange ? { range: request.headers } : {}),
+    ...(hasRange ? { range: request.headers } : {}),
   };
 
   let object;
@@ -204,6 +220,19 @@ export async function GET({ request, platform, params }) {
     return createNotFoundResponse(cache, putKey);
   }
 
+  const rangeAllowed = !hasIfRange || matchesIfRange(ifRangeHeader, object);
+  if (hasRange && !rangeAllowed && "body" in object && object.body) {
+    await object.body?.cancel?.().catch?.(() => {});
+    try {
+      object = await bucket.get(cleanPath, { onlyIf: request.headers });
+    } catch {
+      return createErrorResponse(502, "R2 upstream error");
+    }
+    if (!object) {
+      return createNotFoundResponse(cache, putKey);
+    }
+  }
+
   const headers = new Headers();
   setCommonHeaders(headers, object);
 
@@ -222,7 +251,7 @@ export async function GET({ request, platform, params }) {
 
   if (
     hasRange &&
-    !hasIfRange &&
+    rangeAllowed &&
     range &&
     "offset" in range &&
     typeof range.offset === "number" &&
