@@ -60,31 +60,44 @@
     savedVersionKey ? findGameVersion(data.currentData, savedVersionKey) : null,
   );
 
-  const activeDownload = $derived(gameDownload.active[data.currentData.id]);
-  const downloadedMeta = $derived(storage.downloaded[data.currentData.id]);
-  const downloadedVersion = $derived(
-    downloadedMeta
+  const downloadedMap = $derived(storage.downloaded[data.currentData.id] || {});
+  const downloadedEntries = $derived(Object.values(downloadedMap));
+  const hasAnyDownloaded = $derived(downloadedEntries.length > 0);
+  const singleDownloadedVersion = $derived(
+    downloadedEntries.length === 1
       ? findGameVersion(
           data.currentData,
-          downloadedMeta.versionKey || downloadedMeta.version,
+          downloadedEntries[0].versionKey || downloadedEntries[0].version,
         )
       : null,
   );
-  const effectiveVersion = $derived(
-    !online && downloadedVersion ? downloadedVersion : savedVersion,
+  const effectiveVersion = $derived.by(() => {
+    if (!online) {
+      if (savedVersion && downloadedMap[savedVersion.key]) {
+        return savedVersion;
+      }
+      return singleDownloadedVersion;
+    }
+    return savedVersion;
+  });
+  const activeDownload = $derived(
+    gameVersions.length > 0
+      ? effectiveVersion
+        ? gameDownload.getActive(data.currentData.id, effectiveVersion.key)
+        : null
+      : gameDownload.getActive(data.currentData.id),
+  );
+  const downloadedMeta = $derived(
+    gameVersions.length > 0
+      ? effectiveVersion
+        ? downloadedMap[effectiveVersion.key] || null
+        : null
+      : downloadedEntries[0] || null,
   );
   const needsVersionChoice = $derived(
     gameVersions.length > 0 && !effectiveVersion,
   );
-  const isCurrentVersionDownloaded = $derived(
-    Boolean(
-      downloadedMeta &&
-      (gameVersions.length === 0 ||
-        (effectiveVersion &&
-          (downloadedMeta.versionKey === effectiveVersion.key ||
-            downloadedMeta.version === effectiveVersion.assetVer))),
-    ),
-  );
+  const isCurrentVersionDownloaded = $derived(Boolean(downloadedMeta));
   const downloadNeedsUpdate = $derived(
     savedVersion
       ? gameDownload.needsUpdate(data.currentData, savedVersion.key)
@@ -108,7 +121,7 @@
           : 0
       : 0,
   );
-  const playDisabled = $derived(!online && !downloadedMeta);
+  const playDisabled = $derived(!online && !hasAnyDownloaded);
 
   const currentCollection = $derived(
     Object.values(storage.collections || {}).find((collection) =>
@@ -242,7 +255,10 @@
                   type="button"
                   disabled={activeDownload.canceling}
                   onclick={() =>
-                    gameDownload.cancelDownload(data.currentData.id)}
+                    gameDownload.cancelDownload(
+                      data.currentData.id,
+                      effectiveVersion?.key,
+                    )}
                   title="Cancel download"
                   aria-label="Cancel download"
                   class="size-6 rounded-full flex items-center justify-center hover:bg-secondary cursor-pointer disabled:opacity-50 disabled:cursor-default transition-colors shrink-0"
@@ -343,7 +359,21 @@
                   <span>Add Favorite</span>
                 </button>
               {/if}
-              {#if downloadedMeta}
+              {#if isCurrentVersionDownloaded}
+                <button
+                  onclick={() => {
+                    gameDownload.removeDownload(
+                      data.currentData.id,
+                      gameVersions.length > 0 ? effectiveVersion?.key : null,
+                    );
+                    optionsMenu.hidePopover();
+                  }}
+                  class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
+                >
+                  <Trash size="16" />
+                  <span>Remove Download</span>
+                </button>
+              {:else if hasAnyDownloaded}
                 <button
                   onclick={() => {
                     gameDownload.removeDownload(data.currentData.id);
@@ -352,7 +382,7 @@
                   class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
                 >
                   <Trash size="16" />
-                  <span>Remove Download</span>
+                  <span>Remove Downloads</span>
                 </button>
               {/if}
               <AlertDialog>
@@ -501,10 +531,9 @@
               {#each gameVersions as ver (ver.key)}
                 {@const isSelected =
                   isInstalled && effectiveVersion?.key === ver.key}
+                {@const isVersionDownloaded = Boolean(downloadedMap[ver.key])}
                 {@const isOfflineLocked =
-                  !online &&
-                  downloadedVersion &&
-                  downloadedVersion.key !== ver.key}
+                  !online && hasAnyDownloaded && !isVersionDownloaded}
                 {#if isInstalled}
                   <button
                     type="button"
@@ -529,9 +558,20 @@
                         </p>
                       {/if}
                     </div>
-                    {#if isSelected}
-                      <Check size="14" class="shrink-0" />
-                    {/if}
+                    <div class="flex items-center gap-2 shrink-0">
+                      {#if isVersionDownloaded}
+                        <span
+                          class="h-5 px-2 rounded-full bg-input/30 border border-input text-[11px] font-medium flex items-center"
+                        >
+                          Downloaded
+                        </span>
+                      {/if}
+                      <span class="size-3.5 flex items-center justify-center">
+                        {#if isSelected}
+                          <Check size="14" />
+                        {/if}
+                      </span>
+                    </div>
                   </button>
                 {:else}
                   <div class="px-2 py-1.5 rounded-md flex flex-col text-left">

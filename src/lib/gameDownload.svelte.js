@@ -21,53 +21,145 @@ class GameDownloadManager {
     storage.registerDownloadCanceler((id) => this.cancelDownload(id));
   }
 
-  setActiveEntry(id, entry) {
+  getTaskKey(id, versionKey = null) {
+    return versionKey ? `${id}:${versionKey}` : id;
+  }
+
+  getActive(id, versionKey = null) {
+    if (versionKey) {
+      return this.active[this.getTaskKey(id, versionKey)] || null;
+    }
+    return Object.values(this.active).find((entry) => entry.id === id) || null;
+  }
+
+  getGameActives(id) {
+    return Object.values(this.active).filter((entry) => entry.id === id);
+  }
+
+  setActiveEntry(taskKey, entry) {
     this.active = {
       ...this.active,
-      [id]: entry,
+      [taskKey]: entry,
     };
   }
 
-  clearActiveEntry(id) {
-    if (!this.active[id]) return;
+  clearActiveEntry(taskKey) {
+    if (!this.active[taskKey]) return;
     const next = { ...this.active };
-    delete next[id];
+    delete next[taskKey];
     this.active = next;
   }
 
-  isDownloaded(game) {
-    return Boolean(game?.id && storage.downloaded[game.id]);
+  isDownloaded(game, versionKey = null) {
+    const versions = game?.id ? storage.downloaded[game.id] : null;
+    if (!versions) return false;
+    if (versionKey) return Boolean(versions[versionKey]);
+    return Object.keys(versions).length > 0;
   }
 
   needsUpdate(game, versionKey = null) {
-    const entry = game?.id ? storage.downloaded[game.id] : null;
-    if (!entry) return false;
+    const versionsMap = game?.id ? storage.downloaded[game.id] : null;
+    if (!versionsMap) return false;
 
     const versions = getGameVersions(game);
     const targetKey = versionKey || storage.selectedVersions[game.id];
+    let entry = null;
+
     if (versions.length > 0) {
       if (!targetKey) return false;
-      const downloadedKey = entry.versionKey || entry.version;
-      if (downloadedKey !== targetKey) return false;
+      entry = versionsMap[targetKey] || null;
+    } else {
+      entry =
+        (targetKey ? versionsMap[targetKey] : null) ||
+        Object.values(versionsMap)[0] ||
+        null;
     }
+
+    if (!entry) return false;
 
     const resolved = resolveGameVersion(game, targetKey);
     const version = resolved?.assetVer;
     return Boolean(version && entry.version !== version);
   }
 
-  cancelDownload(id) {
-    const current = this.active[id];
-    if (!current || current.canceling) return;
-    current.canceling = true;
-    current.controller.abort();
+  cancelDownload(id, versionKey = null) {
+    if (versionKey) {
+      const current = this.active[this.getTaskKey(id, versionKey)];
+      if (!current || current.canceling) return;
+      current.canceling = true;
+      current.controller.abort();
+      return;
+    }
+
+    for (const current of Object.values(this.active)) {
+      if (current.id !== id || current.canceling) continue;
+      current.canceling = true;
+      current.controller.abort();
+    }
   }
 
-  async removeDownload(id) {
+  async deleteVersionFromCache(cache, id, assetVer) {
+    if (!cache || !assetVer) return;
+    const requests = await cache.keys();
+    const segment = `/${id}/${assetVer}/`;
+    await Promise.all(
+      requests
+        .filter((req) => {
+          const pathname = new URL(req.url).pathname;
+          let decoded = pathname;
+          try {
+            decoded = decodeURIComponent(pathname);
+          } catch {}
+          return decoded.includes(segment);
+        })
+        .map((req) => cache.delete(req)),
+    );
+  }
+
+  async removeDownload(id, versionKey = null) {
+    if (versionKey) {
+      this.cancelDownload(id, versionKey);
+      const taskKey = this.getTaskKey(id, versionKey);
+      const pending = this.#pending.get(taskKey);
+      if (pending) {
+        await pending.catch(() => {});
+      }
+
+      const versions = storage.downloaded[id] || {};
+      const targetMeta = versions[versionKey];
+      const remaining = Object.entries(versions)
+        .filter(([key]) => key !== versionKey)
+        .map(([, meta]) => meta);
+
+      storage.removeDownloaded(id, versionKey);
+
+      if (typeof caches !== "undefined") {
+        const gameCacheName = `game-${id}`;
+        const otherActives = this.getGameActives(id).filter(
+          (entry) => entry.versionKey !== versionKey,
+        );
+        if (remaining.length === 0 && otherActives.length === 0) {
+          await caches.delete(gameCacheName).catch(() => {});
+        } else if (
+          targetMeta?.version &&
+          !remaining.some((meta) => meta.version === targetMeta.version) &&
+          (await caches.has(gameCacheName))
+        ) {
+          const cache = await caches.open(gameCacheName);
+          await this.deleteVersionFromCache(cache, id, targetMeta.version).catch(
+            () => {},
+          );
+        }
+      }
+      return;
+    }
+
     this.cancelDownload(id);
-    const pending = this.#pending.get(id);
-    if (pending) {
-      await pending.catch(() => {});
+    const pendingList = [...this.#pending.entries()]
+      .filter(([key]) => key === id || key.startsWith(`${id}:`))
+      .map(([, promise]) => promise);
+    if (pendingList.length > 0) {
+      await Promise.all(pendingList.map((p) => p.catch(() => {})));
     }
     if (typeof caches !== "undefined") {
       await caches.delete(`game-${id}`).catch(() => {});
@@ -156,7 +248,15 @@ class GameDownloadManager {
 
   async downloadGame(game, versionKey = null) {
     if (!game?.id || typeof window === "undefined") return;
-    if (this.active[game.id] || this.#pending.has(game.id)) return;
+
+    const resolvedVersion = resolveGameVersion(
+      game,
+      versionKey || storage.selectedVersions[game.id],
+    );
+    const resolvedKey = resolvedVersion?.key || versionKey || "";
+    const taskKey = this.getTaskKey(game.id, resolvedKey);
+
+    if (this.active[taskKey] || this.#pending.has(taskKey)) return;
 
     if (!navigator.onLine) {
       toast("You're Offline", {
@@ -176,13 +276,10 @@ class GameDownloadManager {
       return;
     }
 
-    const resolvedVersion = resolveGameVersion(
-      game,
-      versionKey || storage.selectedVersions[game.id],
-    );
-
     const controller = new AbortController();
-    this.setActiveEntry(game.id, {
+    this.setActiveEntry(taskKey, {
+      id: game.id,
+      versionKey: resolvedKey,
       status: "preparing",
       downloadingRuntime: false,
       canceling: false,
@@ -193,11 +290,12 @@ class GameDownloadManager {
       controller,
     });
 
-    const isCurrent = () => this.active[game.id]?.controller === controller;
+    const isCurrent = () => this.active[taskKey]?.controller === controller;
 
     const work = (async () => {
       let handledError = false;
       let cacheTouched = false;
+      let targetAssetVer = resolvedVersion?.assetVer || "";
 
       try {
         const manifestUrl = resolvedVersion?.key
@@ -216,6 +314,7 @@ class GameDownloadManager {
           throw new Error("No files returned for download");
         }
 
+        targetAssetVer = manifest.version || targetAssetVer;
         const totalBytes = Number(manifest.totalBytes) || 0;
 
         if (navigator.storage?.estimate) {
@@ -297,8 +396,8 @@ class GameDownloadManager {
 
         const gameCacheName = `game-${game.id}`;
         cacheTouched = true;
-        await caches.delete(gameCacheName);
         const gameCache = await caches.open(gameCacheName);
+        await this.deleteVersionFromCache(gameCache, game.id, targetAssetVer);
 
         const tasks = [
           ...files.map((file) => ({
@@ -315,7 +414,7 @@ class GameDownloadManager {
           })),
         ];
 
-        const entry = this.active[game.id];
+        const entry = this.active[taskKey];
         if (!entry || !isCurrent()) return;
         entry.status = "downloading";
         entry.totalBytes = totalBytes;
@@ -348,10 +447,10 @@ class GameDownloadManager {
                   const remaining = Math.max(0, task.size - countedForFile);
                   const add = Math.min(chunkBytes, remaining);
                   countedForFile += add;
-                  this.active[game.id].loadedBytes += add;
+                  this.active[taskKey].loadedBytes += add;
                 } else {
                   countedForFile += chunkBytes;
-                  this.active[game.id].loadedBytes += chunkBytes;
+                  this.active[taskKey].loadedBytes += chunkBytes;
                 }
               },
             );
@@ -359,18 +458,18 @@ class GameDownloadManager {
             if (isCurrent()) {
               if (task.isGameFile) {
                 if (task.size > countedForFile) {
-                  this.active[game.id].loadedBytes +=
+                  this.active[taskKey].loadedBytes +=
                     task.size - countedForFile;
                 }
                 completedGameFiles += 1;
               }
-              this.active[game.id].completedFiles += 1;
+              this.active[taskKey].completedFiles += 1;
               if (
                 missingRuntimeFiles.length > 0 &&
                 completedGameFiles === files.length &&
-                this.active[game.id].completedFiles < tasks.length
+                this.active[taskKey].completedFiles < tasks.length
               ) {
-                this.active[game.id].downloadingRuntime = true;
+                this.active[taskKey].downloadingRuntime = true;
               }
             }
           }
@@ -383,25 +482,54 @@ class GameDownloadManager {
           throw new DOMException("Aborted", "AbortError");
         }
 
-        storage.setDownloaded(game.id, {
+        const storedKey = resolvedKey || manifest.version;
+        storage.setDownloaded(game.id, storedKey, {
           version: manifest.version,
-          versionKey: resolvedVersion?.key || manifest.version,
+          versionKey: storedKey,
           size: totalBytes,
           fileCount: files.length,
           downloadedAt: Date.now(),
         });
 
+        const titleText =
+          game.versions && resolvedVersion?.label
+            ? `${game.title} (${resolvedVersion.label})`
+            : game.title;
+
         toast("Downloaded Successfully", {
-          description: game.title
-            ? `${game.title} is download and available to play offline`
+          description: titleText
+            ? `${titleText} is download and available to play offline`
             : "Download and available to play offline",
           position: "bottom-center",
           icon: Check,
         });
       } catch (err) {
         if (cacheTouched && isCurrent()) {
-          await caches.delete(`game-${game.id}`).catch(() => {});
-          storage.removeDownloaded(game.id);
+          const cleanupKey = resolvedKey || targetAssetVer;
+          if (cleanupKey) {
+            storage.removeDownloaded(game.id, cleanupKey);
+          }
+          const existingVersions = Object.values(
+            storage.downloaded[game.id] || {},
+          );
+          const otherActives = this.getGameActives(game.id).filter(
+            (item) => item.controller !== controller,
+          );
+          const gameCacheName = `game-${game.id}`;
+          if (existingVersions.length === 0 && otherActives.length === 0) {
+            await caches.delete(gameCacheName).catch(() => {});
+          } else if (
+            targetAssetVer &&
+            !existingVersions.some((meta) => meta.version === targetAssetVer) &&
+            (await caches.has(gameCacheName))
+          ) {
+            const gameCache = await caches.open(gameCacheName);
+            await this.deleteVersionFromCache(
+              gameCache,
+              game.id,
+              targetAssetVer,
+            ).catch(() => {});
+          }
         }
         if (
           !controller.signal.aborted &&
@@ -415,16 +543,16 @@ class GameDownloadManager {
           });
         }
       } finally {
-        if (this.#pending.get(game.id) === work) {
-          this.#pending.delete(game.id);
+        if (this.#pending.get(taskKey) === work) {
+          this.#pending.delete(taskKey);
         }
         if (isCurrent()) {
-          this.clearActiveEntry(game.id);
+          this.clearActiveEntry(taskKey);
         }
       }
     })();
 
-    this.#pending.set(game.id, work);
+    this.#pending.set(taskKey, work);
     await work;
   }
 }

@@ -91,12 +91,18 @@
 
   const activeVersion = $derived.by(() => {
     if (!game) return null;
-    const downloadedEntry = storage.downloaded[game.id];
-    if (!online && downloadedEntry) {
-      return resolveGameVersion(
-        game,
-        downloadedEntry.versionKey || downloadedEntry.version,
-      );
+    const downloadedMap = storage.downloaded[game.id] || {};
+    const downloadedEntries = Object.values(downloadedMap);
+    if (!online && downloadedEntries.length > 0) {
+      if (urlVersion && downloadedMap[urlVersion]) {
+        return resolveGameVersion(game, urlVersion);
+      }
+      const selectedKey = storage.selectedVersions[game.id];
+      if (selectedKey && downloadedMap[selectedKey]) {
+        return resolveGameVersion(game, selectedKey);
+      }
+      const first = downloadedEntries[0];
+      return resolveGameVersion(game, first.versionKey || first.version);
     }
     return resolveGameVersion(
       game,
@@ -581,17 +587,39 @@
       };
     }
 
+    const targetVer = activeVersion?.assetVer || "";
     cacheChecked = false;
 
     caches
       .has(`game-${id}`)
-      .then((has) => {
+      .then(async (has) => {
         if (cancelled) return;
-        isCachePresent = has;
-        cacheChecked = true;
-        if (!has && storage.downloaded[id]) {
-          storage.removeDownloaded(id);
+        if (!has) {
+          isCachePresent = false;
+          cacheChecked = true;
+          if (storage.downloaded[id]) {
+            storage.removeDownloaded(id);
+          }
+          return;
         }
+        if (!targetVer) {
+          isCachePresent = true;
+          cacheChecked = true;
+          return;
+        }
+        const cache = await caches.open(`game-${id}`);
+        const requests = await cache.keys();
+        if (cancelled) return;
+        const segment = `/${id}/${targetVer}/`;
+        isCachePresent = requests.some((req) => {
+          const pathname = new URL(req.url).pathname;
+          let decoded = pathname;
+          try {
+            decoded = decodeURIComponent(pathname);
+          } catch {}
+          return decoded.includes(segment);
+        });
+        cacheChecked = true;
       })
       .catch(() => {
         if (cancelled) return;

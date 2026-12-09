@@ -100,29 +100,49 @@
   );
 
   const activeEntries = $derived(
-    Object.entries(gameDownload.active).map(([id, active]) => ({
-      id,
+    Object.entries(gameDownload.active).map(([taskKey, active]) => ({
+      taskKey,
+      id: active.id,
+      versionKey: active.versionKey,
       active,
-      game: catalogById.get(id) || null,
+      game: catalogById.get(active.id) || null,
     })),
   );
 
-  const downloadedEntries = $derived(
+  const downloadedGames = $derived(
     Object.entries(storage.downloaded)
-      .filter(([id]) => !gameDownload.active[id])
-      .map(([id, meta]) => ({
-        id,
-        meta,
-        game: catalogById.get(id) || null,
-      }))
-      .sort(
-        (a, b) => (b.meta?.downloadedAt || 0) - (a.meta?.downloadedAt || 0),
-      ),
+      .map(([id, versions]) => {
+        const entries = Object.entries(versions || {})
+          .filter(([versionKey]) => !gameDownload.getActive(id, versionKey))
+          .map(([versionKey, meta]) => ({ versionKey, meta }))
+          .sort(
+            (a, b) => (b.meta?.downloadedAt || 0) - (a.meta?.downloadedAt || 0),
+          );
+        const totalSize = entries.reduce(
+          (sum, entry) => sum + (Number(entry.meta?.size) || 0),
+          0,
+        );
+        const latestAt = entries[0]?.meta?.downloadedAt || 0;
+        return {
+          id,
+          game: catalogById.get(id) || null,
+          entries,
+          totalSize,
+          latestAt,
+        };
+      })
+      .filter((group) => group.entries.length > 0)
+      .sort((a, b) => b.latestAt - a.latestAt),
   );
 
   const downloadedBytes = $derived(
     Object.values(storage.downloaded).reduce(
-      (sum, meta) => sum + (Number(meta?.size) || 0),
+      (sum, versions) =>
+        sum +
+        Object.values(versions || {}).reduce(
+          (inner, meta) => inner + (Number(meta?.size) || 0),
+          0,
+        ),
       0,
     ),
   );
@@ -278,8 +298,8 @@
       : `${pct}%`;
   }
 
-  async function removeDownloadedGame(id) {
-    await gameDownload.removeDownload(id);
+  async function removeDownloadedGame(id, versionKey = null) {
+    await gameDownload.removeDownload(id, versionKey);
   }
 
   async function clearAllDownloads() {
@@ -287,7 +307,7 @@
     clearingDownloads = true;
     try {
       const ids = new Set([
-        ...Object.keys(gameDownload.active),
+        ...Object.values(gameDownload.active).map((entry) => entry.id),
         ...Object.keys(storage.downloaded),
       ]);
       await Promise.all([...ids].map((id) => gameDownload.removeDownload(id)));
@@ -423,6 +443,49 @@
 
 <svelte:window bind:online />
 
+{#snippet gameThumb(id, game)}
+  {#if game}
+    <img
+      src="/cdn/assets/assets/{id}/icon.webp"
+      alt={game.title}
+      class="size-9 rounded-lg object-cover shrink-0"
+    />
+  {:else}
+    <div
+      class="size-9 rounded-lg bg-secondary flex items-center justify-center shrink-0"
+    >
+      <Gamepad size="16" />
+    </div>
+  {/if}
+{/snippet}
+
+{#snippet downloadActions(id, game, downloadedKey)}
+  {@const hasUpdate = game && gameDownload.needsUpdate(game, downloadedKey)}
+  <div class="flex items-center gap-2 shrink-0">
+    {#if hasUpdate && online}
+      <Button
+        variant="outline"
+        size="sm"
+        onclick={() => gameDownload.downloadGame(game, downloadedKey)}
+        title="Update download"
+      >
+        <RotateCw size="14" />
+        <span class="hidden sm:inline">Update</span>
+      </Button>
+    {/if}
+    <Button
+      variant="outline"
+      size="sm"
+      onclick={() => removeDownloadedGame(id, downloadedKey)}
+      title="Remove download"
+      aria-label="Remove download"
+    >
+      <Trash size="14" />
+      <span class="hidden sm:inline">Remove</span>
+    </Button>
+  </div>
+{/snippet}
+
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
   <Card size="sm" class="md:col-span-2">
     <div class="flex items-start justify-between gap-3">
@@ -436,7 +499,7 @@
           {/if}
         </p>
       </div>
-      {#if downloadedEntries.length > 0 || activeEntries.length > 0}
+      {#if downloadedGames.length > 0 || activeEntries.length > 0}
         <AlertDialog>
           <AlertDialogTrigger>
             <Button variant="outline" size="sm" disabled={clearingDownloads}>
@@ -477,41 +540,34 @@
       {/if}
     </div>
 
-    {#if activeEntries.length > 0 || downloadedEntries.length > 0}
+    {#if activeEntries.length > 0 || downloadedGames.length > 0}
       <div class="border-t border-border divide-y divide-border">
-        {#each activeEntries as { id, active, game } (id)}
+        {#each activeEntries as { taskKey, id, versionKey, active, game } (taskKey)}
+          {@const activeVer =
+            game && versionKey ? findGameVersion(game, versionKey) : null}
           <div
             class="py-2.5 first:pt-3 last:pb-0 flex items-center justify-between gap-3"
           >
             <div class="flex items-center gap-3 min-w-0">
-              {#if game}
-                <img
-                  src="/cdn/assets/assets/{id}/icon.webp"
-                  alt={game.title}
-                  class="size-9 rounded-lg object-cover bg-secondary shrink-0"
-                />
-              {:else}
-                <div
-                  class="size-9 rounded-lg bg-secondary flex items-center justify-center shrink-0"
-                >
-                  <Gamepad size="16" />
-                </div>
-              {/if}
+              {@render gameThumb(id, game)}
               <div class="min-w-0">
                 <a
                   href="/library/{id}"
-                  class="text-sm font-medium truncate block hover:underline"
+                  class="text-sm font-medium truncate block"
                 >
                   {game?.title || id}
                 </a>
-                <p class="text-xs text-muted">{getProgressLabel(active)}</p>
+                <p class="text-xs text-muted">
+                  {#if game?.versions && (activeVer?.label || versionKey)}{activeVer?.label ||
+                      versionKey}{" - "}{/if}{getProgressLabel(active)}
+                </p>
               </div>
             </div>
             <Button
               variant="outline"
               size="sm"
               disabled={active.canceling}
-              onclick={() => gameDownload.cancelDownload(id)}
+              onclick={() => gameDownload.cancelDownload(id, versionKey)}
               title="Cancel download"
               aria-label="Cancel download"
             >
@@ -521,67 +577,88 @@
           </div>
         {/each}
 
-        {#each downloadedEntries as { id, meta, game } (id)}
-          {@const downloadedKey = meta.versionKey || meta.version}
-          {@const downloadedVer = game
-            ? findGameVersion(game, downloadedKey)
-            : null}
-          {@const hasUpdate =
-            game && gameDownload.needsUpdate(game, downloadedKey)}
-          <div
-            class="py-2.5 first:pt-3 last:pb-0 flex items-center justify-between gap-3"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              {#if game}
-                <img
-                  src="/cdn/assets/assets/{id}/icon.webp"
-                  alt={game.title}
-                  class="size-9 rounded-lg object-cover bg-secondary shrink-0"
-                />
-              {:else}
-                <div
-                  class="size-9 rounded-lg bg-secondary flex items-center justify-center shrink-0"
-                >
-                  <Gamepad size="16" />
+        {#each downloadedGames as { id, game, entries, totalSize } (id)}
+          {#if entries.length === 1}
+            {@const { versionKey, meta } = entries[0]}
+            {@const downloadedKey =
+              meta.versionKey || versionKey || meta.version}
+            {@const downloadedVer = game
+              ? findGameVersion(game, downloadedKey)
+              : null}
+            <div
+              class="py-2.5 first:pt-3 last:pb-0 flex items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                {@render gameThumb(id, game)}
+                <div class="min-w-0">
+                  <a
+                    href="/library/{id}"
+                    class="text-sm font-medium truncate block"
+                  >
+                    {game?.title || id}
+                  </a>
+                  <p class="text-xs text-muted">
+                    {#if game?.versions}{downloadedVer?.label ||
+                        downloadedKey}{" - "}{/if}{formatBytes(meta.size)}
+                  </p>
                 </div>
-              {/if}
-              <div class="min-w-0">
-                <a
-                  href="/library/{id}"
-                  class="text-sm font-medium truncate block hover:underline"
-                >
-                  {game?.title || id}
-                </a>
-                <p class="text-xs text-muted">
-                  {formatBytes(meta.size)}{#if game?.versions}
-                    · {downloadedVer?.label || downloadedKey}{/if}
-                </p>
               </div>
+              {@render downloadActions(id, game, downloadedKey)}
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              {#if hasUpdate && online}
+          {:else}
+            <div class="py-2.5 first:pt-3 last:pb-0 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  {@render gameThumb(id, game)}
+                  <div class="min-w-0">
+                    <a
+                      href="/library/{id}"
+                      class="text-sm font-medium truncate block"
+                    >
+                      {game?.title || id}
+                    </a>
+                    <p class="text-xs text-muted">
+                      {entries.length} versions{" - "}{formatBytes(totalSize)}
+                    </p>
+                  </div>
+                </div>
                 <Button
                   variant="outline"
                   size="sm"
-                  onclick={() => gameDownload.downloadGame(game, downloadedKey)}
-                  title="Update download"
+                  onclick={() => removeDownloadedGame(id)}
+                  title="Remove all versions"
+                  aria-label="Remove all versions"
                 >
-                  <RotateCw size="14" />
-                  <span class="hidden sm:inline">Update</span>
+                  <Trash size="14" />
+                  <span class="hidden sm:inline">Remove All</span>
                 </Button>
-              {/if}
-              <Button
-                variant="outline"
-                size="sm"
-                onclick={() => removeDownloadedGame(id)}
-                title="Remove download"
-                aria-label="Remove download"
+              </div>
+              <div
+                class="rounded-lg border border-border bg-secondary/30 divide-y divide-border"
               >
-                <Trash size="14" />
-                <span class="hidden sm:inline">Remove</span>
-              </Button>
+                {#each entries as { versionKey, meta } (versionKey)}
+                  {@const downloadedKey =
+                    meta.versionKey || versionKey || meta.version}
+                  {@const downloadedVer = game
+                    ? findGameVersion(game, downloadedKey)
+                    : null}
+                  <div
+                    class="px-3 py-2 flex items-center justify-between gap-3"
+                  >
+                    <div class="min-w-0">
+                      <p class="text-sm font-medium truncate">
+                        {downloadedVer?.label || downloadedKey}
+                      </p>
+                      <p class="text-xs text-muted">
+                        {formatBytes(meta.size)}
+                      </p>
+                    </div>
+                    {@render downloadActions(id, game, downloadedKey)}
+                  </div>
+                {/each}
+              </div>
             </div>
-          </div>
+          {/if}
         {/each}
       </div>
     {:else}

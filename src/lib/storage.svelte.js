@@ -25,6 +25,42 @@ function sanitizeBindMap(map) {
   return map;
 }
 
+function normalizeDownloaded(raw) {
+  if (!raw || typeof raw !== "object") return {};
+  const result = {};
+  for (const [id, entry] of Object.entries(raw)) {
+    if (!entry || typeof entry !== "object") continue;
+    if (
+      typeof entry.fileCount === "number" ||
+      typeof entry.downloadedAt === "number" ||
+      typeof entry.size === "number" ||
+      typeof entry.version === "string"
+    ) {
+      const vKey = entry.versionKey || entry.version || "default";
+      result[id] = {
+        [vKey]: {
+          ...entry,
+          versionKey: vKey,
+        },
+      };
+      continue;
+    }
+    const versions = {};
+    for (const [vKey, meta] of Object.entries(entry)) {
+      if (meta && typeof meta === "object") {
+        versions[vKey] = {
+          ...meta,
+          versionKey: meta.versionKey || vKey,
+        };
+      }
+    }
+    if (Object.keys(versions).length > 0) {
+      result[id] = versions;
+    }
+  }
+  return result;
+}
+
 class StorageManager {
   tabID = typeof window === "undefined" ? "" : crypto.randomUUID();
   active = $state({});
@@ -147,10 +183,10 @@ class StorageManager {
             this.setLibraryModeDismissed(true, false);
             break;
           case "setDownloaded":
-            this.setDownloaded(msg.ID, msg.meta, false);
+            this.setDownloaded(msg.ID, msg.versionKey, msg.meta, false);
             break;
           case "removeDownloaded":
-            this.removeDownloaded(msg.ID, false);
+            this.removeDownloaded(msg.ID, msg.versionKey, false);
             break;
           case "setGameVersion":
             this.setGameVersion(msg.ID, msg.versionKey, false);
@@ -240,7 +276,7 @@ class StorageManager {
     this.playTime = readJSON("playTime", {});
     this.installed = readJSON("installed", []);
     this.favorites = readJSON("favorites", []);
-    this.downloaded = readJSON("downloaded", {});
+    this.downloaded = normalizeDownloaded(readJSON("downloaded", {}));
     this.selectedVersions = readJSON("selectedVersions", {});
     this.reconcileDownloaded();
 
@@ -513,15 +549,46 @@ class StorageManager {
     if (ids.length === 0) return;
 
     const checks = await Promise.all(
-      ids.map(async (id) => [id, await caches.has(`game-${id}`)]),
+      ids.map(async (id) => {
+        const cacheName = `game-${id}`;
+        if (!(await caches.has(cacheName))) return [id, null];
+        const cache = await caches.open(cacheName);
+        const requests = await cache.keys();
+        const paths = requests.map((req) => {
+          const pathname = new URL(req.url).pathname;
+          try {
+            return decodeURIComponent(pathname);
+          } catch {
+            return pathname;
+          }
+        });
+        return [id, paths];
+      }),
     );
 
     const next = { ...this.downloaded };
     let changed = false;
-    for (const [id, exists] of checks) {
-      if (!exists) {
+    for (const [id, paths] of checks) {
+      if (!paths || paths.length === 0) {
         delete next[id];
         changed = true;
+        continue;
+      }
+      const versions = { ...(next[id] || {}) };
+      for (const [vKey, meta] of Object.entries(versions)) {
+        const ver = meta?.version;
+        if (!ver) continue;
+        const segment = `/${id}/${ver}/`;
+        if (!paths.some((path) => path.includes(segment))) {
+          delete versions[vKey];
+          changed = true;
+        }
+      }
+      if (Object.keys(versions).length === 0) {
+        delete next[id];
+        changed = true;
+      } else {
+        next[id] = versions;
       }
     }
 
@@ -531,22 +598,41 @@ class StorageManager {
     }
   }
 
-  setDownloaded(ID, meta, share = true) {
+  setDownloaded(ID, versionKey, meta, share = true) {
+    const vKey = versionKey || meta?.versionKey || meta?.version || "default";
+    const entry = {
+      ...meta,
+      versionKey: vKey,
+    };
     this.downloaded = {
       ...this.downloaded,
-      [ID]: meta,
+      [ID]: {
+        ...(this.downloaded[ID] || {}),
+        [vKey]: entry,
+      },
     };
     localStorage.setItem("downloaded", JSON.stringify(this.downloaded));
-    this.broadcast(share, { type: "setDownloaded", ID, meta });
+    this.broadcast(share, { type: "setDownloaded", ID, versionKey: vKey, meta: entry });
   }
 
-  removeDownloaded(ID, share = true) {
+  removeDownloaded(ID, versionKey = null, share = true) {
     if (!this.downloaded[ID]) return;
     const next = { ...this.downloaded };
-    delete next[ID];
+    if (versionKey) {
+      const versions = { ...next[ID] };
+      if (!versions[versionKey]) return;
+      delete versions[versionKey];
+      if (Object.keys(versions).length === 0) {
+        delete next[ID];
+      } else {
+        next[ID] = versions;
+      }
+    } else {
+      delete next[ID];
+    }
     this.downloaded = next;
     localStorage.setItem("downloaded", JSON.stringify(this.downloaded));
-    this.broadcast(share, { type: "removeDownloaded", ID });
+    this.broadcast(share, { type: "removeDownloaded", ID, versionKey });
   }
 
   setActive(ID, share = false, versionKey = null) {
@@ -558,13 +644,26 @@ class StorageManager {
     if (versions.length > 0) {
       let chosen = null;
       const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
-      const downloadedEntry = this.downloaded[ID];
+      const downloadedMap = this.downloaded[ID] || {};
+      const downloadedEntries = Object.values(downloadedMap);
 
-      if (isOffline && downloadedEntry) {
-        chosen = findGameVersion(
-          game,
-          downloadedEntry.versionKey || downloadedEntry.version,
-        );
+      if (isOffline && downloadedEntries.length > 0) {
+        if (versionKey && downloadedMap[versionKey]) {
+          chosen = findGameVersion(game, versionKey);
+        } else if (
+          this.selectedVersions[ID] &&
+          downloadedMap[this.selectedVersions[ID]]
+        ) {
+          chosen = findGameVersion(game, this.selectedVersions[ID]);
+        } else if (downloadedEntries.length === 1) {
+          chosen = findGameVersion(
+            game,
+            downloadedEntries[0].versionKey || downloadedEntries[0].version,
+          );
+        } else if (this.versionPickerOpener) {
+          this.versionPickerOpener(game);
+          return;
+        }
       } else {
         chosen = versionKey ? findGameVersion(game, versionKey) : null;
         if (!chosen && this.selectedVersions[ID]) {

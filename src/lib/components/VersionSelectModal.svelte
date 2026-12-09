@@ -10,6 +10,7 @@
   let dialogElement = $state(null);
   let renderedGame = $state(null);
   let closeClearTimer = null;
+  let online = $state(typeof window !== "undefined" ? navigator.onLine : true);
   let rememberChoice = $state(
     typeof window !== "undefined"
       ? localStorage.getItem("rememberVersionChoice") !== "false"
@@ -102,6 +103,8 @@
   }
 </script>
 
+<svelte:window bind:online />
+
 <dialog
   bind:this={dialogElement}
   tabindex="-1"
@@ -111,9 +114,7 @@
   class="m-auto w-full max-w-[calc(100vw-2rem)] sm:max-w-md bg-card p-4 sm:p-5 open:flex rounded-xl border border-input outline-none text-foreground flex-col gap-4 transition-all duration-200 transition-discrete opacity-0 scale-95 open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 backdrop:transition-all backdrop:duration-200 backdrop:transition-discrete backdrop:bg-transparent backdrop:backdrop-blur-none open:backdrop:bg-black/20 open:backdrop:backdrop-blur-xs starting:open:backdrop:bg-transparent starting:open:backdrop:backdrop-blur-none pointer-events-auto"
 >
   {#if renderedGame}
-    {@const downloadedMeta = storage.downloaded[renderedGame.id]}
-    {@const downloadedKey =
-      downloadedMeta?.versionKey || downloadedMeta?.version}
+    {@const downloadedMap = storage.downloaded[renderedGame.id] || {}}
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <img
@@ -146,11 +147,12 @@
       class="rounded-lg border border-border bg-secondary/30 p-1.5 flex flex-col gap-1 max-h-72 overflow-y-auto"
     >
       {#each versions as ver (ver.key)}
-        {@const isDownloaded = downloadedKey === ver.key}
+        {@const isDownloaded = Boolean(downloadedMap[ver.key])}
         <button
           type="button"
+          disabled={!online && !isDownloaded}
           onclick={() => selectVersion(ver)}
-          class="group w-full px-3 py-2.5 rounded-md flex items-center justify-between gap-3 text-left cursor-pointer transition-colors hover:bg-secondary active:bg-secondary/80"
+          class="group w-full px-3 py-2.5 rounded-md flex items-center justify-between gap-3 text-left cursor-pointer transition-colors hover:bg-secondary active:bg-secondary/80 disabled:opacity-45 disabled:cursor-default disabled:hover:bg-transparent"
         >
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
@@ -178,7 +180,7 @@
           </div>
           <Play
             size="18"
-            class="shrink-0 text-muted opacity-0 group-hover:opacity-100 transition-opacity"
+            class="shrink-0 text-muted opacity-0 group-hover:opacity-100 group-disabled:hidden transition-opacity"
           />
         </button>
       {/each}
