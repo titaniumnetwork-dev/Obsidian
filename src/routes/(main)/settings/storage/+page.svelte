@@ -1,7 +1,10 @@
 <script>
+  import { checkArtCacheReady } from "#lib/artCache.js";
   import {
+    Check,
     Download,
     Gamepad,
+    LoaderCircle,
     RotateCw,
     Trash,
     Upload,
@@ -33,12 +36,65 @@
     "rememberVersionChoice",
   ];
 
-  const GAME_DATA_EXCLUDE_KEYS = [...DATA_KEYS, "downloaded"];
+  const CACHE_META_KEYS = [
+    "downloaded",
+    "obsidian:missing-art",
+    "obsidian:home-art-ids",
+    "obsidian:offline-status",
+  ];
+
+  const GAME_DATA_EXCLUDE_KEYS = [...DATA_KEYS, ...CACHE_META_KEYS];
+  const OFFLINE_STATUS_KEY = "obsidian:offline-status";
+
+  function readOfflineStatus(kind) {
+    const fallback = {
+      checking: true,
+      ready: false,
+      cached: 0,
+      total: 0,
+      bytes: 0,
+    };
+    if (typeof window === "undefined") return fallback;
+    try {
+      const raw = localStorage.getItem(OFFLINE_STATUS_KEY);
+      if (!raw) return fallback;
+      const entry = JSON.parse(raw)?.[kind];
+      if (!entry || typeof entry !== "object") return fallback;
+      return {
+        checking: false,
+        ready: Boolean(entry.ready),
+        cached: Number(entry.cached) || 0,
+        total: Number(entry.total) || 0,
+        bytes: Number(entry.bytes) || 0,
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function writeOfflineStatus(kind, value) {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = localStorage.getItem(OFFLINE_STATUS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      const next = parsed && typeof parsed === "object" ? { ...parsed } : {};
+      next[kind] = {
+        ready: Boolean(value.ready),
+        cached: Number(value.cached) || 0,
+        total: Number(value.total) || 0,
+        bytes: Number(value.bytes) || 0,
+      };
+      localStorage.setItem(OFFLINE_STATUS_KEY, JSON.stringify(next));
+    } catch {}
+  }
 
   let backupLibsPromise = null;
   let online = $state(true);
   let storageUsage = $state(null);
   let clearingDownloads = $state(false);
+  let showChecking = $state(false);
+  let siteStatus = $state(readOfflineStatus("site"));
+  let artStatus = $state(readOfflineStatus("art"));
 
   const catalogById = $derived(
     new Map(storage.catalog.map((item) => [item.id, item])),
@@ -80,8 +136,138 @@
     } catch {}
   }
 
+  async function refreshSiteStatus() {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
+      siteStatus = {
+        checking: false,
+        ready: false,
+        cached: 0,
+        total: 0,
+        bytes: 0,
+      };
+      return;
+    }
+
+    let worker = navigator.serviceWorker.controller;
+    if (!worker) {
+      try {
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((resolve) => setTimeout(() => resolve(null), 1500)),
+        ]);
+        worker = reg?.active || null;
+      } catch {
+        worker = null;
+      }
+    }
+
+    if (!worker) {
+      siteStatus = {
+        checking: false,
+        ready: false,
+        cached: 0,
+        total: 0,
+        bytes: 0,
+      };
+      return;
+    }
+
+    const res = await new Promise((resolve) => {
+      const channel = new MessageChannel();
+      const timeout = setTimeout(() => {
+        channel.port1.close();
+        resolve({ ready: false, cached: 0, total: 0, bytes: 0 });
+      }, 2500);
+
+      channel.port1.onmessage = (event) => {
+        clearTimeout(timeout);
+        channel.port1.close();
+        resolve(event.data || { ready: false, cached: 0, total: 0, bytes: 0 });
+      };
+
+      worker.postMessage({ type: "GET_OFFLINE_STATUS" }, [channel.port2]);
+    });
+
+    siteStatus = {
+      checking: false,
+      ready: Boolean(res.ready),
+      cached: Number(res.cached) || 0,
+      total: Number(res.total) || 0,
+      bytes: Number(res.bytes) || 0,
+    };
+    writeOfflineStatus("site", siteStatus);
+  }
+
+  let artCheckSeq = 0;
+
+  function getInstalledIdsForCheck() {
+    if (storage.isLoaded) return storage.installed;
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = localStorage.getItem("installed");
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  async function refreshArtStatus() {
+    const seq = ++artCheckSeq;
+    const installedIds = getInstalledIdsForCheck();
+    const res = await checkArtCacheReady([
+      { cacheName: "library-assets", ids: installedIds },
+      { cacheName: "home-assets", ids: storage.getHomeArtIds() },
+    ]);
+    if (seq !== artCheckSeq) return;
+
+    const loaded = storage.isLoaded && !storage.artPending;
+    if (!loaded && !(res.ready && res.total > 0) && navigator.onLine) {
+      return;
+    }
+
+    artStatus = {
+      checking: false,
+      ready: (storage.catalog.length > 0 || res.total > 0) && res.ready,
+      cached: res.cached,
+      total: res.total,
+      bytes: Number(res.bytes) || 0,
+    };
+    writeOfflineStatus("art", artStatus);
+  }
+
   onMount(() => {
     online = navigator.onLine;
+    const checkingTimer = setTimeout(() => {
+      showChecking = true;
+    }, 150);
+
+    refreshSiteStatus();
+    refreshArtStatus();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener(
+        "controllerchange",
+        refreshSiteStatus,
+      );
+      return () => {
+        clearTimeout(checkingTimer);
+        navigator.serviceWorker.removeEventListener(
+          "controllerchange",
+          refreshSiteStatus,
+        );
+      };
+    }
+
+    return () => clearTimeout(checkingTimer);
+  });
+
+  $effect(() => {
+    if (!storage.isLoaded || storage.artPending) return;
+    storage.artRevision;
+    storage.catalog.length;
+    storage.installed.length;
+    refreshArtStatus();
   });
 
   $effect(() => {
@@ -171,7 +357,7 @@
       fileName: "Obsidian Backup",
       cache: false,
       exclude: {
-        localStorage: ["downloaded"],
+        localStorage: CACHE_META_KEYS,
       },
       decoder: new CBOR.Decoder(),
     });
@@ -421,9 +607,111 @@
       </div>
     {:else}
       <p class="text-sm text-muted">
-        No downloaded <Obfuscate text="games" />.
+        No downloaded <Obfuscate text="games" />
       </p>
     {/if}
+  </Card>
+
+  <Card size="sm" class="gap-3">
+    <div class="flex items-center justify-between gap-3">
+      <p class="font-medium">Site Assets</p>
+      <div
+        class="h-7 w-26 px-2.5 rounded-full bg-input/30 border border-input text-xs font-medium flex items-center justify-center gap-1.5 shrink-0 {siteStatus.checking &&
+        !showChecking
+          ? 'opacity-0'
+          : ''}"
+      >
+        {#if siteStatus.checking}
+          <LoaderCircle size="14" class="animate-spin shrink-0" />
+          <span>Checking</span>
+        {:else if siteStatus.ready}
+          <Check size="14" class="shrink-0" />
+          <span>Ready</span>
+        {:else}
+          <X size="14" class="shrink-0" />
+          <span>Not Ready</span>
+        {/if}
+      </div>
+    </div>
+    <div
+      class="text-sm text-muted {siteStatus.checking && !showChecking
+        ? 'opacity-0'
+        : ''}"
+    >
+      <p class="truncate">
+        {#if siteStatus.checking}
+          Checking offline cache...
+        {:else if siteStatus.ready}
+          All site assets ready for offline
+        {:else if siteStatus.total === 0}
+          Offline cache not active
+        {:else}
+          {siteStatus.cached} of {siteStatus.total} cached
+        {/if}
+      </p>
+      <p class="tabular-nums">
+        {#if siteStatus.checking}
+          Calculating usage...
+        {:else}
+          {formatBytes(siteStatus.bytes)} used
+        {/if}
+      </p>
+    </div>
+  </Card>
+
+  <Card size="sm" class="gap-3">
+    <div class="flex items-center justify-between gap-3">
+      <p class="font-medium">Art Assets</p>
+      <div
+        class="h-7 w-26 px-2.5 rounded-full bg-input/30 border border-input text-xs font-medium flex items-center justify-center gap-1.5 shrink-0 {artStatus.checking &&
+        !storage.artSyncing &&
+        !showChecking
+          ? 'opacity-0'
+          : ''}"
+      >
+        {#if storage.artSyncing}
+          <LoaderCircle size="14" class="animate-spin shrink-0" />
+          <span>Syncing</span>
+        {:else if artStatus.checking}
+          <LoaderCircle size="14" class="animate-spin shrink-0" />
+          <span>Checking</span>
+        {:else if artStatus.ready}
+          <Check size="14" class="shrink-0" />
+          <span>Ready</span>
+        {:else}
+          <X size="14" class="shrink-0" />
+          <span>Not Ready</span>
+        {/if}
+      </div>
+    </div>
+    <div
+      class="text-sm text-muted {artStatus.checking &&
+      !storage.artSyncing &&
+      !showChecking
+        ? 'opacity-0'
+        : ''}"
+    >
+      <p class="truncate">
+        {#if storage.artSyncing}
+          Syncing art assets...
+        {:else if artStatus.checking}
+          Checking art cache...
+        {:else if artStatus.ready}
+          All art assets ready for offline
+        {:else if storage.catalog.length === 0 && artStatus.total === 0}
+          Waiting for catalog
+        {:else}
+          {artStatus.cached} of {artStatus.total} cached
+        {/if}
+      </p>
+      <p class="tabular-nums">
+        {#if storage.artSyncing || artStatus.checking}
+          Calculating usage...
+        {:else}
+          {formatBytes(artStatus.bytes)} used
+        {/if}
+      </p>
+    </div>
   </Card>
 
   <Card size="sm" class="md:col-span-2">

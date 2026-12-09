@@ -2,6 +2,7 @@ import { version } from "$app/env";
 import { assets, immutable, prerendered } from "$app/manifest";
 import { resolve } from "$app/paths";
 import { self } from "$app/service-worker";
+import { getCacheBytes } from "#lib/cacheSize.js";
 
 const STATIC_VERSION = "1";
 const PAGES_CACHE = `app-pages-${version}`;
@@ -133,6 +134,42 @@ function cleanResponse(response) {
     statusText: response.statusText,
     headers: response.headers,
   });
+}
+
+async function getCachePresence(cacheName, urls) {
+  if (!(await caches.has(cacheName))) {
+    return { cached: 0, total: urls.length, bytes: 0 };
+  }
+  const cache = await caches.open(cacheName);
+  const requests = await cache.keys();
+  const bytes = await getCacheBytes(cache, requests);
+  if (urls.length === 0) {
+    return { cached: 0, total: 0, bytes };
+  }
+  const existing = new Set(requests.map((req) => normalize(req.url)));
+  let cached = 0;
+  for (const url of urls) {
+    if (existing.has(url)) cached += 1;
+  }
+  return { cached, total: urls.length, bytes };
+}
+
+async function getOfflineStatus() {
+  const parts = await Promise.all([
+    getCachePresence(IMMUTABLE_CACHE, IMMUTABLE),
+    getCachePresence(STATIC_CACHE, STATIC),
+    getCachePresence(PAGES_CACHE, PRERENDERED),
+    getCachePresence(DATA_CACHE, API_ROUTES),
+  ]);
+  const cached = parts.reduce((sum, part) => sum + part.cached, 0);
+  const total = parts.reduce((sum, part) => sum + part.total, 0);
+  const bytes = parts.reduce((sum, part) => sum + part.bytes, 0);
+  return {
+    ready: total > 0 && cached === total,
+    cached,
+    total,
+    bytes,
+  };
 }
 
 function getRuntimeFiles(runtime, core) {
@@ -398,6 +435,12 @@ self.addEventListener("message", (event) => {
   if (event.data?.type === "GET_RUNTIME_FILES" && event.ports[0]) {
     event.ports[0].postMessage(
       getRuntimeFiles(event.data.runtime, event.data.core),
+    );
+  } else if (event.data?.type === "GET_OFFLINE_STATUS" && event.ports[0]) {
+    event.waitUntil(
+      getOfflineStatus().then((status) => {
+        event.ports[0].postMessage(status);
+      }),
     );
   }
 });

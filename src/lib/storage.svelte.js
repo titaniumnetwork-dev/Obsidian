@@ -8,6 +8,7 @@ import { cacheItemArt, syncArtCache, uncacheItemArt } from "./artCache.js";
 import { carousel, featured } from "./featured.js";
 
 function readJSON(key, fallback) {
+  if (typeof window === "undefined") return fallback;
   try {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
@@ -64,6 +65,9 @@ class StorageManager {
   versionPickerOpener = null;
   isLoaded = $state(false);
   artSynced = false;
+  artPending = $state(false);
+  artSyncing = $state(false);
+  artRevision = $state(0);
   artSyncListenerAttached = false;
   playTime = $state({});
   libraryModeDismissed = $state(false);
@@ -163,6 +167,27 @@ class StorageManager {
     if (share) this.storageChannel?.postMessage($state.snapshot(payload));
   }
 
+  getHomeArtIds() {
+    const recentIds =
+      this.catalog.length > 0
+        ? this.catalog
+            .toSorted((a, b) => b.dateAdded - a.dateAdded)
+            .slice(0, 10)
+            .map((item) => item.id)
+        : readJSON("obsidian:home-art-ids", []);
+
+    if (this.catalog.length > 0 && typeof window !== "undefined") {
+      try {
+        localStorage.setItem(
+          "obsidian:home-art-ids",
+          JSON.stringify(recentIds),
+        );
+      } catch {}
+    }
+
+    return [...new Set([...carousel, ...featured, ...recentIds])];
+  }
+
   syncArt() {
     if (
       this.artSynced ||
@@ -174,20 +199,27 @@ class StorageManager {
     }
 
     this.artSynced = true;
-    syncArtCache("library-assets", this.installed);
+    this.artPending = true;
+    const onDownloadStart = () => {
+      this.artSyncing = true;
+    };
 
-    const homeArtIds = [
-      ...carousel,
-      ...featured,
-      ...this.catalog
-        .toSorted((a, b) => b.dateAdded - a.dateAdded)
-        .slice(0, 10)
-        .map((item) => item.id),
+    const tasks = [
+      syncArtCache("library-assets", this.installed, undefined, onDownloadStart),
     ];
+    const homeArtIds = this.getHomeArtIds();
 
     if (homeArtIds.length > 0) {
-      syncArtCache("home-assets", homeArtIds);
+      tasks.push(
+        syncArtCache("home-assets", homeArtIds, undefined, onDownloadStart),
+      );
     }
+
+    Promise.allSettled(tasks).finally(() => {
+      this.artPending = false;
+      this.artSyncing = false;
+      this.artRevision += 1;
+    });
   }
 
   async loadStorage(catalogData, collectionsData, portersData) {
@@ -404,7 +436,9 @@ class StorageManager {
     this.library = this.catalog.filter((item) =>
       this.installed.includes(item.id),
     );
-    cacheItemArt(ID);
+    cacheItemArt(ID).finally(() => {
+      this.artRevision += 1;
+    });
     this.broadcast(share, { type: "install", ID });
   }
 
@@ -434,7 +468,9 @@ class StorageManager {
       caches.delete(`game-${ID}`).catch(() => {});
     }
 
-    uncacheItemArt(ID);
+    uncacheItemArt(ID).finally(() => {
+      this.artRevision += 1;
+    });
 
     this.broadcast(share, { type: "uninstall", ID });
   }

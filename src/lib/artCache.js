@@ -1,13 +1,27 @@
+import { getCacheBytes } from "#lib/cacheSize.js";
+
 const ART_FILES = ["icon.webp", "hero.webp", "cover.webp"];
 const CONCURRENCY = 6;
 const MISSING_STORAGE_KEY = "obsidian:missing-art";
+const MISSING_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 function loadMissingUrls() {
-  if (typeof sessionStorage === "undefined") return new Set();
+  if (typeof window === "undefined") return new Set();
   try {
-    const raw = sessionStorage.getItem(MISSING_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(parsed) ? parsed : []);
+    const raw = localStorage.getItem(MISSING_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return new Set(parsed);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      Array.isArray(parsed.urls) &&
+      typeof parsed.ts === "number" &&
+      Date.now() - parsed.ts < MISSING_TTL_MS
+    ) {
+      return new Set(parsed.urls);
+    }
+    return new Set();
   } catch {
     return new Set();
   }
@@ -17,11 +31,11 @@ const missingArtUrls = loadMissingUrls();
 
 function markMissingUrl(url) {
   missingArtUrls.add(url);
-  if (typeof sessionStorage === "undefined") return;
+  if (typeof window === "undefined") return;
   try {
-    sessionStorage.setItem(
+    localStorage.setItem(
       MISSING_STORAGE_KEY,
-      JSON.stringify([...missingArtUrls]),
+      JSON.stringify({ ts: Date.now(), urls: [...missingArtUrls] }),
     );
   } catch {}
 }
@@ -34,8 +48,9 @@ const getArtUrls = (ids, files = ART_FILES) => [
   ),
 ];
 
-async function cacheUrls(cache, urls) {
+async function cacheUrls(cache, urls, onDownloadStart = null) {
   let index = 0;
+  let started = false;
 
   async function worker() {
     while (index < urls.length) {
@@ -46,6 +61,10 @@ async function cacheUrls(cache, urls) {
         if (existing) {
           await cache.put(url, existing.clone());
           continue;
+        }
+        if (!started) {
+          started = true;
+          onDownloadStart?.();
         }
         const res = await fetch(url);
         if (res.status === 200) {
@@ -64,7 +83,12 @@ async function cacheUrls(cache, urls) {
   );
 }
 
-export async function syncArtCache(cacheName, ids, files = ART_FILES) {
+export async function syncArtCache(
+  cacheName,
+  ids,
+  files = ART_FILES,
+  onDownloadStart = null,
+) {
   if (
     typeof window === "undefined" ||
     !("caches" in window) ||
@@ -93,7 +117,7 @@ export async function syncArtCache(cacheName, ids, files = ART_FILES) {
     (url) => !existingSet.has(url) && !missingArtUrls.has(url),
   );
   if (missing.length > 0) {
-    await cacheUrls(cache, missing);
+    await cacheUrls(cache, missing, onDownloadStart);
   }
 }
 
@@ -115,4 +139,40 @@ export async function uncacheItemArt(id, cacheName = "library-assets") {
 
   const cache = await caches.open(cacheName);
   await Promise.all(getArtUrls([id]).map((url) => cache.delete(url)));
+}
+
+export async function checkArtCacheReady(groups) {
+  if (typeof window === "undefined" || !("caches" in window)) {
+    return { ready: false, cached: 0, total: 0, bytes: 0 };
+  }
+
+  let cached = 0;
+  let total = 0;
+  let bytes = 0;
+
+  for (const { cacheName, ids } of groups) {
+    const urls = getArtUrls(ids).filter((url) => !missingArtUrls.has(url));
+    total += urls.length;
+    if (!(await caches.has(cacheName))) continue;
+
+    const cache = await caches.open(cacheName);
+    const requests = await cache.keys();
+    bytes += await getCacheBytes(cache, requests);
+
+    if (urls.length === 0) continue;
+    const existing = new Set(
+      requests.map((req) => new URL(req.url).pathname),
+    );
+
+    for (const url of urls) {
+      if (existing.has(url)) cached += 1;
+    }
+  }
+
+  return {
+    ready: cached === total,
+    cached,
+    total,
+    bytes,
+  };
 }
