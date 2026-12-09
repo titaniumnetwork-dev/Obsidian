@@ -2,6 +2,7 @@
   import {
     ChartPie,
     Check,
+    ChevronDown,
     Clock,
     Cookie,
     Download,
@@ -42,6 +43,7 @@
   let { data } = $props();
 
   let optionsMenu = $state();
+  let isCreditsOpen = $state(false);
   let online = $state(
     typeof navigator !== "undefined" ? navigator.onLine : true,
   );
@@ -80,6 +82,17 @@
       .map((item) => storage.catalog.find((i) => i.id === item))
       .filter(Boolean),
   );
+
+  const UUID_RE =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  const porterName = $derived.by(() => {
+    const raw = data.currentData.porter;
+    if (!raw) return null;
+    const entry = storage.porters?.[raw];
+    if (entry?.name) return entry.name;
+    return UUID_RE.test(raw) ? null : raw;
+  });
 </script>
 
 {#snippet tagPills()}
@@ -375,11 +388,40 @@
           </Button>
           <Button
             variant="outline"
-            class="h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap cursor-default shrink-0"
+            popovertarget="credits"
+            data-active={isCreditsOpen}
+            class="[anchor-name:--credits-button] h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap shrink-0 transition-colors data-[active=true]:bg-secondary data-[active=true]:hover:bg-secondary"
           >
             <User size="16" />
             <span>{data.currentData.developer}</span>
+            <ChevronDown
+              size="14"
+              class="text-muted transition-transform {isCreditsOpen
+                ? 'rotate-180'
+                : ''}"
+            />
           </Button>
+          <div
+            popover="auto"
+            id="credits"
+            ontoggle={(e) => (isCreditsOpen = e.newState === "open")}
+            class="[&:popover-open]:flex flex-col bg-card rounded-lg text-foreground [position-anchor:--credits-button]
+            [position-area:bottom_span-right] sm:[position-area:bottom_span-left] border border-input p-1.5 mt-2 min-w-44 gap-1 shadow-md"
+          >
+            <div class="px-2 py-1 flex flex-col">
+              <span class="text-xs text-muted">Developer</span>
+              <span class="text-sm font-medium">
+                {data.currentData.developer}
+              </span>
+            </div>
+            {#if porterName}
+              <div class="border-t border-border/60 my-0.5"></div>
+              <div class="px-2 py-1 flex flex-col">
+                <span class="text-xs text-muted">Porter</span>
+                <span class="text-sm font-medium">{porterName}</span>
+              </div>
+            {/if}
+          </div>
           {#if data.currentData.version}
             <Button
               variant="outline"

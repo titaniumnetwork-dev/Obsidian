@@ -11,7 +11,7 @@ const RUNTIMES_CACHE = "app-runtimes";
 const DATA_CACHE = "api-data";
 const ART_CACHES = new Set(["library-assets", "home-assets"]);
 
-const API_ROUTES = ["/api/catalog", "/api/collections"];
+const API_ROUTES = ["/api/catalog", "/api/collections", "/api/porters"];
 const API_ROUTE_SET = new Set(API_ROUTES);
 const RUNTIME_PREFIXES = ["/emulatorjs/", "/ruffle/", "/assets/"];
 

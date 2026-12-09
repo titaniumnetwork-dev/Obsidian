@@ -2,6 +2,7 @@
   import {
     fetchClientCatalog,
     fetchClientCollections,
+    fetchClientPorters,
   } from "#lib/clientCatalog.js";
   import Footer from "#lib/components/Footer.svelte";
   import MobileBottomBar from "#lib/components/MobileBottomBar.svelte";
@@ -101,16 +102,19 @@
     };
 
     (async () => {
-      const [catalogData, collectionsData] = await Promise.all([
+      const [catalogData, collectionsData, portersData] = await Promise.all([
         data.catalogData?.length ? data.catalogData : fetchClientCatalog(),
         data.collectionsData && Object.keys(data.collectionsData).length > 0
           ? data.collectionsData
           : fetchClientCollections(),
+        data.portersData && Object.keys(data.portersData).length > 0
+          ? data.portersData
+          : fetchClientPorters(),
       ]);
 
       if (!active) return;
 
-      await storage.loadStorage(catalogData, collectionsData);
+      await storage.loadStorage(catalogData, collectionsData, portersData);
       if (navigator.onLine) {
         discordPresence.refreshStatus();
       }

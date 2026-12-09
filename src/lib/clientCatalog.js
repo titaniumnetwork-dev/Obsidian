@@ -1,4 +1,8 @@
-import { offlineCatalog, offlineCollections } from "#lib/offlineData.js";
+import {
+  offlineCatalog,
+  offlineCollections,
+  offlinePorters,
+} from "#lib/offlineData.js";
 import { browser } from "$app/env";
 
 const offline = import.meta.env.MODE === "offline";
@@ -46,6 +50,14 @@ export const fetchClientCollections = createClientLoader({
   path: "/api/collections",
   fallback: () => ({}),
   offlineData: offlineCollections,
+  isValid: (value) =>
+    typeof value === "object" && value !== null && !Array.isArray(value),
+});
+
+export const fetchClientPorters = createClientLoader({
+  path: "/api/porters",
+  fallback: () => ({}),
+  offlineData: offlinePorters,
   isValid: (value) =>
     typeof value === "object" && value !== null && !Array.isArray(value),
 });

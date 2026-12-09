@@ -35,3 +35,4 @@ export const offlineCatalog = [
 ];
 
 export const offlineCollections = {};
+export const offlinePorters = {};

@@ -1,6 +1,7 @@
 import {
   fetchClientCatalog,
   fetchClientCollections,
+  fetchClientPorters,
 } from "#lib/clientCatalog.js";
 import { browser } from "$app/env";
 
@@ -9,16 +10,19 @@ export async function load({ fetch }) {
     return {
       catalogData: [],
       collectionsData: {},
+      portersData: {},
     };
   }
 
-  const [catalogData, collectionsData] = await Promise.all([
+  const [catalogData, collectionsData, portersData] = await Promise.all([
     fetchClientCatalog(fetch),
     fetchClientCollections(fetch),
+    fetchClientPorters(fetch),
   ]);
 
   return {
     catalogData,
     collectionsData,
+    portersData,
   };
 }
