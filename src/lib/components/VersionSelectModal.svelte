@@ -119,7 +119,8 @@
         <img
           src="/cdn/assets/assets/{renderedGame.id}/icon.webp"
           alt={renderedGame.title}
-          class="size-10 rounded-lg object-cover shrink-0"
+          draggable="false"
+          class="size-10 rounded-lg object-cover shrink-0 select-none"
         />
         <div class="min-w-0">
           <p class="font-semibold leading-tight truncate">

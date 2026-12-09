@@ -277,15 +277,12 @@
                   </span>
                 </div>
               {/if}
-            {:else if online}
+            {:else if online && !needsVersionChoice}
               <Button
                 variant="outline"
                 size="icon"
-                disabled={needsVersionChoice}
                 aria-label="Download for offline"
-                title={needsVersionChoice
-                  ? "Choose a version first"
-                  : "Download for offline"}
+                title="Download for offline"
                 onclick={() =>
                   gameDownload.downloadGame(
                     data.currentData,
