@@ -90,7 +90,6 @@
 
   let backupLibsPromise = null;
   let online = $state(true);
-  let storageUsage = $state(null);
   let clearingDownloads = $state(false);
   let showChecking = $state(false);
   let siteStatus = $state(readOfflineStatus("site"));
@@ -127,14 +126,6 @@
       0,
     ),
   );
-
-  async function refreshStorageEstimate() {
-    if (!navigator.storage?.estimate) return;
-    try {
-      const { usage } = await navigator.storage.estimate();
-      storageUsage = typeof usage === "number" ? usage : null;
-    } catch {}
-  }
 
   async function refreshSiteStatus() {
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
@@ -270,12 +261,6 @@
     refreshArtStatus();
   });
 
-  $effect(() => {
-    Object.keys(storage.downloaded);
-    Object.keys(gameDownload.active);
-    refreshStorageEstimate();
-  });
-
   function getProgressLabel(active) {
     if (active.status === "preparing") return "Preparing...";
     if (active.downloadingRuntime) return "Downloading runtime...";
@@ -295,7 +280,6 @@
 
   async function removeDownloadedGame(id) {
     await gameDownload.removeDownload(id);
-    await refreshStorageEstimate();
   }
 
   async function clearAllDownloads() {
@@ -307,7 +291,6 @@
         ...Object.keys(storage.downloaded),
       ]);
       await Promise.all([...ids].map((id) => gameDownload.removeDownload(id)));
-      await refreshStorageEstimate();
     } finally {
       clearingDownloads = false;
     }
@@ -345,7 +328,6 @@
 
     await storage.loadStorage(storage.catalog);
     await refreshAll();
-    await refreshStorageEstimate();
   }
 
   async function downloadBackup() {
@@ -385,7 +367,6 @@
 
     await storage.loadStorage(storage.catalog);
     await refreshAll();
-    await refreshStorageEstimate();
   }
 
   async function downloadData() {
@@ -422,7 +403,6 @@
       },
       encoder: new CBOR.Encoder(),
     });
-    await refreshStorageEstimate();
   }
 
   async function downloadGData() {
@@ -450,11 +430,9 @@
         <p class="font-medium">Downloads</p>
         <p class="text-sm text-muted">
           {#if downloadedBytes > 0}
-            {formatBytes(downloadedBytes)} used{#if storageUsage != null}
-              {" "}({formatBytes(storageUsage)} total in browser){/if}
+            {formatBytes(downloadedBytes)} used
           {:else}
-            Offline <Obfuscate text="games" /> saved in your browser{#if storageUsage != null}
-              {" "}({formatBytes(storageUsage)} total in browser){/if}
+            Offline <Obfuscate text="games" /> saved in your browser
           {/if}
         </p>
       </div>
@@ -463,12 +441,12 @@
           <AlertDialogTrigger>
             <Button variant="outline" size="sm" disabled={clearingDownloads}>
               <Trash size="14" />
-              <span>Clear All</span>
+              <span>Remove All</span>
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent class="items-center text-center">
             <div class="flex flex-col items-center gap-1.5">
-              <p class="font-medium">Clear downloads?</p>
+              <p class="font-medium">Remove all downloads?</p>
               <p class="text-sm text-muted">
                 Removes all offline <Obfuscate text="games" /> from your browser.
                 Your library and saves stay intact.
@@ -490,7 +468,7 @@
                   class="flex-1 justify-center"
                   onclick={clearAllDownloads}
                 >
-                  Clear All
+                  Remove All
                 </Button>
               </AlertDialogClose>
             </div>
@@ -531,13 +509,14 @@
             </div>
             <Button
               variant="outline"
-              size="icon-sm"
+              size="sm"
               disabled={active.canceling}
               onclick={() => gameDownload.cancelDownload(id)}
               title="Cancel download"
               aria-label="Cancel download"
             >
               <X size="14" />
+              <span class="hidden sm:inline">Cancel</span>
             </Button>
           </div>
         {/each}
