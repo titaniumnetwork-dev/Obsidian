@@ -1,7 +1,7 @@
 <script>
   import Head from "#lib/components/Head.svelte";
   import {
-    Download,
+    HardDrive,
     Palette,
     Shield,
     SlidersHorizontal,
@@ -17,9 +17,9 @@
       icon: SlidersHorizontal,
     },
     {
-      name: "Backup",
-      href: "/settings/backup",
-      icon: Download,
+      name: "Storage",
+      href: "/settings/storage",
+      icon: HardDrive,
     },
     {
       name: "Appearance",

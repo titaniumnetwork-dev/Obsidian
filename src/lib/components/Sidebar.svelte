@@ -27,8 +27,8 @@
     Check,
     ChevronRight,
     Copy,
-    Download,
     Gamepad,
+    HardDrive,
     Home,
     LayoutGrid,
     Palette,
@@ -320,9 +320,9 @@
       icon: SlidersHorizontal,
     },
     {
-      name: "Backup",
-      href: "/settings/backup",
-      icon: Download,
+      name: "Storage",
+      href: "/settings/storage",
+      icon: HardDrive,
     },
     {
       name: "Appearance",

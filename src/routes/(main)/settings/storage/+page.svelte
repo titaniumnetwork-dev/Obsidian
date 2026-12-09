@@ -1,0 +1,540 @@
+<script>
+  import {
+    Download,
+    Gamepad,
+    RotateCw,
+    Trash,
+    Upload,
+    X,
+  } from "#lib/components/icons";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
+  import AlertDialog from "#lib/components/ui/AlertDialog.svelte";
+  import AlertDialogClose from "#lib/components/ui/AlertDialogClose.svelte";
+  import AlertDialogContent from "#lib/components/ui/AlertDialogContent.svelte";
+  import AlertDialogTrigger from "#lib/components/ui/AlertDialogTrigger.svelte";
+  import Button from "#lib/components/ui/Button.svelte";
+  import Card from "#lib/components/ui/Card.svelte";
+  import { formatBytes } from "#lib/formatUtils";
+  import { gameDownload } from "#lib/gameDownload.svelte.js";
+  import { storage } from "#lib/storage.svelte";
+  import { refreshAll } from "$app/navigation";
+  import { onMount } from "svelte";
+
+  const DATA_KEYS = [
+    "settings",
+    "installed",
+    "playTime",
+    "favorites",
+    "theme",
+    "rounding",
+    "hiddenThemes",
+  ];
+
+  const GAME_DATA_EXCLUDE_KEYS = [...DATA_KEYS, "downloaded"];
+
+  let backupLibsPromise = null;
+  let online = $state(true);
+  let storageUsage = $state(null);
+  let clearingDownloads = $state(false);
+
+  const catalogById = $derived(
+    new Map(storage.catalog.map((item) => [item.id, item])),
+  );
+
+  const activeEntries = $derived(
+    Object.entries(gameDownload.active).map(([id, active]) => ({
+      id,
+      active,
+      game: catalogById.get(id) || null,
+    })),
+  );
+
+  const downloadedEntries = $derived(
+    Object.entries(storage.downloaded)
+      .filter(([id]) => !gameDownload.active[id])
+      .map(([id, meta]) => ({
+        id,
+        meta,
+        game: catalogById.get(id) || null,
+      }))
+      .sort(
+        (a, b) => (b.meta?.downloadedAt || 0) - (a.meta?.downloadedAt || 0),
+      ),
+  );
+
+  const downloadedBytes = $derived(
+    Object.values(storage.downloaded).reduce(
+      (sum, meta) => sum + (Number(meta?.size) || 0),
+      0,
+    ),
+  );
+
+  async function refreshStorageEstimate() {
+    if (!navigator.storage?.estimate) return;
+    try {
+      const { usage } = await navigator.storage.estimate();
+      storageUsage = typeof usage === "number" ? usage : null;
+    } catch {}
+  }
+
+  onMount(() => {
+    online = navigator.onLine;
+  });
+
+  $effect(() => {
+    Object.keys(storage.downloaded);
+    Object.keys(gameDownload.active);
+    refreshStorageEstimate();
+  });
+
+  function getProgressLabel(active) {
+    if (active.status === "preparing") return "Preparing...";
+    if (active.downloadingRuntime) return "Downloading runtime...";
+    const pct =
+      active.totalBytes > 0
+        ? Math.min(
+            100,
+            Math.round((active.loadedBytes / active.totalBytes) * 100),
+          )
+        : active.totalFiles > 0
+          ? Math.round((active.completedFiles / active.totalFiles) * 100)
+          : 0;
+    return active.totalBytes > 0
+      ? `${pct}% (${formatBytes(active.loadedBytes)} / ${formatBytes(active.totalBytes)})`
+      : `${pct}%`;
+  }
+
+  async function removeDownloadedGame(id) {
+    await gameDownload.removeDownload(id);
+    await refreshStorageEstimate();
+  }
+
+  async function clearAllDownloads() {
+    if (clearingDownloads) return;
+    clearingDownloads = true;
+    try {
+      const ids = new Set([
+        ...Object.keys(gameDownload.active),
+        ...Object.keys(storage.downloaded),
+      ]);
+      await Promise.all([...ids].map((id) => gameDownload.removeDownload(id)));
+      await refreshStorageEstimate();
+    } finally {
+      clearingDownloads = false;
+    }
+  }
+
+  function loadBackupLibs() {
+    if (import.meta.env.SSR) return Promise.resolve(null);
+    if (!backupLibsPromise) {
+      backupLibsPromise = Promise.all([
+        import("#lib/cbor-x"),
+        import("#lib/little-export.js"),
+      ])
+        .then(([cborMod, exportMod]) => ({
+          CBOR: cborMod.default,
+          LittleExport: exportMod.default,
+        }))
+        .catch((err) => {
+          backupLibsPromise = null;
+          throw err;
+        });
+    }
+    return backupLibsPromise;
+  }
+
+  async function uploadBackup(file) {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
+    await LittleExport.importData({
+      source: file,
+      download: true,
+      encoder: new CBOR.Encoder(),
+    });
+
+    await storage.loadStorage(storage.catalog);
+    await refreshAll();
+    await refreshStorageEstimate();
+  }
+
+  async function downloadBackup() {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
+    await LittleExport.exportData({
+      fileName: "Obsidian Backup",
+      cache: false,
+      exclude: {
+        localStorage: ["downloaded"],
+      },
+      decoder: new CBOR.Decoder(),
+    });
+  }
+
+  async function uploadData(file) {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
+    await LittleExport.importData({
+      source: file,
+      localStorage: true,
+      cookies: false,
+      idb: false,
+      opfs: false,
+      cache: false,
+      sessionStorage: false,
+      download: true,
+      include: {
+        localStorage: DATA_KEYS,
+      },
+      encoder: new CBOR.Encoder(),
+    });
+
+    await storage.loadStorage(storage.catalog);
+    await refreshAll();
+    await refreshStorageEstimate();
+  }
+
+  async function downloadData() {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
+    await LittleExport.exportData({
+      fileName: "Obsidian Data",
+      localStorage: true,
+      cookies: false,
+      idb: false,
+      opfs: false,
+      cache: false,
+      sessionStorage: false,
+      download: true,
+      include: {
+        localStorage: DATA_KEYS,
+      },
+      decoder: new CBOR.Decoder(),
+    });
+  }
+
+  async function uploadGData(file) {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
+    await LittleExport.importData({
+      source: file,
+      download: true,
+      exclude: {
+        localStorage: GAME_DATA_EXCLUDE_KEYS,
+      },
+      encoder: new CBOR.Encoder(),
+    });
+    await refreshStorageEstimate();
+  }
+
+  async function downloadGData() {
+    const libs = await loadBackupLibs();
+    if (!libs) return;
+    const { CBOR, LittleExport } = libs;
+
+    await LittleExport.exportData({
+      fileName: "Obsidian Game Data",
+      cache: false,
+      exclude: {
+        localStorage: GAME_DATA_EXCLUDE_KEYS,
+      },
+      decoder: new CBOR.Decoder(),
+    });
+  }
+</script>
+
+<svelte:window bind:online />
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <Card size="sm" class="md:col-span-2">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="font-medium">Downloads</p>
+        <p class="text-sm text-muted">
+          {#if downloadedBytes > 0}
+            {formatBytes(downloadedBytes)} used{#if storageUsage != null}
+              {" "}({formatBytes(storageUsage)} total in browser){/if}
+          {:else}
+            Offline <Obfuscate text="games" /> saved in your browser{#if storageUsage != null}
+              {" "}({formatBytes(storageUsage)} total in browser){/if}
+          {/if}
+        </p>
+      </div>
+      {#if downloadedEntries.length > 0 || activeEntries.length > 0}
+        <AlertDialog>
+          <AlertDialogTrigger>
+            <Button variant="outline" size="sm" disabled={clearingDownloads}>
+              <Trash size="14" />
+              <span>Clear All</span>
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent class="items-center text-center">
+            <div class="flex flex-col items-center gap-1.5">
+              <p class="font-medium">Clear downloads?</p>
+              <p class="text-sm text-muted">
+                Removes all offline <Obfuscate text="games" /> from your browser.
+                Your library and saves stay intact.
+              </p>
+            </div>
+            <div class="w-full flex gap-2">
+              <AlertDialogClose>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  class="outline-none flex-1 justify-center bg-secondary"
+                >
+                  Cancel
+                </Button>
+              </AlertDialogClose>
+              <AlertDialogClose>
+                <Button
+                  size="sm"
+                  class="flex-1 justify-center"
+                  onclick={clearAllDownloads}
+                >
+                  Clear All
+                </Button>
+              </AlertDialogClose>
+            </div>
+          </AlertDialogContent>
+        </AlertDialog>
+      {/if}
+    </div>
+
+    {#if activeEntries.length > 0 || downloadedEntries.length > 0}
+      <div class="border-t border-border divide-y divide-border">
+        {#each activeEntries as { id, active, game } (id)}
+          <div
+            class="py-2.5 first:pt-3 last:pb-0 flex items-center justify-between gap-3"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              {#if game}
+                <img
+                  src="/cdn/assets/assets/{id}/icon.webp"
+                  alt={game.title}
+                  class="size-9 rounded-lg object-cover bg-secondary shrink-0"
+                />
+              {:else}
+                <div
+                  class="size-9 rounded-lg bg-secondary flex items-center justify-center shrink-0"
+                >
+                  <Gamepad size="16" />
+                </div>
+              {/if}
+              <div class="min-w-0">
+                <a
+                  href="/library/{id}"
+                  class="text-sm font-medium truncate block hover:underline"
+                >
+                  {game?.title || id}
+                </a>
+                <p class="text-xs text-muted">{getProgressLabel(active)}</p>
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              disabled={active.canceling}
+              onclick={() => gameDownload.cancelDownload(id)}
+              title="Cancel download"
+              aria-label="Cancel download"
+            >
+              <X size="14" />
+            </Button>
+          </div>
+        {/each}
+
+        {#each downloadedEntries as { id, meta, game } (id)}
+          {@const hasUpdate = game && gameDownload.needsUpdate(game)}
+          <div
+            class="py-2.5 first:pt-3 last:pb-0 flex items-center justify-between gap-3"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              {#if game}
+                <img
+                  src="/cdn/assets/assets/{id}/icon.webp"
+                  alt={game.title}
+                  class="size-9 rounded-lg object-cover bg-secondary shrink-0"
+                />
+              {:else}
+                <div
+                  class="size-9 rounded-lg bg-secondary flex items-center justify-center shrink-0"
+                >
+                  <Gamepad size="16" />
+                </div>
+              {/if}
+              <div class="min-w-0">
+                <a
+                  href="/library/{id}"
+                  class="text-sm font-medium truncate block hover:underline"
+                >
+                  {game?.title || id}
+                </a>
+                <p class="text-xs text-muted">{formatBytes(meta.size)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              {#if hasUpdate && online}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onclick={() => gameDownload.downloadGame(game)}
+                  title="Update download"
+                >
+                  <RotateCw size="14" />
+                  <span class="hidden sm:inline">Update</span>
+                </Button>
+              {/if}
+              <Button
+                variant="outline"
+                size="sm"
+                onclick={() => removeDownloadedGame(id)}
+                title="Remove download"
+                aria-label="Remove download"
+              >
+                <Trash size="14" />
+                <span class="hidden sm:inline">Remove</span>
+              </Button>
+            </div>
+          </div>
+        {/each}
+      </div>
+    {:else}
+      <p class="text-sm text-muted">
+        No downloaded <Obfuscate text="games" />.
+      </p>
+    {/if}
+  </Card>
+
+  <Card size="sm" class="md:col-span-2">
+    <div>
+      <p class="font-medium">Backup</p>
+      <p class="text-sm text-muted">
+        Keep a local Obsidian backup. Your library, settings, and save data
+      </p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <div class="w-full sm:w-auto">
+        <Button
+          variant="outline"
+          class="w-full justify-center"
+          onclick={(e) => e.currentTarget.nextElementSibling.click()}
+        >
+          <Upload class="pointer-events-none" size="16" />
+          <span class="pointer-events-none">Upload Backup</span>
+        </Button>
+        <input
+          class="hidden"
+          type="file"
+          accept=".tar.gz"
+          onchange={async (e) => {
+            const file = e.target.files[0];
+            e.target.value = "";
+            if (file) {
+              uploadBackup(file);
+            }
+          }}
+        />
+      </div>
+      <Button
+        onclick={() => downloadBackup()}
+        variant="outline"
+        class="w-full sm:w-auto justify-center"
+      >
+        <Download size="16" />
+        <span>Download Backup</span>
+      </Button>
+    </div>
+  </Card>
+
+  <Card size="sm">
+    <div>
+      <p class="font-medium">Data</p>
+      <p class="text-sm text-muted">Your entire library and settings</p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <div class="w-full sm:w-auto">
+        <Button
+          variant="outline"
+          class="w-full justify-center"
+          onclick={(e) => e.currentTarget.nextElementSibling.click()}
+        >
+          <Upload class="pointer-events-none" size="16" />
+          <span class="pointer-events-none">Upload Data</span>
+        </Button>
+        <input
+          class="hidden"
+          type="file"
+          accept=".tar.gz"
+          onchange={async (e) => {
+            const file = e.target.files[0];
+            e.target.value = "";
+            if (file) {
+              uploadData(file);
+            }
+          }}
+        />
+      </div>
+      <Button
+        onclick={() => downloadData()}
+        variant="outline"
+        class="w-full sm:w-auto justify-center"
+      >
+        <Download size="16" />
+        <span>Download Data</span>
+      </Button>
+    </div>
+  </Card>
+
+  <Card size="sm">
+    <div>
+      <p class="font-medium"><Obfuscate text="Game" /> Data</p>
+      <p class="text-sm text-muted">
+        All save data from <Obfuscate text="games" />
+      </p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <div class="w-full sm:w-auto">
+        <Button
+          variant="outline"
+          class="w-full justify-center"
+          onclick={(e) => e.currentTarget.nextElementSibling.click()}
+        >
+          <Upload class="pointer-events-none" size="16" />
+          <span class="pointer-events-none">
+            Upload <Obfuscate text="Game" /> Data
+          </span>
+        </Button>
+        <input
+          class="hidden"
+          type="file"
+          accept=".tar.gz"
+          onchange={async (e) => {
+            const file = e.target.files[0];
+            e.target.value = "";
+            if (file) {
+              uploadGData(file);
+            }
+          }}
+        />
+      </div>
+      <Button
+        onclick={() => downloadGData()}
+        variant="outline"
+        class="w-full sm:w-auto justify-center"
+      >
+        <Download size="16" />
+        <span>Download <Obfuscate text="Game" /> Data</span>
+      </Button>
+    </div>
+  </Card>
+</div>
