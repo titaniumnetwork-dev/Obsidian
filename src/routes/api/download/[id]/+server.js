@@ -1,4 +1,5 @@
 import { getCatalog } from "#lib/catalog.js";
+import { resolveGameVersion } from "#lib/versions.js";
 import { error, json } from "@sveltejs/kit";
 import { env } from "cloudflare:workers";
 
@@ -25,7 +26,7 @@ async function listPrefix(bucket, prefix) {
   return files;
 }
 
-export async function GET({ platform, params }) {
+export async function GET({ platform, params, url }) {
   const catalogData = await getCatalog(platform);
   const game = catalogData.find((item) => item.id === params.id);
 
@@ -33,7 +34,8 @@ export async function GET({ platform, params }) {
     error(404, "Not found");
   }
 
-  const ver = game.version || game.internalVersion;
+  const resolved = resolveGameVersion(game, url.searchParams.get("version"));
+  const ver = resolved?.assetVer;
   if (!ver) {
     error(404, "Game version not found");
   }
@@ -44,10 +46,11 @@ export async function GET({ platform, params }) {
   }
 
   let files = [];
+  const gameType = resolved.type || game.type;
 
-  if (game.type === "HTML") {
+  if (gameType === "HTML") {
     files = await listPrefix(bucket, `html/${game.id}/${ver}/`);
-  } else if (game.type === "Flash") {
+  } else if (gameType === "Flash") {
     files = await listPrefix(bucket, `flash/${game.id}/${ver}/`);
     if (files.length === 0) {
       const key = `flash/${game.id}/${ver}/${game.id}.swf`;
@@ -56,10 +59,10 @@ export async function GET({ platform, params }) {
         files = [{ url: encodeKeyUrl(key), size: object.size }];
       }
     }
-  } else if (game.type === "Emulation") {
+  } else if (gameType === "Emulation") {
     files = await listPrefix(bucket, `emulation/${game.id}/${ver}/`);
     if (files.length === 0) {
-      const romPath = (game.rom || "").replace(/^\/+/, "");
+      const romPath = (resolved.rom || "").replace(/^\/+/, "");
       if (!romPath) {
         error(404, "ROM path not found");
       }

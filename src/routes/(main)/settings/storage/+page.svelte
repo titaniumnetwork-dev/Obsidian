@@ -17,6 +17,7 @@
   import { formatBytes } from "#lib/formatUtils";
   import { gameDownload } from "#lib/gameDownload.svelte.js";
   import { storage } from "#lib/storage.svelte";
+  import { findGameVersion } from "#lib/versions.js";
   import { refreshAll } from "$app/navigation";
   import { onMount } from "svelte";
 
@@ -28,6 +29,8 @@
     "theme",
     "rounding",
     "hiddenThemes",
+    "selectedVersions",
+    "rememberVersionChoice",
   ];
 
   const GAME_DATA_EXCLUDE_KEYS = [...DATA_KEYS, "downloaded"];
@@ -354,7 +357,12 @@
         {/each}
 
         {#each downloadedEntries as { id, meta, game } (id)}
-          {@const hasUpdate = game && gameDownload.needsUpdate(game)}
+          {@const downloadedKey = meta.versionKey || meta.version}
+          {@const downloadedVer = game
+            ? findGameVersion(game, downloadedKey)
+            : null}
+          {@const hasUpdate =
+            game && gameDownload.needsUpdate(game, downloadedKey)}
           <div
             class="py-2.5 first:pt-3 last:pb-0 flex items-center justify-between gap-3"
           >
@@ -379,7 +387,10 @@
                 >
                   {game?.title || id}
                 </a>
-                <p class="text-xs text-muted">{formatBytes(meta.size)}</p>
+                <p class="text-xs text-muted">
+                  {formatBytes(meta.size)}{#if game?.versions}
+                    · {downloadedVer?.label || downloadedKey}{/if}
+                </p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -387,7 +398,7 @@
                 <Button
                   variant="outline"
                   size="sm"
-                  onclick={() => gameDownload.downloadGame(game)}
+                  onclick={() => gameDownload.downloadGame(game, downloadedKey)}
                   title="Update download"
                 >
                   <RotateCw size="14" />

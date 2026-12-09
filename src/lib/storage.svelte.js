@@ -1,4 +1,9 @@
 import { tags as catalogTagOrder } from "#lib/tags";
+import {
+  findGameVersion,
+  getGameVersions,
+  resolveGameVersion,
+} from "#lib/versions.js";
 import { cacheItemArt, syncArtCache, uncacheItemArt } from "./artCache.js";
 import { carousel, featured } from "./featured.js";
 
@@ -54,7 +59,9 @@ class StorageManager {
   });
   favorites = $state([]);
   downloaded = $state({});
+  selectedVersions = $state({});
   downloadCanceler = null;
+  versionPickerOpener = null;
   isLoaded = $state(false);
   artSynced = false;
   artSyncListenerAttached = false;
@@ -141,6 +148,12 @@ class StorageManager {
           case "removeDownloaded":
             this.removeDownloaded(msg.ID, false);
             break;
+          case "setGameVersion":
+            this.setGameVersion(msg.ID, msg.versionKey, false);
+            break;
+          case "clearGameVersion":
+            this.clearGameVersion(msg.ID, false);
+            break;
         }
       };
     }
@@ -196,6 +209,7 @@ class StorageManager {
     this.installed = readJSON("installed", []);
     this.favorites = readJSON("favorites", []);
     this.downloaded = readJSON("downloaded", {});
+    this.selectedVersions = readJSON("selectedVersions", {});
     this.reconcileDownloaded();
 
     this.catalog = catalogData.filter(
@@ -415,6 +429,7 @@ class StorageManager {
 
     this.downloadCanceler?.(ID);
     this.removeDownloaded(ID, false);
+    this.clearGameVersion(ID, false);
     if (typeof caches !== "undefined") {
       caches.delete(`game-${ID}`).catch(() => {});
     }
@@ -426,6 +441,34 @@ class StorageManager {
 
   registerDownloadCanceler(fn) {
     this.downloadCanceler = fn;
+  }
+
+  registerVersionPicker(fn) {
+    this.versionPickerOpener = fn;
+  }
+
+  setGameVersion(ID, versionKey, share = true) {
+    this.selectedVersions = {
+      ...this.selectedVersions,
+      [ID]: versionKey,
+    };
+    localStorage.setItem(
+      "selectedVersions",
+      JSON.stringify(this.selectedVersions),
+    );
+    this.broadcast(share, { type: "setGameVersion", ID, versionKey });
+  }
+
+  clearGameVersion(ID, share = true) {
+    if (!this.selectedVersions[ID]) return;
+    const next = { ...this.selectedVersions };
+    delete next[ID];
+    this.selectedVersions = next;
+    localStorage.setItem(
+      "selectedVersions",
+      JSON.stringify(this.selectedVersions),
+    );
+    this.broadcast(share, { type: "clearGameVersion", ID });
   }
 
   async reconcileDownloaded() {
@@ -470,7 +513,40 @@ class StorageManager {
     this.broadcast(share, { type: "removeDownloaded", ID });
   }
 
-  setActive(ID, share = false) {
+  setActive(ID, share = false, versionKey = null) {
+    const game = this.catalog.find((item) => item.id === ID);
+    const versions = game ? getGameVersions(game) : [];
+
+    let launchPath = `/launch/${ID}`;
+
+    if (versions.length > 0) {
+      let chosen = null;
+      const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
+      const downloadedEntry = this.downloaded[ID];
+
+      if (isOffline && downloadedEntry) {
+        chosen = findGameVersion(
+          game,
+          downloadedEntry.versionKey || downloadedEntry.version,
+        );
+      } else {
+        chosen = versionKey ? findGameVersion(game, versionKey) : null;
+        if (!chosen && this.selectedVersions[ID]) {
+          chosen = findGameVersion(game, this.selectedVersions[ID]);
+        }
+
+        if (!chosen && !isOffline && this.versionPickerOpener) {
+          this.versionPickerOpener(game);
+          return;
+        }
+      }
+
+      chosen = chosen || resolveGameVersion(game);
+      if (chosen?.key) {
+        launchPath = `/launch/${ID}?version=${encodeURIComponent(chosen.key)}`;
+      }
+    }
+
     const now = Date.now();
     const standalone = window.matchMedia("(display-mode: standalone)").matches;
     const { width, height } = window.screen;
@@ -478,7 +554,7 @@ class StorageManager {
 
     this.active[ID] = {
       win: window.open(
-        `/launch/${ID}`,
+        launchPath,
         launchMode,
         standalone ? `width=${width},height=${height},left=0,top=0` : null,
       ),

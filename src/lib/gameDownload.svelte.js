@@ -8,6 +8,7 @@ import {
 } from "#lib/components/icons";
 import { emulators } from "#lib/emulators";
 import { storage } from "#lib/storage.svelte.js";
+import { getGameVersions, resolveGameVersion } from "#lib/versions.js";
 import { toast } from "svelte-sonner";
 
 const CONCURRENCY = 6;
@@ -38,10 +39,20 @@ class GameDownloadManager {
     return Boolean(game?.id && storage.downloaded[game.id]);
   }
 
-  needsUpdate(game) {
+  needsUpdate(game, versionKey = null) {
     const entry = game?.id ? storage.downloaded[game.id] : null;
     if (!entry) return false;
-    const version = game.version || game.internalVersion;
+
+    const versions = getGameVersions(game);
+    const targetKey = versionKey || storage.selectedVersions[game.id];
+    if (versions.length > 0) {
+      if (!targetKey) return false;
+      const downloadedKey = entry.versionKey || entry.version;
+      if (downloadedKey !== targetKey) return false;
+    }
+
+    const resolved = resolveGameVersion(game, targetKey);
+    const version = resolved?.assetVer;
     return Boolean(version && entry.version !== version);
   }
 
@@ -65,10 +76,7 @@ class GameDownloadManager {
   }
 
   async getRuntimeFiles(runtime, core) {
-    if (
-      typeof navigator === "undefined" ||
-      !("serviceWorker" in navigator)
-    ) {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
       return [];
     }
 
@@ -100,10 +108,9 @@ class GameDownloadManager {
         resolve(Array.isArray(event.data) ? event.data : []);
       };
 
-      worker.postMessage(
-        { type: "GET_RUNTIME_FILES", runtime, core },
-        [channel.port2],
-      );
+      worker.postMessage({ type: "GET_RUNTIME_FILES", runtime, core }, [
+        channel.port2,
+      ]);
     });
   }
 
@@ -147,7 +154,7 @@ class GameDownloadManager {
     }
   }
 
-  async downloadGame(game) {
+  async downloadGame(game, versionKey = null) {
     if (!game?.id || typeof window === "undefined") return;
     if (this.active[game.id] || this.#pending.has(game.id)) return;
 
@@ -169,6 +176,11 @@ class GameDownloadManager {
       return;
     }
 
+    const resolvedVersion = resolveGameVersion(
+      game,
+      versionKey || storage.selectedVersions[game.id],
+    );
+
     const controller = new AbortController();
     this.setActiveEntry(game.id, {
       status: "preparing",
@@ -188,7 +200,10 @@ class GameDownloadManager {
       let cacheTouched = false;
 
       try {
-        const manifestRes = await fetch(`/api/download/${game.id}`, {
+        const manifestUrl = resolvedVersion?.key
+          ? `/api/download/${game.id}?version=${encodeURIComponent(resolvedVersion.key)}`
+          : `/api/download/${game.id}`;
+        const manifestRes = await fetch(manifestUrl, {
           signal: controller.signal,
         });
         if (!manifestRes.ok) {
@@ -226,10 +241,12 @@ class GameDownloadManager {
 
         let runtime = null;
         let core = null;
-        if (game.type === "Flash") {
+        const gameType = resolvedVersion?.type || game.type;
+        const gameEmulator = resolvedVersion?.emulator || game.emulator;
+        if (gameType === "Flash") {
           runtime = "ruffle";
-        } else if (game.type === "Emulation") {
-          const emu = emulators.find((item) => item.id === game.emulator);
+        } else if (gameType === "Emulation") {
+          const emu = emulators.find((item) => item.id === gameEmulator);
           if (!emu?.core) {
             handledError = true;
             toast("Download Unavailable", {
@@ -368,6 +385,7 @@ class GameDownloadManager {
 
         storage.setDownloaded(game.id, {
           version: manifest.version,
+          versionKey: resolvedVersion?.key || manifest.version,
           size: totalBytes,
           fileCount: files.length,
           downloadedAt: Date.now(),

@@ -7,6 +7,7 @@
   import Footer from "#lib/components/Footer.svelte";
   import MobileBottomBar from "#lib/components/MobileBottomBar.svelte";
   import Sidebar from "#lib/components/Sidebar.svelte";
+  import VersionSelectModal from "#lib/components/VersionSelectModal.svelte";
   import "#lib/consoleMessage.js";
   import { discordPresence } from "#lib/discordPresence.svelte.js";
   import "#lib/konami.svelte.js";
@@ -31,6 +32,7 @@
   });
 
   let scrollContainer = $state(null);
+  let versionModalGame = $state(null);
   const scrollPositions = new Map();
 
   beforeNavigate(({ from, to }) => {
@@ -91,6 +93,9 @@
 
     checkSwUpdate();
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    storage.registerVersionPicker((game) => {
+      versionModalGame = game;
+    });
 
     const handlePanicKey = (e) => {
       if (e.code === storage.settings.panicKey) {
@@ -132,6 +137,7 @@
 
     return () => {
       active = false;
+      storage.registerVersionPicker(null);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("keydown", handlePanicKey);
     };
@@ -202,4 +208,5 @@
     </div>
     <MobileBottomBar />
   </div>
+  <VersionSelectModal bind:game={versionModalGame} />
 {/if}

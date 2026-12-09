@@ -28,6 +28,7 @@
   } from "#lib/formatUtils";
   import { gameDownload } from "#lib/gameDownload.svelte.js";
   import { storage } from "#lib/storage.svelte.js";
+  import { findGameVersion, getGameVersions } from "#lib/versions.js";
   import { goto } from "$app/navigation";
   import Obfuscate from "./Obfuscate.svelte";
   import AlertDialog from "./ui/AlertDialog.svelte";
@@ -43,15 +44,53 @@
   let { data } = $props();
 
   let optionsMenu = $state();
+  let versionsMenu = $state();
   let isCreditsOpen = $state(false);
+  let isVersionsOpen = $state(false);
   let online = $state(
     typeof navigator !== "undefined" ? navigator.onLine : true,
   );
 
+  const isInstalled = $derived(storage.installed.includes(data.currentData.id));
+  const gameVersions = $derived(getGameVersions(data.currentData));
+  const savedVersionKey = $derived(
+    storage.selectedVersions[data.currentData.id] || null,
+  );
+  const savedVersion = $derived(
+    savedVersionKey ? findGameVersion(data.currentData, savedVersionKey) : null,
+  );
+
   const activeDownload = $derived(gameDownload.active[data.currentData.id]);
   const downloadedMeta = $derived(storage.downloaded[data.currentData.id]);
+  const downloadedVersion = $derived(
+    downloadedMeta
+      ? findGameVersion(
+          data.currentData,
+          downloadedMeta.versionKey || downloadedMeta.version,
+        )
+      : null,
+  );
+  const effectiveVersion = $derived(
+    !online && downloadedVersion ? downloadedVersion : savedVersion,
+  );
+  const needsVersionChoice = $derived(
+    gameVersions.length > 0 && !effectiveVersion,
+  );
+  const isCurrentVersionDownloaded = $derived(
+    Boolean(
+      downloadedMeta &&
+      (gameVersions.length === 0 ||
+        (effectiveVersion &&
+          (downloadedMeta.versionKey === effectiveVersion.key ||
+            downloadedMeta.version === effectiveVersion.assetVer))),
+    ),
+  );
   const downloadNeedsUpdate = $derived(
-    gameDownload.needsUpdate(data.currentData),
+    savedVersion
+      ? gameDownload.needsUpdate(data.currentData, savedVersion.key)
+      : gameVersions.length > 0
+        ? false
+        : gameDownload.needsUpdate(data.currentData),
   );
   const downloadProgress = $derived(
     activeDownload
@@ -177,14 +216,18 @@
                   ? "Connect to the internet or download this game to play offline"
                   : undefined}
                 onclick={() => storage.setActive(data.currentData.id)}
-                class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
+                class="flex-1 sm:flex-none {needsVersionChoice
+                  ? 'sm:min-w-42 sm:w-auto px-4'
+                  : 'sm:w-42'} justify-center rounded-full"
               >
                 {#if data.currentData.id === "db2fd199-a687-4055-818b-6aac58f4f070"}
                   <Cookie size="20" />
                 {:else}
                   <Play size="20" />
                 {/if}
-                <span>Play</span>
+                <span>
+                  {needsVersionChoice ? "Choose a version" : "Play"}
+                </span>
               </Button>
             {/if}
             {#if activeDownload}
@@ -202,16 +245,20 @@
                     gameDownload.cancelDownload(data.currentData.id)}
                   title="Cancel download"
                   aria-label="Cancel download"
-                  class="size-6 rounded-full flex items-center justify-center text-muted hover:text-foreground hover:bg-secondary cursor-pointer disabled:opacity-50 disabled:cursor-default transition-colors shrink-0"
+                  class="size-6 rounded-full flex items-center justify-center hover:bg-secondary cursor-pointer disabled:opacity-50 disabled:cursor-default transition-colors shrink-0"
                 >
                   <X size="16" />
                 </button>
               </div>
-            {:else if downloadedMeta}
+            {:else if isCurrentVersionDownloaded}
               {#if downloadNeedsUpdate && online}
                 <Button
                   variant="outline"
-                  onclick={() => gameDownload.downloadGame(data.currentData)}
+                  onclick={() =>
+                    gameDownload.downloadGame(
+                      data.currentData,
+                      savedVersion?.key,
+                    )}
                   title="Update offline download"
                   class="rounded-full shrink-0"
                 >
@@ -234,9 +281,16 @@
               <Button
                 variant="outline"
                 size="icon"
+                disabled={needsVersionChoice}
                 aria-label="Download for offline"
-                title="Download for offline"
-                onclick={() => gameDownload.downloadGame(data.currentData)}
+                title={needsVersionChoice
+                  ? "Choose a version first"
+                  : "Download for offline"}
+                onclick={() =>
+                  gameDownload.downloadGame(
+                    data.currentData,
+                    savedVersion?.key,
+                  )}
                 class="rounded-full shrink-0"
               >
                 <Download size="16" />
@@ -422,7 +476,85 @@
               </div>
             {/if}
           </div>
-          {#if data.currentData.version}
+          {#if gameVersions.length > 0}
+            <Button
+              variant="outline"
+              popovertarget="versions"
+              data-active={isVersionsOpen}
+              class="[anchor-name:--versions-button] h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap shrink-0 data-[active=true]:bg-secondary"
+            >
+              <Tag size="16" />
+              <span>
+                {!isInstalled
+                  ? "Multiple Versions"
+                  : effectiveVersion
+                    ? effectiveVersion.label
+                    : "Choose a version"}
+              </span>
+              <ChevronDown size="14" class="text-muted" />
+            </Button>
+            <div
+              popover="auto"
+              id="versions"
+              bind:this={versionsMenu}
+              ontoggle={(e) => (isVersionsOpen = e.newState === "open")}
+              class="[&:popover-open]:flex flex-col bg-card rounded-lg text-foreground [position-anchor:--versions-button]
+              [position-area:bottom_span-right] sm:[position-area:bottom_span-left] border border-input p-1 mt-2 min-w-48 max-w-72 max-h-72 overflow-y-auto gap-0.5 shadow-md"
+            >
+              {#each gameVersions as ver (ver.key)}
+                {@const isSelected =
+                  isInstalled && effectiveVersion?.key === ver.key}
+                {@const isOfflineLocked =
+                  !online &&
+                  downloadedVersion &&
+                  downloadedVersion.key !== ver.key}
+                {#if isInstalled}
+                  <button
+                    type="button"
+                    disabled={Boolean(isOfflineLocked)}
+                    onclick={() => {
+                      storage.setGameVersion(data.currentData.id, ver.key);
+                      versionsMenu?.hidePopover();
+                    }}
+                    class="px-2 py-1.5 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary disabled:opacity-50 disabled:cursor-default disabled:hover:bg-card flex items-center justify-between gap-3 text-left"
+                  >
+                    <div class="min-w-0">
+                      <p class="text-sm font-medium truncate">
+                        {ver.label}{#if ver.recommended}{" "}<span
+                            class="text-xs text-muted font-normal"
+                          >
+                            (recommended)
+                          </span>{/if}
+                      </p>
+                      {#if ver.description}
+                        <p class="text-xs text-muted truncate">
+                          {ver.description}
+                        </p>
+                      {/if}
+                    </div>
+                    {#if isSelected}
+                      <Check size="14" class="shrink-0" />
+                    {/if}
+                  </button>
+                {:else}
+                  <div class="px-2 py-1.5 rounded-md flex flex-col text-left">
+                    <p class="text-sm font-medium truncate">
+                      {ver.label}{#if ver.recommended}{" "}<span
+                          class="text-xs text-muted font-normal"
+                        >
+                          (recommended)
+                        </span>{/if}
+                    </p>
+                    {#if ver.description}
+                      <p class="text-xs text-muted truncate">
+                        {ver.description}
+                      </p>
+                    {/if}
+                  </div>
+                {/if}
+              {/each}
+            </div>
+          {:else if data.currentData.version}
             <Button
               variant="outline"
               class="h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap cursor-default shrink-0"

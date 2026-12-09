@@ -18,6 +18,7 @@ const RUNTIME_PREFIXES = ["/emulatorjs/", "/ruffle/", "/assets/"];
 const normalize = (url) => new URL(url, self.location.origin).pathname;
 
 const SHELL_PATH = normalize(resolve("/shell"));
+const GAME_SW_PATH = normalize(resolve("/game-sw.js"));
 
 const CORE_ALIASES = {
   atari5200: ["a5200"],
@@ -345,6 +346,19 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.pathname.startsWith("/cdn/")) {
+    if (
+      /^\/cdn\/assets\/html\/[^/]+\/.+\/(?:sw|service-worker)\.js$/.test(
+        url.pathname,
+      )
+    ) {
+      event.respondWith(
+        (async () =>
+          (await matchInCache(STATIC_CACHE, GAME_SW_PATH, GAME_SW_PATH)) ||
+          fetch(GAME_SW_PATH))(),
+      );
+      return;
+    }
+
     event.respondWith(
       (async () => {
         const cached = await matchCdnCaches(event.request, url.pathname);

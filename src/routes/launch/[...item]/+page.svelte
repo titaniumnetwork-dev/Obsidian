@@ -25,7 +25,9 @@
   import { discordPresence } from "#lib/discordPresence.svelte.js";
   import { emulators } from "#lib/emulators.js";
   import { storage } from "#lib/storage.svelte.js";
+  import { resolveGameVersion } from "#lib/versions.js";
   import { goto } from "$app/navigation";
+  import { page } from "$app/state";
   import { onMount, untrack } from "svelte";
 
   let { data } = $props();
@@ -85,10 +87,27 @@
   let controlsTab = $state("keyboard");
   let bindingModal = $state(null);
 
+  const urlVersion = $derived(page.url.searchParams.get("version"));
+
+  const activeVersion = $derived.by(() => {
+    if (!game) return null;
+    const downloadedEntry = storage.downloaded[game.id];
+    if (!online && downloadedEntry) {
+      return resolveGameVersion(
+        game,
+        downloadedEntry.versionKey || downloadedEntry.version,
+      );
+    }
+    return resolveGameVersion(
+      game,
+      urlVersion || storage.selectedVersions[game.id],
+    );
+  });
+
   let framePath = $derived.by(() => {
-    if (!game) return "";
-    const { type, id, version, internalVersion, path, emulator, rom } = game;
-    const ver = version || internalVersion;
+    if (!game || !activeVersion) return "";
+    const { id } = game;
+    const { type, assetVer: ver, path, emulator, rom } = activeVersion;
 
     if (type === "HTML") return `/cdn/assets/html/${id}/${ver}${path}`;
     if (type === "Flash")
@@ -107,9 +126,16 @@
   });
 
   $effect(() => {
-    if (!game || game.type !== "Emulation") return;
+    const romPath = activeVersion?.rom || game?.rom;
+    if (
+      !game ||
+      (activeVersion?.type || game.type) !== "Emulation" ||
+      !romPath
+    ) {
+      return;
+    }
     try {
-      const suffix = `${game.rom.split(".")[0]}-settings`;
+      const suffix = `${romPath.split(".")[0]}-settings`;
       const raw = Object.entries(localStorage).find(([k]) =>
         k.endsWith(suffix),
       )?.[1];
@@ -507,19 +533,54 @@
   );
   let isCachePresent = $state(false);
   let cacheChecked = $state(false);
+  let scopeReady = $state(false);
 
-  const canPlay = $derived(Boolean(game && (online || isCachePresent)));
-  const showOffline = $derived(!canPlay && (!game || online || cacheChecked));
+  const canPlay = $derived(
+    Boolean(game && scopeReady && (online || isCachePresent)),
+  );
+  const showOffline = $derived(
+    !canPlay && (!game || (scopeReady && !online && cacheChecked)),
+  );
 
   $effect(() => {
     const id = game?.id;
+    let cancelled = false;
+    scopeReady = false;
+
+    const cleanupNestedSw =
+      typeof navigator !== "undefined" && "serviceWorker" in navigator
+        ? navigator.serviceWorker
+            .getRegistrations()
+            .then((regs) =>
+              Promise.all(
+                regs
+                  .filter((reg) => {
+                    try {
+                      return new URL(reg.scope).pathname.startsWith(
+                        "/cdn/assets/",
+                      );
+                    } catch {
+                      return false;
+                    }
+                  })
+                  .map((reg) => reg.unregister()),
+              ),
+            )
+            .catch(() => {})
+        : Promise.resolve();
+
+    cleanupNestedSw.finally(() => {
+      if (!cancelled) scopeReady = true;
+    });
+
     if (!id || typeof caches === "undefined") {
       isCachePresent = false;
       cacheChecked = true;
-      return;
+      return () => {
+        cancelled = true;
+      };
     }
 
-    let cancelled = false;
     cacheChecked = false;
 
     caches
@@ -599,7 +660,7 @@
     {/if}
   </div>
   <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-    {#if game?.type === "Emulation"}
+    {#if (activeVersion?.type || game?.type) === "Emulation"}
       <button
         popovertarget="emulation"
         disabled={!canPlay}
