@@ -1,31 +1,49 @@
 <script>
-  import { Check, X } from "#lib/components/icons";
+  import { Play, X } from "#lib/components/icons";
   import Button from "#lib/components/ui/Button.svelte";
+  import Switch from "#lib/components/ui/Switch.svelte";
   import { storage } from "#lib/storage.svelte.js";
   import { getGameVersions } from "#lib/versions.js";
 
   let { game = $bindable(null) } = $props();
 
   let dialogElement = $state(null);
+  let renderedGame = $state(null);
+  let closeClearTimer = null;
   let rememberChoice = $state(
-    typeof localStorage !== "undefined"
+    typeof window !== "undefined"
       ? localStorage.getItem("rememberVersionChoice") !== "false"
       : true,
   );
 
-  const versions = $derived(game ? getGameVersions(game) : []);
+  const versions = $derived(renderedGame ? getGameVersions(renderedGame) : []);
+
+  function clearCloseTimer() {
+    if (closeClearTimer !== null) {
+      clearTimeout(closeClearTimer);
+      closeClearTimer = null;
+    }
+  }
 
   $effect(() => {
     if (!dialogElement) return;
     if (game) {
-      try {
-        rememberChoice =
-          localStorage.getItem("rememberVersionChoice") !== "false";
-      } catch {
-        rememberChoice = true;
+      clearCloseTimer();
+      renderedGame = game;
+      if (typeof window !== "undefined") {
+        try {
+          rememberChoice =
+            localStorage.getItem("rememberVersionChoice") !== "false";
+        } catch {
+          rememberChoice = true;
+        }
       }
       if (!dialogElement.open) {
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
         dialogElement.showModal();
+        dialogElement.focus({ preventScroll: true });
       }
     } else if (dialogElement.open) {
       dialogElement.close();
@@ -37,8 +55,28 @@
     game = null;
   }
 
+  function handleClose() {
+    game = null;
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    clearCloseTimer();
+    closeClearTimer = setTimeout(() => {
+      if (!dialogElement?.open && !game) {
+        renderedGame = null;
+      }
+      closeClearTimer = null;
+    }, 220);
+  }
+
+  function handleTransitionEnd(e) {
+    if (e.target !== dialogElement || dialogElement?.open || game) return;
+    clearCloseTimer();
+    renderedGame = null;
+  }
+
   function handleDialogClick(e) {
-    if (!dialogElement) return;
+    if (!dialogElement || e.target !== dialogElement) return;
     const rect = dialogElement.getBoundingClientRect();
     const isOutside =
       e.clientX < rect.left ||
@@ -52,7 +90,7 @@
   }
 
   function selectVersion(ver) {
-    const targetGame = game;
+    const targetGame = renderedGame || game;
     if (!targetGame) return;
 
     if (rememberChoice) {
@@ -66,15 +104,31 @@
 
 <dialog
   bind:this={dialogElement}
+  tabindex="-1"
   onclick={handleDialogClick}
-  onclose={() => (game = null)}
-  class="m-auto w-full max-w-[calc(100vw-2rem)] sm:max-w-md bg-card p-4 open:flex rounded-xl border border-input outline-none text-foreground flex-col gap-4 transition-all duration-200 transition-discrete opacity-0 scale-95 open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 backdrop:transition-all backdrop:duration-200 backdrop:transition-discrete backdrop:bg-transparent backdrop:backdrop-blur-none open:backdrop:bg-black/10 open:backdrop:backdrop-blur-xs starting:open:backdrop:bg-transparent starting:open:backdrop:backdrop-blur-none pointer-events-auto"
+  onclose={handleClose}
+  ontransitionend={handleTransitionEnd}
+  class="m-auto w-full max-w-[calc(100vw-2rem)] sm:max-w-md bg-card p-4 sm:p-5 open:flex rounded-xl border border-input outline-none text-foreground flex-col gap-4 transition-all duration-200 transition-discrete opacity-0 scale-95 open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 backdrop:transition-all backdrop:duration-200 backdrop:transition-discrete backdrop:bg-transparent backdrop:backdrop-blur-none open:backdrop:bg-black/20 open:backdrop:backdrop-blur-xs starting:open:backdrop:bg-transparent starting:open:backdrop:backdrop-blur-none pointer-events-auto"
 >
-  {#if game}
-    <div class="flex items-start justify-between gap-3">
-      <div class="min-w-0">
-        <p class="font-medium truncate">Play {game.title}</p>
-        <p class="text-sm text-muted">Which version do you want to play?</p>
+  {#if renderedGame}
+    {@const downloadedMeta = storage.downloaded[renderedGame.id]}
+    {@const downloadedKey =
+      downloadedMeta?.versionKey || downloadedMeta?.version}
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img
+          src="/cdn/assets/assets/{renderedGame.id}/icon.webp"
+          alt={renderedGame.title}
+          class="size-10 rounded-lg object-cover shrink-0"
+        />
+        <div class="min-w-0">
+          <p class="font-semibold leading-tight truncate">
+            Play {renderedGame.title}
+          </p>
+          <p class="text-sm text-muted truncate">
+            Which version do you want to play?
+          </p>
+        </div>
       </div>
       <Button
         variant="outline"
@@ -88,54 +142,68 @@
     </div>
 
     <div
-      class="rounded-lg border border-border divide-y divide-border overflow-hidden max-h-72 overflow-y-auto"
+      class="rounded-lg border border-border bg-secondary/30 p-1.5 flex flex-col gap-1 max-h-72 overflow-y-auto"
     >
       {#each versions as ver (ver.key)}
+        {@const isDownloaded = downloadedKey === ver.key}
         <button
           type="button"
           onclick={() => selectVersion(ver)}
-          class="w-full px-3.5 py-2.5 flex flex-col items-start text-left cursor-pointer bg-card hover:bg-secondary transition-colors"
+          class="group w-full px-3 py-2.5 rounded-md flex items-center justify-between gap-3 text-left cursor-pointer transition-colors hover:bg-secondary active:bg-secondary/80"
         >
-          <span class="text-sm font-medium">
-            {ver.label}{#if ver.recommended}{" "}<span
-                class="text-muted font-normal"
-              >
-                (recommended)
-              </span>{/if}
-          </span>
-          {#if ver.description}
-            <span class="text-xs text-muted">{ver.description}</span>
-          {/if}
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-medium">{ver.label}</span>
+              {#if ver.recommended}
+                <span
+                  class="h-5 px-2 rounded-full bg-input/30 border border-input text-[11px] font-medium flex items-center shrink-0"
+                >
+                  Recommended
+                </span>
+              {/if}
+              {#if isDownloaded}
+                <span
+                  class="h-5 px-2 rounded-full bg-input/30 border border-input text-[11px] font-medium flex items-center shrink-0"
+                >
+                  Offline
+                </span>
+              {/if}
+            </div>
+            {#if ver.description}
+              <p class="text-xs text-muted mt-0.5 leading-snug">
+                {ver.description}
+              </p>
+            {/if}
+          </div>
+          <Play
+            size="18"
+            class="shrink-0 text-muted opacity-0 group-hover:opacity-100 transition-opacity"
+          />
         </button>
       {/each}
     </div>
 
-    <label class="flex items-center gap-2.5 cursor-pointer select-none">
-      <div class="relative flex items-center justify-center shrink-0">
-        <input
-          type="checkbox"
-          bind:checked={rememberChoice}
-          onchange={() => {
-            try {
-              localStorage.setItem(
-                "rememberVersionChoice",
-                String(rememberChoice),
-              );
-            } catch {}
-          }}
-          class="peer w-4 h-4 cursor-pointer appearance-none border border-border checked:bg-primary rounded"
-        />
-        <Check
-          class="absolute hidden peer-checked:block text-primary-foreground pointer-events-none"
-          size="14"
-        />
-      </div>
+    <label
+      class="flex items-center justify-between gap-3 rounded-lg border border-border bg-secondary/30 px-3 py-2.5 cursor-pointer select-none"
+    >
       <div class="min-w-0">
         <p class="text-sm font-medium leading-tight">Remember my choice</p>
-        <p class="text-xs text-muted">
-          You can change it anytime from the version dropdown
+        <p class="text-xs text-muted mt-0.5">
+          Change anytime from the version dropdown
         </p>
       </div>
+      <Switch
+        aria-label="Remember my choice"
+        bind:checked={rememberChoice}
+        onchange={() => {
+          try {
+            localStorage.setItem(
+              "rememberVersionChoice",
+              String(rememberChoice),
+            );
+          } catch {}
+        }}
+      />
     </label>
   {/if}
 </dialog>
