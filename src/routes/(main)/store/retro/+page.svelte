@@ -5,6 +5,7 @@
   import Button from "#lib/components/ui/Button.svelte";
   import { emulators } from "#lib/emulators";
   import { links } from "#lib/links.js";
+  import { filterAndRankGames } from "#lib/search.js";
   import { storage } from "#lib/storage.svelte";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
   import { getContext } from "svelte";
@@ -14,17 +15,10 @@
   let searchQuery = getContext("searchQuery");
 
   let sortedLibrary = $derived(
-    storage.catalog
-      .filter((item) =>
-        item.title.toLowerCase().includes(searchQuery().toLowerCase()),
-      )
-      .filter((item) => {
-        return item.type === "Emulation";
-      })
-      .sort((a, b) => {
-        //Alphabetical
-        return (a.title || "").localeCompare(b.title || "");
-      }),
+    filterAndRankGames(
+      storage.catalog.filter((item) => item.type === "Emulation"),
+      searchQuery(),
+    ),
   );
 </script>
 

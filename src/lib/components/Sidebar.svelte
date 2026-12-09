@@ -46,6 +46,7 @@
     X,
   } from "#lib/components/icons";
   import { formatLastPlayed } from "#lib/formatUtils";
+  import { filterAndRankGames } from "#lib/search.js";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
@@ -175,24 +176,22 @@
 
   let trimmedQuery = $derived(searchQuery.trim().toLowerCase());
 
-  let searchingLibrary = $derived.by(() => {
-    if (!trimmedQuery) return [];
+  let searchingLibrary = $derived(
+    trimmedQuery
+      ? filterAndRankGames(storage.library, searchQuery).slice(0, 3)
+      : [],
+  );
 
-    return [...storage.library]
-      .filter((item) => item.title.toLowerCase().includes(trimmedQuery))
-      .sort((a, b) => (a.title || "").localeCompare(b.title || ""))
-      .slice(0, 3);
-  });
-
-  let searchingStore = $derived.by(() => {
-    if (!trimmedQuery) return [];
-
-    return [...storage.catalog]
-      .filter((item) => !storage.installed.includes(item.id))
-      .filter((item) => item.title.toLowerCase().includes(trimmedQuery))
-      .sort((a, b) => (a.title || "").localeCompare(b.title || ""))
-      .slice(0, 3);
-  });
+  let searchingStore = $derived(
+    trimmedQuery
+      ? filterAndRankGames(
+          storage.catalog.filter(
+            (item) => !storage.installed.includes(item.id),
+          ),
+          searchQuery,
+        ).slice(0, 3)
+      : [],
+  );
 
   let filteredLibrary = $derived.by(() => {
     Object.keys(storage.active);
@@ -399,7 +398,7 @@
                 : "Search library"}
             />
             <CommandList>
-              {#if searchQuery.length && !mathResult && !searchingLibrary.length && (!online || !searchingStore.length)}
+              {#if trimmedQuery && !mathResult && !searchingLibrary.length && (!online || !searchingStore.length)}
                 <CommandEmpty>No results found</CommandEmpty>
               {/if}
               {#if mathResult}
@@ -501,44 +500,64 @@
                   <CommandEmpty>No recent activity</CommandEmpty>
                 {/if}
               {/if}
-              {#if searchQuery && searchingLibrary.length > 0}
+              {#if trimmedQuery && searchingLibrary.length > 0}
                 <CommandGroup heading="Library">
                   {#each searchingLibrary as game (game.id)}
                     <CommandItem
+                      class="justify-between"
                       onselect={(e, ctx) =>
                         goto("/library/" + game.id) &
                         ctx.close() &
                         (searchQuery = "")}
                     >
-                      <img
-                        draggable="false"
-                        loading="lazy"
-                        class="shrink-0 size-4 rounded"
-                        alt={game.title}
-                        src={"/cdn/assets/assets/" + game.id + "/icon.webp"}
-                      />
-                      <span>{game.title}</span>
+                      <div class="flex items-center gap-2 min-w-0">
+                        <img
+                          draggable="false"
+                          loading="lazy"
+                          class="shrink-0 size-4 rounded"
+                          alt={game.title}
+                          src={"/cdn/assets/assets/" + game.id + "/icon.webp"}
+                        />
+                        <span class="truncate">{game.title}</span>
+                      </div>
+                      {#if game.developer}
+                        <span
+                          class="text-xs text-muted truncate shrink-0 max-w-36"
+                        >
+                          {game.developer}
+                        </span>
+                      {/if}
                     </CommandItem>
                   {/each}
                 </CommandGroup>
               {/if}
-              {#if online && searchQuery && searchingStore.length > 0}
+              {#if online && trimmedQuery && searchingStore.length > 0}
                 <CommandGroup heading="Store">
                   {#each searchingStore as game (game.id)}
                     <CommandItem
+                      class="justify-between"
                       onselect={(e, ctx) =>
                         goto("/store/" + game.id) &
                         ctx.close() &
                         (searchQuery = "")}
                     >
-                      <img
-                        draggable="false"
-                        loading="lazy"
-                        class="shrink-0 size-4 rounded"
-                        alt={game.title}
-                        src={"/cdn/assets/assets/" + game.id + "/icon.webp"}
-                      />
-                      <span>{game.title}</span>
+                      <div class="flex items-center gap-2 min-w-0">
+                        <img
+                          draggable="false"
+                          loading="lazy"
+                          class="shrink-0 size-4 rounded"
+                          alt={game.title}
+                          src={"/cdn/assets/assets/" + game.id + "/icon.webp"}
+                        />
+                        <span class="truncate">{game.title}</span>
+                      </div>
+                      {#if game.developer}
+                        <span
+                          class="text-xs text-muted truncate shrink-0 max-w-36"
+                        >
+                          {game.developer}
+                        </span>
+                      {/if}
                     </CommandItem>
                   {/each}
                 </CommandGroup>

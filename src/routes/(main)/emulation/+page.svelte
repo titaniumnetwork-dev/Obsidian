@@ -7,6 +7,7 @@
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
   import { companies, emulators } from "#lib/emulators";
   import { links } from "#lib/links";
+  import { filterAndRankEmulators } from "#lib/search.js";
   import { removeURLParam, setURLParam } from "#lib/utils";
   import { page } from "$app/state";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
@@ -20,16 +21,14 @@
     }
   }
 
-  let filteredEmulators = $derived.by(() => {
-    return emulators
-      .filter((item) =>
-        item.title.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-      .filter((item) => (filterCompany ? item.company === filterCompany : true))
-      .sort((a, b) => {
-        return (a.title || "").localeCompare(b.title || "");
-      });
-  });
+  let filteredEmulators = $derived(
+    filterAndRankEmulators(
+      emulators.filter((item) =>
+        filterCompany ? item.company === filterCompany : true,
+      ),
+      searchQuery,
+    ),
+  );
 </script>
 
 <Head title="Emulation" />

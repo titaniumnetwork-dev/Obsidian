@@ -3,6 +3,7 @@
   import { SearchX } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import { links } from "#lib/links.js";
+  import { filterAndRankGames } from "#lib/search.js";
   import { storage } from "#lib/storage.svelte";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
   import { getContext } from "svelte";
@@ -12,16 +13,12 @@
   let searchQuery = getContext("searchQuery");
 
   let sortedLibrary = $derived(
-    (storage.collections[data.collection]?.items || [])
-      .map((itemId) => storage.catalog.find((item) => item.id === itemId))
-      .filter(Boolean)
-      .filter((item) =>
-        item.title.toLowerCase().includes(searchQuery().toLowerCase()),
-      )
-      .sort((a, b) => {
-        //Alphabetical
-        return (a.title || "").localeCompare(b.title || "");
-      }),
+    filterAndRankGames(
+      (storage.collections[data.collection]?.items || [])
+        .map((itemId) => storage.catalog.find((item) => item.id === itemId))
+        .filter(Boolean),
+      searchQuery(),
+    ),
   );
 </script>
 

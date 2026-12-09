@@ -26,6 +26,7 @@
   import Card from "#lib/components/ui/Card.svelte";
   import { carousel, featured } from "#lib/featured.js";
   import { links } from "#lib/links";
+  import { filterAndRankGames } from "#lib/search.js";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
@@ -129,13 +130,7 @@
     );
 
   let sortedLibrary = $derived(
-    storage.catalog
-      .filter((item) =>
-        item.title.toLowerCase().includes(searchQuery().toLowerCase()),
-      )
-      .sort((a, b) => {
-        return (a.title || "").localeCompare(b.title || "");
-      }),
+    filterAndRankGames(storage.catalog, searchQuery()),
   );
 </script>
 

@@ -19,6 +19,7 @@
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
+  import { compareAlphabetical, filterAndRankGames } from "#lib/search.js";
   import { storage } from "#lib/storage.svelte.js";
   import { removeURLParam, setURLParam } from "#lib/utils.js";
   import { goto } from "$app/navigation";
@@ -49,12 +50,28 @@
   }
 
   let allTagsSelected = $derived(tagFilter.length === storage.tags.length);
-  let query = $derived(searchQuery.trim().toLowerCase());
+
+  function compareLibraryItems(a, b) {
+    if (storage.settings.sortBy === "alphabetical") {
+      return compareAlphabetical(a, b);
+    } else if (storage.settings.sortBy === "alphabetical_reverse") {
+      return (b.title || "").localeCompare(a.title || "");
+    } else if (storage.settings.sortBy === "recent") {
+      const lastPlayedA = Number(storage.playTime[a.id]?.lastPlayed) || 0;
+      const lastPlayedB = Number(storage.playTime[b.id]?.lastPlayed) || 0;
+      return lastPlayedB - lastPlayedA || compareAlphabetical(a, b);
+    } else if (storage.settings.sortBy === "most_played") {
+      const playTimeA = Number(storage.playTime[a.id]?.playTime) || 0;
+      const playTimeB = Number(storage.playTime[b.id]?.playTime) || 0;
+      return playTimeB - playTimeA || compareAlphabetical(a, b);
+    }
+
+    return 0;
+  }
 
   let sortedLibrary = $derived(
-    storage.library
-      .filter((item) => {
-        if (query && !item.title.toLowerCase().includes(query)) return false;
+    filterAndRankGames(
+      storage.library.filter((item) => {
         if (sortCategory !== "all" && item.type !== sortCategory) return false;
         if (
           !allTagsSelected &&
@@ -62,29 +79,10 @@
         )
           return false;
         return true;
-      })
-      .sort((a, b) => {
-        const compareAlphabetically = () =>
-          (a.title || "").localeCompare(b.title || "");
-        const compareAlphabeticallyReverse = () =>
-          (b.title || "").localeCompare(a.title || "");
-
-        if (storage.settings.sortBy === "alphabetical") {
-          return compareAlphabetically();
-        } else if (storage.settings.sortBy === "alphabetical_reverse") {
-          return compareAlphabeticallyReverse();
-        } else if (storage.settings.sortBy === "recent") {
-          const lastPlayedA = Number(storage.playTime[a.id]?.lastPlayed) || 0;
-          const lastPlayedB = Number(storage.playTime[b.id]?.lastPlayed) || 0;
-          return lastPlayedB - lastPlayedA || compareAlphabetically();
-        } else if (storage.settings.sortBy === "most_played") {
-          const playTimeA = Number(storage.playTime[a.id]?.playTime) || 0;
-          const playTimeB = Number(storage.playTime[b.id]?.playTime) || 0;
-          return playTimeB - playTimeA || compareAlphabetically();
-        }
-
-        return 0;
       }),
+      searchQuery,
+      compareLibraryItems,
+    ),
   );
 
   function pickRandom(e) {
@@ -399,7 +397,7 @@
         you're looking for?
       </p>
     </div>
-    <Button href={"/store?search=" + searchQuery}>
+    <Button href={"/store?search=" + encodeURIComponent(searchQuery)}>
       <Store size="16" />
       <span>Search the Store</span>
     </Button>
