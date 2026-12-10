@@ -28,10 +28,14 @@ export async function POST({ cookies, platform, request, setHeaders, url }) {
     return new Response(null, { status: 429 });
   }
 
-  if (entry.session.headless_token) {
+  const tokenToClear = entry.session.headless_token;
+  if (tokenToClear) {
     await deleteHeadlessSession(entry.session, discordEnv);
-    const { headless_token: _, ...rest } = entry.session;
-    await saveSession(entry.sessionId, rest, discordEnv);
+    const latest = await getSession(cookies, discordEnv);
+    if (latest && latest.session.headless_token === tokenToClear) {
+      const { headless_token: _, ...rest } = latest.session;
+      await saveSession(latest.sessionId, rest, discordEnv);
+    }
   }
 
   return new Response(null, { status: 204 });

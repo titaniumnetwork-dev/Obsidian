@@ -5,8 +5,9 @@ import {
   getDiscordEnv,
   getSession,
   needsTokenRefresh,
-  refreshDiscordToken,
+  refreshSession,
   saveSession,
+  setSessionCookie,
   verifySameOrigin,
 } from "#lib/server/discord.js";
 
@@ -136,14 +137,27 @@ export async function POST({ cookies, platform, request, setHeaders, url }) {
 
   let currentSession = entry.session;
   let needsSave = false;
+
   if (needsTokenRefresh(currentSession)) {
-    const refreshed = await refreshDiscordToken(currentSession, discordEnv);
-    if (!refreshed) {
+    const refreshed = await refreshSession(
+      entry.sessionId,
+      currentSession,
+      discordEnv,
+    );
+    if (refreshed.ok) {
+      currentSession = refreshed.session;
+      await setSessionCookie(
+        cookies,
+        entry.sessionId,
+        discordEnv.sessionSecret,
+        url,
+      );
+    } else if (refreshed.permanent) {
       await clearSession(cookies, discordEnv, url);
       return Response.json({ connected: false });
+    } else {
+      return Response.json({ ok: false });
     }
-    currentSession = refreshed;
-    needsSave = true;
   }
 
   const rawSlug = sanitizeText(bodyInput.slug, 64);
@@ -176,8 +190,8 @@ export async function POST({ cookies, platform, request, setHeaders, url }) {
     : undefined;
   const startTimestamp = sanitizeTimestamp(bodyInput.startTimestamp);
 
-  try {
-    let payload = buildHeadlessBody(
+  const makePayload = (includeButtons = true) =>
+    buildHeadlessBody(
       currentSession,
       discordEnv,
       activityName,
@@ -186,59 +200,85 @@ export async function POST({ cookies, platform, request, setHeaders, url }) {
       largeImage,
       storeUrl,
       startTimestamp,
+      includeButtons,
     );
+
+  try {
     let discordRes = await sendHeadlessSession(
       currentSession,
       discordEnv,
-      payload,
+      makePayload(true),
     );
 
-    if (discordRes.status === 401) {
-      const refreshed = await refreshDiscordToken(currentSession, discordEnv);
-      if (!refreshed) {
-        await clearSession(cookies, discordEnv, url);
-        return Response.json({ connected: false });
-      }
-      currentSession = refreshed;
+    if (discordRes.status === 401 && currentSession.headless_token) {
+      await discordRes.body?.cancel();
+      currentSession = { ...currentSession, headless_token: undefined };
       needsSave = true;
-      payload = buildHeadlessBody(
+      discordRes = await sendHeadlessSession(
         currentSession,
         discordEnv,
-        activityName,
-        details,
-        state,
-        largeImage,
-        storeUrl,
-        startTimestamp,
+        makePayload(true),
+      );
+    }
+
+    if (discordRes.status === 401) {
+      await discordRes.body?.cancel();
+      const refreshed = await refreshSession(
+        entry.sessionId,
+        currentSession,
+        discordEnv,
+      );
+      if (!refreshed.ok) {
+        if (refreshed.permanent) {
+          await clearSession(cookies, discordEnv, url);
+          return Response.json({ connected: false });
+        }
+        if (needsSave) {
+          await saveSession(entry.sessionId, currentSession, discordEnv);
+        }
+        return Response.json({ ok: false });
+      }
+
+      currentSession = { ...refreshed.session, headless_token: undefined };
+      needsSave = true;
+      await setSessionCookie(
+        cookies,
+        entry.sessionId,
+        discordEnv.sessionSecret,
+        url,
       );
       discordRes = await sendHeadlessSession(
         currentSession,
         discordEnv,
-        payload,
+        makePayload(true),
       );
+
       if (discordRes.status === 401) {
-        await clearSession(cookies, discordEnv, url);
-        return Response.json({ connected: false });
+        await discordRes.body?.cancel();
+        if (needsSave) {
+          await saveSession(entry.sessionId, currentSession, discordEnv);
+        }
+        return Response.json({ ok: false });
       }
+    }
+
+    if (discordRes.status === 400 && currentSession.headless_token) {
+      await discordRes.body?.cancel();
+      currentSession = { ...currentSession, headless_token: undefined };
+      needsSave = true;
+      discordRes = await sendHeadlessSession(
+        currentSession,
+        discordEnv,
+        makePayload(true),
+      );
     }
 
     if (discordRes.status === 400 && storeUrl) {
       await discordRes.body?.cancel();
-      payload = buildHeadlessBody(
-        currentSession,
-        discordEnv,
-        activityName,
-        details,
-        state,
-        largeImage,
-        storeUrl,
-        startTimestamp,
-        false,
-      );
       discordRes = await sendHeadlessSession(
         currentSession,
         discordEnv,
-        payload,
+        makePayload(false),
       );
     }
 
@@ -283,6 +323,11 @@ export async function POST({ cookies, platform, request, setHeaders, url }) {
 
     return Response.json({ ok: true });
   } catch {
+    if (needsSave) {
+      await saveSession(entry.sessionId, currentSession, discordEnv).catch(
+        () => {},
+      );
+    }
     return Response.json({ ok: false });
   }
 }

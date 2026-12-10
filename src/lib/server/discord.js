@@ -4,11 +4,15 @@ export const SESSION_COOKIE = "obsidian_discord_session";
 export const STATE_COOKIE = "obsidian_discord_state";
 
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
+const SESSION_CACHE_TTL_MS = 60_000;
 const REFRESH_BUFFER_MS = 5 * 60 * 1000;
 const DEFAULT_API_BASE = "https://discord.com/api/v10";
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TOKEN_RE = /^[0-9a-f]{48}$/;
+
+const sessionCache = new Map();
+const inFlightRefreshes = new Map();
 
 function resolvePublicOrigin(
   configuredPublicOrigin,
@@ -142,7 +146,7 @@ export function isAllowedReturnOrigin(origin, discordEnv, currentUrl) {
 }
 
 export function isSecureRequest(url) {
-  return url.protocol === "https:" || url.hostname !== "localhost";
+  return url.protocol === "https:";
 }
 
 export function verifySameOrigin(request, url) {
@@ -275,6 +279,27 @@ export function checkRateLimit(key, maxRequests, windowMs) {
   return true;
 }
 
+function cacheSessionLocally(sessionId, session) {
+  if (sessionCache.size >= 500) {
+    const firstKey = sessionCache.keys().next().value;
+    if (firstKey !== undefined) sessionCache.delete(firstKey);
+  }
+  sessionCache.set(sessionId, {
+    session,
+    cachedAt: Date.now(),
+  });
+}
+
+function getCachedSession(sessionId) {
+  const cached = sessionCache.get(sessionId);
+  if (!cached) return null;
+  if (Date.now() - cached.cachedAt > SESSION_CACHE_TTL_MS) {
+    sessionCache.delete(sessionId);
+    return null;
+  }
+  return cached.session;
+}
+
 async function encryptJson(value, secret) {
   const key = await importAesKey(secret);
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -310,6 +335,24 @@ async function decryptSession(payload, secret) {
     return null;
   }
   return parsed;
+}
+
+async function readSessionFromKv(sessionId, discordEnv) {
+  const stored = await discordEnv.kv.get(sessionId);
+  if (!stored) {
+    sessionCache.delete(sessionId);
+    return null;
+  }
+
+  const kvSession = await decryptSession(stored, discordEnv.sessionSecret);
+  if (!kvSession) return null;
+
+  const local = getCachedSession(sessionId);
+  if (local && (local.updated_at || 0) > (kvSession.updated_at || 0)) {
+    return local;
+  }
+
+  return kvSession;
 }
 
 export async function saveOAuthState(state, payload, discordEnv) {
@@ -359,6 +402,13 @@ export async function getDiscordStatus(cookies, platform, url) {
     return { configured: true, connected: false, user: null };
   }
 
+  await setSessionCookie(
+    cookies,
+    entry.sessionId,
+    discordEnv.sessionSecret,
+    url,
+  );
+
   return {
     configured: true,
     connected: true,
@@ -373,20 +423,23 @@ export async function getSession(cookies, discordEnv) {
   );
   if (!sessionId) return null;
 
-  const stored = await discordEnv.kv.get(sessionId);
-  if (!stored) return null;
-
-  const session = await decryptSession(stored, discordEnv.sessionSecret);
+  const session = await readSessionFromKv(sessionId, discordEnv);
   if (!session) return null;
 
   return { sessionId, session };
 }
 
 export async function saveSession(sessionId, session, discordEnv) {
-  const encrypted = await encryptJson(session, discordEnv.sessionSecret);
+  const stamped = {
+    ...session,
+    updated_at: Date.now(),
+  };
+  cacheSessionLocally(sessionId, stamped);
+  const encrypted = await encryptJson(stamped, discordEnv.sessionSecret);
   await discordEnv.kv.put(sessionId, encrypted, {
     expirationTtl: SESSION_TTL_SECONDS,
   });
+  return stamped;
 }
 
 export async function setSessionCookie(cookies, sessionId, secret, url) {
@@ -407,6 +460,7 @@ export async function clearSession(cookies, discordEnv, url) {
       discordEnv.sessionSecret,
     );
     if (sessionId) {
+      sessionCache.delete(sessionId);
       await discordEnv.kv.delete(sessionId).catch(() => {});
     }
   }
@@ -418,8 +472,10 @@ export async function clearSession(cookies, discordEnv, url) {
   });
 }
 
-export async function refreshDiscordToken(session, discordEnv) {
-  if (!session.refresh_token) return null;
+async function requestTokenRefresh(session, discordEnv) {
+  if (!session.refresh_token) {
+    return { ok: false, permanent: true };
+  }
 
   const body = new URLSearchParams({
     client_id: discordEnv.clientId,
@@ -434,20 +490,81 @@ export async function refreshDiscordToken(session, discordEnv) {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body,
     });
-    if (!res.ok) return null;
+
+    if (!res.ok) {
+      let errorCode = "";
+      try {
+        const errData = await res.json();
+        errorCode = errData?.error || "";
+      } catch {}
+
+      const permanent =
+        (res.status === 400 || res.status === 401) &&
+        errorCode === "invalid_grant";
+
+      return { ok: false, permanent };
+    }
 
     const data = await res.json();
-    if (!data?.access_token) return null;
+    if (!data?.access_token) {
+      return { ok: false, permanent: false };
+    }
 
     return {
-      ...session,
-      access_token: data.access_token,
-      refresh_token: data.refresh_token || session.refresh_token,
-      expires_at: Date.now() + (data.expires_in ?? 604800) * 1000,
+      ok: true,
+      session: {
+        ...session,
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || session.refresh_token,
+        expires_at: Date.now() + (data.expires_in ?? 604800) * 1000,
+      },
     };
   } catch {
-    return null;
+    return { ok: false, permanent: false };
   }
+}
+
+export async function refreshDiscordToken(session, discordEnv) {
+  const result = await requestTokenRefresh(session, discordEnv);
+  return result.ok ? result.session : null;
+}
+
+export async function refreshSession(sessionId, session, discordEnv) {
+  const existing = inFlightRefreshes.get(sessionId);
+  if (existing) return existing;
+
+  const promise = (async () => {
+    const result = await requestTokenRefresh(session, discordEnv);
+    if (result.ok) {
+      const saved = await saveSession(sessionId, result.session, discordEnv);
+      return { ok: true, session: saved };
+    }
+
+    if (!result.permanent) {
+      return { ok: false, permanent: false };
+    }
+
+    for (const delay of [0, 300]) {
+      if (delay > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+      const latest = await readSessionFromKv(sessionId, discordEnv);
+      if (
+        latest &&
+        (latest.refresh_token !== session.refresh_token ||
+          latest.expires_at > session.expires_at)
+      ) {
+        return { ok: true, session: latest };
+      }
+    }
+
+    return { ok: false, permanent: true };
+  })().finally(() => {
+    inFlightRefreshes.delete(sessionId);
+  });
+
+  inFlightRefreshes.set(sessionId, promise);
+  return promise;
 }
 
 export function needsTokenRefresh(session) {
