@@ -58,6 +58,8 @@ function updateUIText() {
   for (const b of document.querySelectorAll('#title .native')) b.textContent = t['title_' + b.dataset.act] || '';
   const sub = $('subtitle');
   if (sub) sub.textContent = SUBS[SET.lang] || SUBS.ch;
+  const logo = $('logo');
+  if (logo) logo.src = SET.lang === 'en' ? 'ui/logo_en.webp' : 'ui/logo.webp';
 }
 
 const S = {
