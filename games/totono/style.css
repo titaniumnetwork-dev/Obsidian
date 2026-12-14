@@ -90,3 +90,13 @@ input[type=range] { width: 200px; accent-color: #141414; }
 }
 
 @media (max-height: 430px) { .note { display: none; } }
+
+#choices { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; background: rgba(0,0,0,.35); }
+#choices[hidden] { display: none; }
+#choiceList { display: flex; flex-direction: column; gap: 12px; }
+#choiceList button {
+  background: rgba(247,245,240,.94); border: 3px solid #141414; color: #141414;
+  padding: 13px 26px; font: inherit; font-size: clamp(15px, 2vw, 19px);
+  cursor: pointer; min-width: 260px; text-align: center;
+}
+#choiceList button:hover { background: #141414; color: #f7f5f0; }

@@ -138,6 +138,20 @@ function setMusic(name) {
 }
 function applyVolume() { if (S.bgm) S.bgm.volume = SET.bgm; if (S.voice) S.voice.volume = SET.voice; }
 
+function showChoice(options) {
+  const box = $('choices'), list = $('choiceList');
+  list.innerHTML = '';
+  for (const [text, target] of options) {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.onclick = () => { box.hidden = true; jumpTo(target, 1); };
+    list.appendChild(b);
+  }
+  box.hidden = false;
+  save();
+  clearTimeout(S.autoTimer);
+}
+
 function apply(e) {
   switch (e[0]) {
     case 'bg': if (e[1]) setBg(e[1]); break;
@@ -216,6 +230,7 @@ function goNextScene() {
     while (sc && S.ei < sc.events.length) {
       const e = sc.events[S.ei++];
       if (e[0] === 'text') { S.sceneId = sc.id; S.textIndex += 1; showText(e); shown = true; break; }
+      if (e[0] === 'choice') { S.sceneId = sc.id; showChoice(e[1]); shown = true; break; }
       apply(e);
     }
     $('fade').classList.remove('on');
@@ -238,9 +253,11 @@ function jumpTo(sceneId, textIndex) {
   while (S.ei < sc.events.length) {
     const e = sc.events[S.ei++];
     if (e[0] === 'text') { count += 1; last = e; if (count >= textIndex) break; }
+    else if (e[0] === 'choice') { last = e; break; }
     else apply(e);
   }
   S.sceneId = sc.id; S.textIndex = Math.max(1, count);
+  if (last && last[0] === 'choice') { showChoice(last[1]); return; }
   if (last) showText(last, true); else next();
 }
 

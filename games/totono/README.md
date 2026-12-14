@@ -34,8 +34,10 @@ assets (about 317 MB) live in the files bucket, not in this repository.
 
 ## Known limitations
 
-- Playback is linear; scene choices are not interpreted yet, so branches are
-  visited in file-name order.
+- 91 choice points are extracted from the scene bytecode (`SetChoiceN` /
+  `WaitChoiceN` / `GameName` targets) and rendered as a choice panel; picking an
+  option jumps to its target scene. The operator stream itself is not fully
+  decoded, so the extractor uses the order of string constants per function.
 - All three script files now cover all 672 scenes: scenes without a `lang/en`
   or `lang/ch` entry fall back to the Japanese text from the scene bytecode.
 - Scenes with no dialogue (pure staging scripts) are skipped automatically.
