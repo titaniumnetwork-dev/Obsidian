@@ -63,7 +63,7 @@ function updateUIText() {
 const S = {
   data: null, cache: {}, si: 0, ei: 0, sceneId: '', textIndex: 0,
   bg: '', char: '', music: '', auto: false, typing: false,
-  timer: null, autoTimer: null, voice: null, bgm: null, text: '',
+  timer: null, autoTimer: null, voice: null, bgm: null, text: '', ended: false,
 };
 let HISTORY = [];
 
@@ -205,7 +205,7 @@ function next() {
 }
 
 function goNextScene() {
-  if (S.si + 1 >= S.data.scenes.length) { $('end').hidden = false; return; }
+  if (S.si + 1 >= S.data.scenes.length) { S.ended = true; $('end').hidden = false; updateTitleBg(); return; }
   $('fade').classList.add('on');
   setTimeout(() => {
     S.si += 1; S.ei = 0; S.textIndex = 0;
@@ -240,11 +240,28 @@ function jumpTo(sceneId, textIndex) {
   if (last) showText(last, true); else next();
 }
 
+function updateTitleBg() {
+  const tbg = $('tbg');
+  if (!tbg) return;
+  let tag = '1';
+  if (S.ended) tag = '9';
+  else {
+    const sv = loadSave();
+    if (sv && S.data) {
+      const idx = S.data.scenes.findIndex((s) => s.id === sv.sceneId);
+      const p = idx < 0 ? 0 : idx / Math.max(1, S.data.scenes.length - 1);
+      tag = p > 0.85 ? '9' : p > 0.55 ? '3' : p > 0.25 ? '2' : '1';
+    }
+  }
+  tbg.src = `ui/title_bg_${tag}.webp`;
+}
+
 function enterGame() {
   $('title').hidden = true; $('end').hidden = true;
   boxEl.hidden = false; $('hud').hidden = false;
 }
 function start(saveData) {
+  S.ended = false;
   enterGame();
   if (saveData) jumpTo(saveData.sceneId, saveData.textIndex);
   else { S.si = 0; S.ei = 0; S.textIndex = 0; S.sceneId = ''; HISTORY = []; resetStage(); next(); }
@@ -306,7 +323,7 @@ function wireSettings() {
   $('bgmVol').oninput = (e) => { SET.bgm = Number(e.target.value); saveSettings(); applyVolume(); };
   $('voiceVol').oninput = (e) => { SET.voice = Number(e.target.value); saveSettings(); applyVolume(); };
   $('closeSettings').onclick = closeSettings;
-  $('toTitle').onclick = () => { closeSettings(); $('title').hidden = false; $('hud').hidden = true; boxEl.hidden = true; };
+  $('toTitle').onclick = () => { closeSettings(); $('title').hidden = false; $('hud').hidden = true; boxEl.hidden = true; updateTitleBg(); };
   $('clearSave').onclick = () => {
     try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(QUICK_KEY); } catch (e) {}
     updateTitleButtons(); toast(T('cleared'));
@@ -363,4 +380,5 @@ $('title').addEventListener('click', (e) => {
   await loadStory(SET.lang);
   syncSettingsUI();
   updateUIText();
+  updateTitleBg();
 })();
