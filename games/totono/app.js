@@ -50,6 +50,8 @@ function updateUIText() {
   }
   for (const b of document.querySelectorAll('#hud [data-act]')) b.textContent = t['hud_' + b.dataset.act] || '';
   for (const b of document.querySelectorAll('#title .native')) b.textContent = t['title_' + b.dataset.act] || '';
+  const sub = $('subtitle');
+  if (sub) sub.textContent = SUBS[SET.lang] || SUBS.ch;
 }
 
 const S = {
@@ -270,6 +272,8 @@ function syncSettingsUI() {
   for (const b of $('speedSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === SET.textSpeed);
   for (const b of $('autoSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === SET.autoSpeed);
   $('bgmVol').value = SET.bgm; $('voiceVol').value = SET.voice;
+  const sub = $('subtitle');
+  if (sub) sub.textContent = SUBS[SET.lang] || SUBS.ch;
   updateTitleButtons();
 }
 

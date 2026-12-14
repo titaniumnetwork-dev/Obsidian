@@ -36,15 +36,16 @@ body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-s
 #title { position: fixed; inset: 0; z-index: 10; background: #000; }
 #title[hidden] { display: none; }
 #tbg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.tinner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6vh; }
-#logo { width: min(300px, 42vw); filter: drop-shadow(0 4px 18px rgba(0,0,0,.55)); }
-.tmenu { display: flex; flex-direction: column; gap: 14px; align-items: center; }
-.native { background: none; border: 0; padding: 6px 10px; cursor: pointer; color: #fff; font: inherit; font-size: clamp(16px, 2.4vw, 22px); letter-spacing: .14em; text-shadow: 0 2px 12px rgba(0,0,0,.65); }
+.tinner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(3vh, 16px); padding: 0 12px; }
+#logo { width: auto; max-width: min(300px, 40vw); max-height: 38vh; filter: drop-shadow(0 4px 18px rgba(0,0,0,.55)); }
+.tmenu { display: flex; flex-direction: column; gap: min(1.5vh, 8px); align-items: center; }
+.native { background: none; border: 0; padding: 3px 8px; cursor: pointer; color: #fff; font: inherit; font-size: clamp(12px, 1.8vw, 18px); line-height: 1.35; letter-spacing: .12em; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
 .native::before { content: '— '; opacity: .8; }
 .native:hover { color: #f0c27a; }
 
 .native.disabled { opacity: .3; }
-.note { position: absolute; bottom: 18px; color: #f2eee8cc; font-size: 12px; letter-spacing: .08em; text-shadow: 0 1px 6px #000; }
+.sub { color: #f2eee8cc; font-size: 12px; letter-spacing: .2em; margin: 0; text-shadow: 0 1px 6px #000; }
+.note { position: absolute; bottom: max(12px, 2vh); color: #f2eee8cc; font-size: 12px; letter-spacing: .08em; text-shadow: 0 1px 6px #000; }
 
 #settings { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(0,0,0,.55); }
 #settings[hidden] { display: none; }
@@ -87,3 +88,5 @@ input[type=range] { width: 200px; accent-color: #141414; }
   input[type=range] { width: 100%; }
   .note { font-size: 10px; }
 }
+
+@media (max-height: 430px) { .note { display: none; } }
