@@ -7,7 +7,13 @@ const SPEED_MS = { slow: 38, normal: 16, fast: 6, instant: 0 };
 const AUTO_MS = { slow: 2400, normal: 1300, fast: 700 };
 const SUBS = { ch: 'A Love Story · 浏览器移植版', en: 'A Love Story · browser port', ja: 'A Love Story · ブラウザ移植版' };
 
-const SET = { lang: 'ch', textSpeed: 'normal', autoSpeed: 'normal', bgm: 0.32, voice: 1.0 };
+function sysLang() {
+  const l = (navigator.language || 'en').toLowerCase();
+  if (l.startsWith('zh')) return 'ch';
+  if (l.startsWith('ja')) return 'ja';
+  return 'en';
+}
+const SET = { lang: sysLang(), textSpeed: 'normal', autoSpeed: 'normal', bgm: 0.32, voice: 1.0 };
 const I18N = {
   ch: {
     hud_bklog: '回想', hud_config: '设定', hud_qsave: '快速保存', hud_qload: '快速读取',
