@@ -59,7 +59,7 @@ function updateUIText() {
   const sub = $('subtitle');
   if (sub) sub.textContent = SUBS[SET.lang] || SUBS.ch;
   const logo = $('logo');
-  if (logo) logo.src = SET.lang === 'en' ? 'ui/logo_en.webp' : 'ui/logo.webp';
+  if (logo) logo.src = SET.lang === 'en' ? 'ui/logo_en.webp' : SET.lang === 'ja' ? 'ui/logo_ja.webp' : 'ui/logo.webp';
 }
 
 const S = {
@@ -379,6 +379,8 @@ $('title').addEventListener('click', (e) => {
 
 (async function boot() {
   loadSettings(); wireSettings();
+  const qp = new URLSearchParams(location.search).get('lang');
+  if (qp && ['ch', 'en', 'ja'].includes(qp)) SET.lang = qp;
   await loadStory(SET.lang);
   syncSettingsUI();
   updateUIText();
