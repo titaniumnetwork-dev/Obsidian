@@ -26,6 +26,7 @@ assets (about 317 MB) live in the files bucket, not in this repository.
     assets/html/<game-id>/1/img/{bg,char}/*.webp
     assets/html/<game-id>/1/voice/<...>.ogg
     assets/html/<game-id>/1/bgm/*.ogg
+    assets/html/<game-id>/1/ui/*.webp
     assets/assets/<game-id>/icon.webp
     assets/assets/<game-id>/cover.webp
 

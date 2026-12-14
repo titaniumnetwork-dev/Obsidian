@@ -2,34 +2,49 @@ const $ = (id) => document.getElementById(id);
 const enc = encodeURIComponent;
 const SET_KEY = 'totono.settings';
 const SAVE_KEY = 'totono';
+const QUICK_KEY = 'totono.quick';
 const SPEED_MS = { slow: 38, normal: 16, fast: 6, instant: 0 };
 const AUTO_MS = { slow: 2400, normal: 1300, fast: 700 };
-const SUBS = {
-  ch: 'A Love Story · 浏览器移植版',
-  en: 'A Love Story · browser port',
-  ja: 'A Love Story · ブラウザ移植版',
-};
+const SUBS = { ch: 'A Love Story · 浏览器移植版', en: 'A Love Story · browser port', ja: 'A Love Story · ブラウザ移植版' };
 
 const SET = { lang: 'ch', textSpeed: 'normal', autoSpeed: 'normal', bgm: 0.32, voice: 1.0 };
 const S = {
   data: null, cache: {}, si: 0, ei: 0, sceneId: '', textIndex: 0,
   bg: '', char: '', music: '', auto: false, typing: false,
-  timer: null, autoTimer: null, voice: null, bgm: null,
+  timer: null, autoTimer: null, voice: null, bgm: null, text: '',
 };
+let HISTORY = [];
 
 const bgEl = $('bg'), charEl = $('char'), nameEl = $('name'), textEl = $('text'), boxEl = $('textbox'), hintEl = $('hint');
 const inGame = () => $('title').hidden === true;
+const anyOverlay = () => $('settings').hidden === false || $('backlog').hidden === false;
 
 function imgUrl(kind, name) { return `img/${kind}/${enc(name)}.webp`; }
 
 function loadSettings() {
+  try { const s = JSON.parse(localStorage.getItem(SET_KEY) || 'null'); if (s && typeof s === 'object') Object.assign(SET, s); } catch (e) {}
+}
+function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) {} }
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ sceneId: S.sceneId, textIndex: S.textIndex })); } catch (e) {} }
+function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
+function quickSave() { try { localStorage.setItem(QUICK_KEY, JSON.stringify({ sceneId: S.sceneId, textIndex: S.textIndex })); } catch (e) {} toast('快速保存完成'); }
+function quickLoad() {
   try {
-    const s = JSON.parse(localStorage.getItem(SET_KEY) || 'null');
-    if (s && typeof s === 'object') Object.assign(SET, s);
+    const s = JSON.parse(localStorage.getItem(QUICK_KEY) || 'null');
+    if (!s) return toast('没有快速存档');
+    if (!inGame()) { $('title').hidden = true; boxEl.hidden = false; $('hud').hidden = false; }
+    jumpTo(s.sceneId, s.textIndex);
   } catch (e) {}
 }
-function saveSettings() {
-  try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) {}
+
+let toastTimer = null;
+function toast(msg) {
+  let t = $('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#f7f5f0;color:#141414;border:2px solid #141414;padding:6px 14px;font-size:13px;z-index:40';
+  t.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), 1400);
 }
 
 async function loadStory(lang) {
@@ -37,8 +52,7 @@ async function loadStory(lang) {
   const r = await fetch(`story.${lang}.json`);
   if (!r.ok) throw new Error('story missing');
   const d = await r.json();
-  S.cache[lang] = d;
-  S.data = d;
+  S.cache[lang] = d; S.data = d;
 }
 
 function setBg(name) {
@@ -68,10 +82,7 @@ function setMusic(name) {
   a.play().catch(() => {});
   S.bgm = a;
 }
-function applyVolume() {
-  if (S.bgm) S.bgm.volume = SET.bgm;
-  if (S.voice) S.voice.volume = SET.voice;
-}
+function applyVolume() { if (S.bgm) S.bgm.volume = SET.bgm; if (S.voice) S.voice.volume = SET.voice; }
 
 function apply(e) {
   switch (e[0]) {
@@ -88,6 +99,7 @@ function showText(e, replay) {
   nameEl.textContent = name;
   textEl.textContent = '';
   hintEl.style.visibility = 'hidden';
+  if (!replay) { HISTORY.push({ name, text }); if (HISTORY.length > 200) HISTORY.shift(); }
   S.typing = true;
   clearInterval(S.timer);
   const ms = SPEED_MS[SET.textSpeed] ?? 16;
@@ -95,8 +107,7 @@ function showText(e, replay) {
   else {
     let i = 0;
     S.timer = setInterval(() => {
-      i += 1;
-      textEl.textContent = text.slice(0, i);
+      i += 1; textEl.textContent = text.slice(0, i);
       if (i >= text.length) finishTyping(text);
     }, ms);
   }
@@ -104,8 +115,6 @@ function showText(e, replay) {
     save();
     if (voice) playVoice(voice);
     else if (S.auto) scheduleAuto(text.length * 45 + AUTO_MS[SET.autoSpeed] * 0.4);
-  } else if (voice) {
-    // keep silent when restoring
   }
 }
 
@@ -137,10 +146,7 @@ function next() {
   if (!sc) return;
   while (S.ei < sc.events.length) {
     const e = sc.events[S.ei++];
-    if (e[0] === 'text') {
-      S.sceneId = sc.id; S.textIndex += 1;
-      showText(e); return;
-    }
+    if (e[0] === 'text') { S.sceneId = sc.id; S.textIndex += 1; showText(e); return; }
     apply(e);
   }
   goNextScene();
@@ -159,13 +165,6 @@ function goNextScene() {
     }
     $('fade').classList.remove('on');
   }, 320);
-}
-
-function save() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ sceneId: S.sceneId, textIndex: S.textIndex })); } catch (e) {}
-}
-function loadSave() {
-  try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; }
 }
 
 function resetStage() {
@@ -189,38 +188,53 @@ function jumpTo(sceneId, textIndex) {
   if (last) showText(last, true); else next();
 }
 
-function start(save) {
-  $('title').hidden = true;
-  $('end').hidden = true;
-  boxEl.hidden = false;
-  if (save) jumpTo(save.sceneId, save.textIndex);
-  else { S.si = 0; S.ei = 0; S.textIndex = 0; S.sceneId = ''; resetStage(); next(); }
+function enterGame() {
+  $('title').hidden = true; $('end').hidden = true;
+  boxEl.hidden = false; $('hud').hidden = false;
+}
+function start(saveData) {
+  enterGame();
+  if (saveData) jumpTo(saveData.sceneId, saveData.textIndex);
+  else { S.si = 0; S.ei = 0; S.textIndex = 0; S.sceneId = ''; HISTORY = []; resetStage(); next(); }
 }
 
 function toggleAuto() {
   S.auto = !S.auto;
-  $('auto').classList.toggle('on', S.auto);
+  const b = document.querySelector('#hud [data-act="hskip"]');
+  if (b) b.classList.toggle('on', S.auto);
   if (S.auto && !S.typing) scheduleAuto(AUTO_MS[SET.autoSpeed]);
 }
 
-function openSettings() {
-  clearTimeout(S.autoTimer);
-  $('settings').hidden = false;
-  syncSettingsUI();
+function openSettings() { clearTimeout(S.autoTimer); $('settings').hidden = false; syncSettingsUI(); }
+function closeSettings() { $('settings').hidden = true; if (S.auto && !S.typing) scheduleAuto(AUTO_MS[SET.autoSpeed]); }
+
+function openBacklog() {
+  const list = $('blogList'); list.innerHTML = '';
+  for (const h of HISTORY.slice(-120)) {
+    const d = document.createElement('div');
+    if (h.name) { const w = document.createElement('span'); w.className = 'who'; w.textContent = h.name; d.appendChild(w); }
+    const t = document.createElement('span'); t.textContent = h.text; d.appendChild(t);
+    list.appendChild(d);
+  }
+  $('backlog').hidden = false;
+  list.scrollTop = list.scrollHeight;
 }
-function closeSettings() {
-  $('settings').hidden = true;
-  if (S.auto && !S.typing) scheduleAuto(AUTO_MS[SET.autoSpeed]);
-}
+function closeBacklog() { $('backlog').hidden = true; }
 
 function syncSettingsUI() {
   for (const b of $('langSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.lang === SET.lang);
   for (const b of $('speedSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === SET.textSpeed);
   for (const b of $('autoSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === SET.autoSpeed);
-  $('bgmVol').value = SET.bgm;
-  $('voiceVol').value = SET.voice;
-  $('continue').disabled = !loadSave();
-  $('subtitle').textContent = SUBS[SET.lang] || SUBS.ch;
+  $('bgmVol').value = SET.bgm; $('voiceVol').value = SET.voice;
+  updateTitleButtons();
+}
+
+function updateTitleButtons() {
+  const loadBtn = document.querySelector('#title .native[data-act="load"]');
+  const img = loadBtn && loadBtn.querySelector('img');
+  const has = !!loadSave();
+  if (img) img.classList.toggle('ro', !has);
+  if (loadBtn) loadBtn.classList.toggle('disabled', !has);
 }
 
 async function setLang(lang) {
@@ -230,65 +244,71 @@ async function setLang(lang) {
   const fallbackSi = S.si;
   await loadStory(lang);
   if (!active) return;
-  if (S.data.scenes.some((s) => s.id === S.sceneId)) {
-    jumpTo(S.sceneId, S.textIndex);
-  } else {
-    S.si = Math.min(fallbackSi, S.data.scenes.length - 1);
-    S.ei = 0; S.textIndex = 0; resetStage(); next();
-  }
+  if (S.data.scenes.some((s) => s.id === S.sceneId)) jumpTo(S.sceneId, S.textIndex);
+  else { S.si = Math.min(fallbackSi, S.data.scenes.length - 1); S.ei = 0; S.textIndex = 0; resetStage(); next(); }
 }
 
 function wireSettings() {
-  $('langSeg').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    setLang(b.dataset.lang).catch(() => {});
-  });
-  $('speedSeg').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    SET.textSpeed = b.dataset.v; saveSettings(); syncSettingsUI();
-  });
-  $('autoSeg').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    SET.autoSpeed = b.dataset.v; saveSettings(); syncSettingsUI();
-  });
+  $('langSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setLang(b.dataset.lang).catch(() => {}); });
+  $('speedSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { SET.textSpeed = b.dataset.v; saveSettings(); syncSettingsUI(); } });
+  $('autoSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { SET.autoSpeed = b.dataset.v; saveSettings(); syncSettingsUI(); } });
   $('bgmVol').oninput = (e) => { SET.bgm = Number(e.target.value); saveSettings(); applyVolume(); };
   $('voiceVol').oninput = (e) => { SET.voice = Number(e.target.value); saveSettings(); applyVolume(); };
   $('closeSettings').onclick = closeSettings;
+  $('toTitle').onclick = () => { closeSettings(); $('title').hidden = false; $('hud').hidden = true; boxEl.hidden = true; };
   $('clearSave').onclick = () => {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-    $('continue').disabled = true;
-    $('clearSave').textContent = '已清除';
-    setTimeout(() => { $('clearSave').textContent = '清除存档'; }, 1200);
+    try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(QUICK_KEY); } catch (e) {}
+    updateTitleButtons(); toast('已清除存档');
   };
+  $('closeBacklog').onclick = closeBacklog;
 }
 
 document.body.addEventListener('click', (e) => {
-  if (!inGame()) return;
-  if ($('settings').hidden === false) return;
+  if (!inGame() || anyOverlay()) return;
   if (e.target.closest('#hud')) return;
   next();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if ($('settings').hidden === false) closeSettings(); return; }
+  if (e.key === 'Escape') {
+    if ($('settings').hidden === false) closeSettings();
+    else if ($('backlog').hidden === false) closeBacklog();
+    else if (inGame() || !$('title').hidden) openSettings();
+    return;
+  }
   if (e.key === 'a' || e.key === 'A') { toggleAuto(); return; }
   if (e.key === 'f' || e.key === 'F') { document.documentElement.requestFullscreen?.().catch(() => {}); return; }
   if ([' ', 'Enter', 'ArrowRight'].includes(e.key)) {
     e.preventDefault();
-    if (!inGame() || $('settings').hidden === false) return;
+    if (!inGame() || anyOverlay()) return;
     next();
   }
 });
-$('auto').onclick = (e) => { e.stopPropagation(); toggleAuto(); };
-$('gear').onclick = (e) => { e.stopPropagation(); openSettings(); };
-$('fs').onclick = (e) => { e.stopPropagation(); document.documentElement.requestFullscreen?.().catch(() => {}); };
-$('menu').onclick = (e) => { e.stopPropagation(); $('title').hidden = false; $('settings').hidden = true; };
-$('titleSettings').onclick = (e) => { e.stopPropagation(); openSettings(); };
+
+$('hud').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  e.stopPropagation();
+  switch (b.dataset.act) {
+    case 'config': openSettings(); break;
+    case 'bklog': openBacklog(); break;
+    case 'qsave': quickSave(); break;
+    case 'qload': quickLoad(); break;
+    case 'hide': boxEl.hidden = !boxEl.hidden; break;
+    case 'hskip': toggleAuto(); break;
+    case 'flscr': document.documentElement.requestFullscreen?.().catch(() => {}); break;
+  }
+});
+
+$('title').addEventListener('click', (e) => {
+  const b = e.target.closest('.native'); if (!b) return;
+  switch (b.dataset.act) {
+    case 'start': start(null); break;
+    case 'load': { const s = loadSave(); if (s) start(s); else toast('没有存档'); break; }
+    case 'config': openSettings(); break;
+  }
+});
 
 (async function boot() {
-  loadSettings();
-  wireSettings();
+  loadSettings(); wireSettings();
   await loadStory(SET.lang);
   syncSettingsUI();
-  $('continue').onclick = (e) => { e.stopPropagation(); start(loadSave()); };
-  $('newgame').onclick = (e) => { e.stopPropagation(); start(null); };
 })();

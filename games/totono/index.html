@@ -17,22 +17,25 @@
   <div id="text"></div>
   <div id="hint">▼</div>
 </div>
-<div id="hud">
-  <button id="auto" title="自动播放 (A)">A</button>
-  <button id="gear" title="设置">⚙</button>
-  <button id="fs" title="全屏 (F)">⛶</button>
-  <button id="menu" title="标题画面">☰</button>
+<div id="hud" hidden>
+  <button data-act="bklog" title="回想"><img src="ui/m_bklog_no.webp" alt="回想"></button>
+  <button data-act="config" title="设置"><img src="ui/m_config_no.webp" alt="设置"></button>
+  <button data-act="qsave" title="快速保存"><img src="ui/m_qsave_no.webp" alt="保存"></button>
+  <button data-act="qload" title="快速读取"><img src="ui/m_qload_no.webp" alt="读取"></button>
+  <button data-act="hide" title="隐藏文字"><img src="ui/m_msghid_no.webp" alt="隐藏"></button>
+  <button data-act="hskip" title="自动"><img src="ui/m_hskip_no.webp" alt="自动"></button>
+  <button data-act="flscr" title="全屏"><img src="ui/m_flscr_no.webp" alt="全屏"></button>
 </div>
 <div id="title">
-  <div class="tbox">
-    <h1>YOU and ME and HER</h1>
-    <p class="sub" id="subtitle">A Love Story · 浏览器移植版</p>
-    <div class="row">
-      <button id="continue">继续游戏</button>
-      <button id="newgame">从头开始</button>
-      <button id="titleSettings">设置</button>
+  <img id="tbg" src="ui/title_bg.webp" alt="">
+  <div class="tinner">
+    <img id="logo" src="ui/logo.webp" alt="YOU and ME and HER">
+    <div class="tmenu">
+      <button class="native" data-act="start"><img src="ui/start_normal.webp" alt="开始"></button>
+      <button class="native" data-act="load"><img src="ui/load_normal.webp" alt="继续"></button>
+      <button class="native" data-act="config"><img src="ui/config_normal.webp" alt="设置"></button>
     </div>
-    <p class="note">点击 / 空格 前进 · A 自动 · F 全屏</p>
+    <p class="note">点击 / 空格 前进 · A 自动 · ESC 设置</p>
   </div>
 </div>
 <div id="settings" hidden>
@@ -51,8 +54,15 @@
     <div class="field"><span>语音</span><input id="voiceVol" type="range" min="0" max="1" step="0.01"></div>
     <div class="row">
       <button id="clearSave">清除存档</button>
+      <button id="toTitle">标题画面</button>
       <button id="closeSettings">关闭</button>
     </div>
+  </div>
+</div>
+<div id="backlog" hidden>
+  <div class="blog">
+    <div class="bhead"><span>回想</span><button id="closeBacklog">关闭</button></div>
+    <div id="blogList"></div>
   </div>
 </div>
 <div id="fade"></div>
