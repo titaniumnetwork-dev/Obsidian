@@ -94,6 +94,9 @@ def scene_events(sid, lang):
         if s in ('C', 'Center'): last_pos = 'C'
         elif s in ('L', 'ML', 'CL'): last_pos = 'L'
         elif s in ('R', 'MR', 'CR'): last_pos = 'R'
+        if re.match(r'^se[^\x00-\x1f]{2,60}$', s) and '=' not in s and s not in ('select', 'setDisused'):
+            while ri < len(anchors) and anchors[ri] < off: ri += 1
+            res_events.append((ri, ['se', s])); continue
         if re.match(r'^cg/(ev|ef|zx|data|mask)/.*\.png$', s):
             while ri < len(anchors) and anchors[ri] < off: ri += 1
             res_events.append((ri, ['cg', s])); continue

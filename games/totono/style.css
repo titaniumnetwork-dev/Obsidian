@@ -116,3 +116,12 @@ input[type=range] { width: 200px; accent-color: #141414; }
 .slot:hover { background: #141414; color: #f7f5f0; }
 .slot b { font-size: 13px; }
 .slot small { opacity: .75; }
+
+#parts { position: absolute; inset: 0; pointer-events: none; }
+.pchar { position: absolute; inset: 0; pointer-events: auto; }
+.pchar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; transition: opacity .18s ease; }
+.p_off { opacity: .9; }
+.p_on { opacity: 0; }
+.pchar:hover .p_on { opacity: 1; }
+.pchar:hover .p_off { opacity: 0; }
+@media (max-width: 620px) { .pchar { height: 46vh; } }

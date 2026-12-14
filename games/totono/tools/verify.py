@@ -44,8 +44,17 @@ for lang in ('ch', 'en', 'ja'):
             elif e[0] == 'music' and not (ROOT / 'bgm' / f'{e[1]}.ogg').exists(): missing_bgm.add(e[1])
             elif e[0] == 'text' and len(e) > 3 and not (ROOT / f'{e[3]}.ogg').exists(): missing_voice.add(e[3])
 missing_video = [v for v in ('op', 't01', 't02', 't03', 't04') if not (ROOT / 'video' / (v + '.mp4')).exists()]
+missing_se = set()
+for lang in ('ch', 'en', 'ja'):
+    d = json.load(open(ROOT / f'story.{lang}.json'))
+    for s in d['scenes']:
+        for e in s['events']:
+            if e[0] == 'se' and not (ROOT / 'se' / f'{e[1]}.ogg').exists(): missing_se.add(e[1])
+missing_parts = [p.name for p in (ROOT / 'ui/parts').glob('*.webp')]
+check(not missing_se, f'missing SE {sorted(missing_se)[:4]}')
+check(len(missing_parts) >= 8, 'parts missing')
 check(not missing_video, f'missing videos {missing_video}')
-report['resources'] = dict(missing_video=missing_video, missing_images=sorted(missing_img), missing_cg=len(missing_cg), missing_bgm=sorted(missing_bgm), missing_voices=len(missing_voice))
+report['resources'] = dict(missing_video=missing_video, missing_se=len(missing_se), parts=len(missing_parts), missing_images=sorted(missing_img), missing_cg=len(missing_cg), missing_bgm=sorted(missing_bgm), missing_voices=len(missing_voice))
 check(not missing_cg, f'missing CGs {sorted(missing_cg)[:3]}')
 check(not bad_pos, f'bad char positions {sorted(bad_pos)[:3]}')
 check(len(missing_img) <= 1, f'missing images {sorted(missing_img)}')

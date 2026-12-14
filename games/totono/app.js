@@ -166,8 +166,16 @@ function showChoice(options) {
   clearTimeout(S.autoTimer);
 }
 
+function playSe(name) {
+  if (!name) return;
+  const a = new Audio('se/' + enc(name) + '.ogg');
+  a.volume = Math.min(1, SET.voice);
+  a.play().catch(() => {});
+}
+
 function apply(e) {
   switch (e[0]) {
+    case 'se': playSe(e[1]); break;
     case 'bg': if (e[1]) setBg(e[1]); break;
     case 'cg': if (e[1]) setCg(e[1]); break;
     case 'char': if (e[1]) setChar(e[1], e[2]); break;
@@ -292,6 +300,8 @@ function updateTitleBg() {
   }
   const tmap = { '1': 't01', '2': 't02', '3': 't03', '9': 't04' };
   const src = `video/${tmap[tag]}.mp4`;
+  updateParts(tag);
+  playTitleBgm();
   if (tbg.getAttribute('src') !== src) {
     tbg.poster = `ui/title_bg_${tag}.webp`;
     tbg.src = src;
@@ -299,7 +309,46 @@ function updateTitleBg() {
   tbg.play().catch(() => {});
 }
 
+function setPartImg(img, ch, kind, tag) {
+  const order = kind === 'on'
+    ? [tag, '3', '9', '1']
+    : (tag === '9' ? ['9', '3', '2', '1'] : tag === '3' ? ['3', '2', '1'] : tag === '2' ? ['2', '1'] : ['1', '2']);
+  let i = 0;
+  img.onerror = () => {
+    if (i >= order.length) { img.style.visibility = 'hidden'; return; }
+    img.src = `ui/parts/${ch}_${kind}_${order[i++]}.webp`;
+  };
+  img.style.visibility = '';
+  img.src = `ui/parts/${ch}_${kind}_${order[i++]}.webp`;
+}
+function updateParts(tag) {
+  const box = $('parts');
+  if (!box) return;
+  for (const pc of box.querySelectorAll('.pchar')) {
+    const ch = pc.dataset.ch;
+    const off = pc.querySelector('.p_off'), on = pc.querySelector('.p_on');
+    if (ch === 'neko') {
+      const norder = tag === '9' ? ['9', '3', '2', '1'] : [tag, '1', '2'];
+      let j = 0;
+      off.onerror = () => { if (j < norder.length) off.src = `ui/parts/neko_${norder[j++]}.webp`; };
+      off.src = `ui/parts/neko_${norder[j++]}.webp`;
+      continue;
+    }
+    setPartImg(off, ch, 'off', tag);
+    if (on) setPartImg(on, ch, 'on', tag);
+  }
+}
+function playTitleBgm() {
+  if (!S.titleBgm) {
+    const a = new Audio('bgm/bgm27.ogg');
+    a.loop = true; a.volume = SET.bgm;
+    S.titleBgm = a;
+  }
+  S.titleBgm.volume = SET.bgm;
+  S.titleBgm.play().catch(() => {});
+}
 function enterGame() {
+  if (S.titleBgm) { S.titleBgm.pause(); S.titleBgm = null; }
   $('title').hidden = true; $('end').hidden = true;
   boxEl.hidden = false; $('hud').hidden = false;
 }

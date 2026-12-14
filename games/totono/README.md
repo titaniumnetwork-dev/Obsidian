@@ -18,7 +18,9 @@ assets (about 317 MB) live in the files bucket, not in this repository.
   layer 1 of 1..3). Event CGs (`cg/ev|ef|zx|data|mask`) are extracted as their
   own events and rendered on a separate layer. Sprite positions (`C`/`L`/`R`)
   come from the position tokens in the scene constants. Voice lines and BGM
-  stay OGG. The title loops the original title movies (`mv_t01..t04`, mapped to
+  stay OGG. Short sound effects (`se...`) are extracted as events and played on
+  a separate channel. The title screen overlays the original `parts/` props
+  (Aoi's phone, the cat) and plays `bgm27` like the original. The title loops the original title movies (`mv_t01..t04`, mapped to
   the four sky variants) and the OP (`mv_op.wmv`) is transcoded to H.264 MP4.
 
 ## Deployed layout
