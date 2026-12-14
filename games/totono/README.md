@@ -1,0 +1,42 @@
+# YOU and ME and HER: A Love Story (browser port)
+
+A port of the Nitroplus visual novel to the Obsidian `HTML` game format. This
+folder contains the player and the generated script data; the bulky game
+assets (about 317 MB) live in the files bucket, not in this repository.
+
+## How it was built
+
+- `tools/npk3.py` unpacks the NPK3 archives (`AES-256-CBC` + `zstd`). The
+  Steam key is the second key from OpenMware's `keys.local.txt`.
+- `tools/extract_story.py` walks the Squirrel scene bytecode
+  (`media/script/nut/*.nut`), keeps its string constants in order, and pairs
+  the text with `media/script/lang/ch/*.nut` (the official Chinese script).
+  Output: `story.json`, one event stream per scene:
+  `["bg", name]`, `["char", name]`, `["clear"]`, `["music", name]`,
+  `["text", speaker, line, voice]`.
+- Backgrounds, sprites and CGs are converted to WebP (quality 82, sprite layer
+  1 of 1..3). Voice lines and BGM stay OGG.
+
+## Deployed layout
+
+    assets/html/<game-id>/1/index.html
+    assets/html/<game-id>/1/app.js
+    assets/html/<game-id>/1/style.css
+    assets/html/<game-id>/1/story.json
+    assets/html/<game-id>/1/img/{bg,char}/*.webp
+    assets/html/<game-id>/1/voice/<...>.ogg
+    assets/html/<game-id>/1/bgm/*.ogg
+    assets/assets/<game-id>/icon.webp
+    assets/assets/<game-id>/cover.webp
+
+`/api/catalog` entry: see `catalog-entry.json`.
+
+## Known limitations
+
+- Playback is linear; scene choices are not interpreted yet, so branches are
+  visited in file-name order.
+- 434 of the 6,167 voice lines referenced by the scripts have no matching
+  `.ogg` in `voice.npk` (mostly `c71`, `a72`, `e22`); those lines play silently.
+- Sprite layers 1..3 have the same dimensions; layer 1 is used.
+- The port needs a non-secure-context fallback for `caches` only on plain
+  HTTP LAN origins; HTTPS or localhost works as-is.

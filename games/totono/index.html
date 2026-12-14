@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>YOU and ME and HER</title>
+<link rel="icon" href="icon.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <img id="bg" alt="">
+  <img id="char" alt="">
+</div>
+<div id="textbox" hidden>
+  <div id="name"></div>
+  <div id="text"></div>
+  <div id="hint">▼</div>
+</div>
+<div id="hud">
+  <button id="auto" title="自动播放 (A)">A</button>
+  <button id="fs" title="全屏 (F)">⛶</button>
+  <button id="menu" title="菜单">☰</button>
+</div>
+<div id="title">
+  <div class="tbox">
+    <h1>YOU and ME and HER</h1>
+    <p class="sub">A Love Story · 浏览器移植版</p>
+    <div class="row">
+      <button id="continue">继续游戏</button>
+      <button id="newgame">从头开始</button>
+    </div>
+    <p class="note">点击 / 空格 前进</p>
+  </div>
+</div>
+<div id="fade"></div>
+<div id="end" hidden><h2>END</h2><p>感谢游玩</p></div>
+<script src="app.js"></script>
+</body>
+</html>
