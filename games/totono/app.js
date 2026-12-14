@@ -8,6 +8,50 @@ const AUTO_MS = { slow: 2400, normal: 1300, fast: 700 };
 const SUBS = { ch: 'A Love Story · 浏览器移植版', en: 'A Love Story · browser port', ja: 'A Love Story · ブラウザ移植版' };
 
 const SET = { lang: 'ch', textSpeed: 'normal', autoSpeed: 'normal', bgm: 0.32, voice: 1.0 };
+const I18N = {
+  ch: {
+    hud_bklog: '回想', hud_config: '设定', hud_qsave: '快速保存', hud_qload: '快速读取',
+    hud_hide: '隐藏文字', hud_hskip: '快进', hud_flscr: '全屏',
+    title_start: '开始', title_load: '读取', title_config: '设定',
+    settings: '设置', lang: '语言', textSpeed: '文字速度', autoSpeed: '自动速度',
+    bgm: '音乐', voice: '语音', slow: '慢', normal: '中', fast: '快', instant: '瞬',
+    clearSave: '清除存档', toTitle: '标题画面', close: '关闭', backlog: '回想',
+    note: '点击 / 空格 前进 · A 自动 · ESC 设置', thanks: '感谢游玩',
+    saved: '快速保存完成', noQuick: '没有快速存档', noSave: '没有存档', cleared: '已清除存档',
+  },
+  en: {
+    hud_bklog: 'Backlog', hud_config: 'Config', hud_qsave: 'Quick save', hud_qload: 'Quick load',
+    hud_hide: 'Hide', hud_hskip: 'Auto', hud_flscr: 'Full screen',
+    title_start: 'Start', title_load: 'Continue', title_config: 'Config',
+    settings: 'Settings', lang: 'Language', textSpeed: 'Text speed', autoSpeed: 'Auto speed',
+    bgm: 'Music', voice: 'Voice', slow: 'Slow', normal: 'Normal', fast: 'Fast', instant: 'Instant',
+    clearSave: 'Clear save', toTitle: 'Title screen', close: 'Close', backlog: 'Backlog',
+    note: 'Click / Space to advance · A auto · Esc settings', thanks: 'Thanks for playing',
+    saved: 'Quick saved', noQuick: 'No quick save', noSave: 'No save', cleared: 'Save cleared',
+  },
+  ja: {
+    hud_bklog: '回想', hud_config: '設定', hud_qsave: 'クイックセーブ', hud_qload: 'クイックロード',
+    hud_hide: '文字消し', hud_hskip: 'オート', hud_flscr: 'フルスクリーン',
+    title_start: '開始', title_load: '読み込み', title_config: '設定',
+    settings: '設定', lang: '言語', textSpeed: '文字速度', autoSpeed: 'オート速度',
+    bgm: '音楽', voice: '声', slow: '遅い', normal: '普通', fast: '速い', instant: '瞬時',
+    clearSave: 'セーブ削除', toTitle: 'タイトル画面', close: '閉じる', backlog: '回想',
+    note: 'クリック / スペースで進む · A オート · Esc 設定', thanks: 'プレイありがとう',
+    saved: 'クイックセーブ完了', noQuick: 'クイックセーブがありません', noSave: 'セーブがありません', cleared: 'セーブを削除しました',
+  },
+};
+function T(key) { return (I18N[SET.lang] || I18N.ch)[key] || I18N.ch[key] || ''; }
+function updateUIText() {
+  const t = I18N[SET.lang] || I18N.ch;
+  document.documentElement.lang = SET.lang === 'ch' ? 'zh-CN' : SET.lang;
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    const k = el.dataset.i18n;
+    if (t[k]) el.textContent = t[k];
+  }
+  for (const b of document.querySelectorAll('#hud [data-act]')) b.textContent = t['hud_' + b.dataset.act] || '';
+  for (const b of document.querySelectorAll('#title .native')) b.textContent = t['title_' + b.dataset.act] || '';
+}
+
 const S = {
   data: null, cache: {}, si: 0, ei: 0, sceneId: '', textIndex: 0,
   bg: '', char: '', music: '', auto: false, typing: false,
@@ -27,11 +71,11 @@ function loadSettings() {
 function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) {} }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ sceneId: S.sceneId, textIndex: S.textIndex })); } catch (e) {} }
 function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
-function quickSave() { try { localStorage.setItem(QUICK_KEY, JSON.stringify({ sceneId: S.sceneId, textIndex: S.textIndex })); } catch (e) {} toast('快速保存完成'); }
+function quickSave() { try { localStorage.setItem(QUICK_KEY, JSON.stringify({ sceneId: S.sceneId, textIndex: S.textIndex })); } catch (e) {} toast(T('saved')); }
 function quickLoad() {
   try {
     const s = JSON.parse(localStorage.getItem(QUICK_KEY) || 'null');
-    if (!s) return toast('没有快速存档');
+    if (!s) return toast(T('noQuick'));
     if (!inGame()) { $('title').hidden = true; boxEl.hidden = false; $('hud').hidden = false; }
     jumpTo(s.sceneId, s.textIndex);
   } catch (e) {}
@@ -231,15 +275,12 @@ function syncSettingsUI() {
 
 function updateTitleButtons() {
   const loadBtn = document.querySelector('#title .native[data-act="load"]');
-  const img = loadBtn && loadBtn.querySelector('img');
-  const has = !!loadSave();
-  if (img) img.classList.toggle('ro', !has);
-  if (loadBtn) loadBtn.classList.toggle('disabled', !has);
+  if (loadBtn) loadBtn.classList.toggle('disabled', !loadSave());
 }
 
 async function setLang(lang) {
   if (lang === SET.lang && S.data) return;
-  SET.lang = lang; saveSettings(); syncSettingsUI();
+  SET.lang = lang; saveSettings(); syncSettingsUI(); updateUIText();
   const active = inGame() && S.sceneId;
   const fallbackSi = S.si;
   await loadStory(lang);
@@ -258,7 +299,7 @@ function wireSettings() {
   $('toTitle').onclick = () => { closeSettings(); $('title').hidden = false; $('hud').hidden = true; boxEl.hidden = true; };
   $('clearSave').onclick = () => {
     try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(QUICK_KEY); } catch (e) {}
-    updateTitleButtons(); toast('已清除存档');
+    updateTitleButtons(); toast(T('cleared'));
   };
   $('closeBacklog').onclick = closeBacklog;
 }
@@ -302,7 +343,7 @@ $('title').addEventListener('click', (e) => {
   const b = e.target.closest('.native'); if (!b) return;
   switch (b.dataset.act) {
     case 'start': start(null); break;
-    case 'load': { const s = loadSave(); if (s) start(s); else toast('没有存档'); break; }
+    case 'load': { const s = loadSave(); if (s) start(s); else toast(T('noSave')); break; }
     case 'config': openSettings(); break;
   }
 });
@@ -311,4 +352,5 @@ $('title').addEventListener('click', (e) => {
   loadSettings(); wireSettings();
   await loadStory(SET.lang);
   syncSettingsUI();
+  updateUIText();
 })();
