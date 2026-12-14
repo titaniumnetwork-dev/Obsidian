@@ -31,21 +31,38 @@ assets (about 317 MB) live in the files bucket, not in this repository.
   meta-space movie is mostly white with coloured banding, so it is encoded at
   a low bitrate with a 1.2 sigma blur to hide the source's block edges.
 
-## Deployed layout
+## Publishing (same flow as the other titles)
 
-    assets/html/<game-id>/1/index.html
-    assets/html/<game-id>/1/app.js
-    assets/html/<game-id>/1/style.css
-    assets/html/<game-id>/1/story.{ch,en,ja}.json
-    assets/html/<game-id>/1/img/{bg,char}/*.webp
-    assets/html/<game-id>/1/voice/<...>.ogg
-    assets/html/<game-id>/1/bgm/*.ogg
-    assets/html/<game-id>/1/ui/*.webp
-    assets/html/<game-id>/1/video/*.mp4
-    assets/assets/<game-id>/icon.webp
-    assets/assets/<game-id>/cover.webp
+Obsidian keeps no game files in git: `/api/catalog` reads `catalog.json`
+from the R2 bucket `files`, and every game is served from
+`/cdn/assets/html/<id>/<assetVer>/`, where `assetVer` is `version ||
+internalVersion` from its catalog entry.
 
-`/api/catalog` entry: see `catalog-entry.json`.
+So this port ships in exactly that layout and nothing else:
+
+    assets/html/5c44ee8e-c8a1-4741-bbe4-69d260cade45/1/index.html
+    assets/html/.../1/app.js
+    assets/html/.../1/style.css
+    assets/html/.../1/story.{ch,en,ja}.json
+    assets/html/.../1/img/{bg,char,cg}/*.webp
+    assets/html/.../1/voice/<...>.ogg
+    assets/html/.../1/bgm/*.ogg
+    assets/html/.../1/se/*.ogg
+    assets/html/.../1/ui/*.webp
+    assets/html/.../1/video/*.mp4
+    assets/assets/5c44ee8e-c8a1-4741-bbe4-69d260cade45/cover.webp
+    assets/assets/5c44ee8e-c8a1-4741-bbe4-69d260cade45/icon.webp
+
+`tools/package.py` builds that tree from a finished `build/` directory:
+
+    python3 tools/package.py build dist
+    rclone sync dist/assets files:assets --progress
+
+Then add the game to `catalog.json` and the porter to `porters.json`
+(the entries are in `catalog-entry.json` and `porters-entry.json`).
+The game itself is 7,388 files / 429 MB, so it stays out of the repository;
+what is committed here is the player, the extractor and the docs, which is
+what makes the port reproducible.
 
 ## Known limitations
 
