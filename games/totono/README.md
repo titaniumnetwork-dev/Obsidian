@@ -20,8 +20,8 @@ assets (about 317 MB) live in the files bucket, not in this repository.
   come from the position tokens in the scene constants. Voice lines and BGM
   stay OGG. Short sound effects (`se...`) are extracted as events and played on
   a separate channel. The title screen overlays the original `parts/` props
-  (Aoi's phone, the cat) and plays `bgm27` like the original. The title loops the original title movies (`mv_t01..t04`, mapped to
-  the four sky variants) and the OP (`mv_op.wmv`) is transcoded to H.264 MP4.
+  (Aoi's phone, the cat) and plays `bgm27` like the original. The title uses the four sky variants with a slow Ken Burns drift (the WMV
+  sources decode with artifacts, so stills are safer than looping video) and the OP (`mv_op.wmv`) is transcoded to H.264 MP4.
 
 ## Deployed layout
 

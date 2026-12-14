@@ -298,15 +298,11 @@ function updateTitleBg() {
       tag = p > 0.85 ? '9' : p > 0.55 ? '3' : p > 0.25 ? '2' : '1';
     }
   }
-  const tmap = { '1': 't01', '2': 't02', '3': 't03', '9': 't04' };
-  const src = `video/${tmap[tag]}.mp4`;
+  const src = `ui/title_bg_${tag}.webp`;
+  if (tbg.getAttribute('src') !== src) tbg.src = src;
   updateParts(tag);
   playTitleBgm();
-  if (tbg.getAttribute('src') !== src) {
-    tbg.poster = `ui/title_bg_${tag}.webp`;
-    tbg.src = src;
-  }
-  tbg.play().catch(() => {});
+  if (tbg.getAttribute('src') !== src) tbg.src = src;
 }
 
 function setPartImg(img, ch, kind, tag) {
