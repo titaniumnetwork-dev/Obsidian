@@ -36,9 +36,11 @@ assets (about 317 MB) live in the files bucket, not in this repository.
 
 - Playback is linear; scene choices are not interpreted yet, so branches are
   visited in file-name order.
-- The English and Chinese script files cover 610/631 of the 672 scenes (a few
-  scenes have no `lang/en` or `lang/ch` entry); switching language mid-scene
-  falls back to the nearest scene when the target lacks that scene id.
+- All three script files now cover all 672 scenes: scenes without a `lang/en`
+  or `lang/ch` entry fall back to the Japanese text from the scene bytecode.
+- Scenes with no dialogue (pure staging scripts) are skipped automatically.
+- 442 voice lines referenced by the scripts have no file in `voice.npk`; they
+  point at a short placeholder so the player does not stall.
 - 434 of the 6,167 voice lines referenced by the scripts have no matching
   `.ogg` in `voice.npk` (mostly `c71`, `a72`, `e22`); those lines play silently.
 - Sprite layers 1..3 have the same dimensions; layer 1 is used.

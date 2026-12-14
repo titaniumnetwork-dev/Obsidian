@@ -212,12 +212,14 @@ function goNextScene() {
   setTimeout(() => {
     S.si += 1; S.ei = 0; S.textIndex = 0;
     const sc = S.data.scenes[S.si];
+    let shown = false;
     while (sc && S.ei < sc.events.length) {
       const e = sc.events[S.ei++];
-      if (e[0] === 'text') { S.sceneId = sc.id; S.textIndex += 1; showText(e); break; }
+      if (e[0] === 'text') { S.sceneId = sc.id; S.textIndex += 1; showText(e); shown = true; break; }
       apply(e);
     }
     $('fade').classList.remove('on');
+    if (!shown) goNextScene();
   }, 320);
 }
 
