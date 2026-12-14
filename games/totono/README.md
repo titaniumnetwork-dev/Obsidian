@@ -21,7 +21,9 @@ assets (about 317 MB) live in the files bucket, not in this repository.
   stay OGG. Short sound effects (`se...`) are extracted as events and played on
   a separate channel. The title screen overlays the original `parts/` props
   (Aoi's phone, the cat) and plays `bgm27` like the original. The title uses the four sky variants with a slow Ken Burns drift (the WMV
-  sources decode with artifacts, so stills are safer than looping video) and the OP (`mv_op.wmv`) is transcoded to H.264 MP4.
+  sources decode with artifacts, so stills are safer than looping video) and the OP (`mv_op.wmv`) is transcoded to H.264 MP4; the VC-1 source decodes
+  with heavy artifacts, so the OP ships as a music-backed still sequence built
+  from clean frames instead of a noisy stream.
 
 ## Deployed layout
 
