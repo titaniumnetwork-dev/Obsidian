@@ -14,8 +14,11 @@ assets (about 317 MB) live in the files bucket, not in this repository.
   Output: one event stream per scene and language (`story.<lang>.json`):
   `["bg", name]`, `["char", name]`, `["clear"]`, `["music", name]`,
   `["text", speaker, line, voice]`.
-- Backgrounds, sprites and CGs are converted to WebP (quality 82, sprite layer
-  1 of 1..3). Voice lines and BGM stay OGG.
+- Backgrounds, sprites and event CGs are converted to WebP (quality 82; sprite
+  layer 1 of 1..3). Event CGs (`cg/ev|ef|zx|data|mask`) are extracted as their
+  own events and rendered on a separate layer. Sprite positions (`C`/`L`/`R`)
+  come from the position tokens in the scene constants. Voice lines and BGM
+  stay OGG.
 
 ## Deployed layout
 

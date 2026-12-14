@@ -86,17 +86,27 @@ def scene_events(sid, lang):
     anchors = []
     res_events = []
     ri = 0
+    last_pos = 'C'
     for off, s in nut_s:
         if s.startswith('\r\n'):
             if parse_text(s): anchors.append(off)
             continue
+        if s in ('C', 'Center'): last_pos = 'C'
+        elif s in ('L', 'ML', 'CL'): last_pos = 'L'
+        elif s in ('R', 'MR', 'CR'): last_pos = 'R'
+        if re.match(r'^cg/(ev|ef|zx|data|mask)/.*\.png$', s):
+            while ri < len(anchors) and anchors[ri] < off: ri += 1
+            res_events.append((ri, ['cg', s])); continue
         kind = None
         for k, rx in RES:
             if rx.match(s): kind = k; break
         if s in CMD_CLEAR: kind = 'clear'
         if not kind: continue
         while ri < len(anchors) and anchors[ri] < off: ri += 1
-        res_events.append((ri, ['clear'] if kind == 'clear' else [kind, s]))
+        if kind == 'char':
+            res_events.append((ri, ['char', s, last_pos]))
+        else:
+            res_events.append((ri, ['clear'] if kind == 'clear' else [kind, s]))
     choice = parse_choice([(o, x) for o, x in nut_s if not x.startswith('\r\n')])
     if lang == 'ja':
         texts = [parse_text(s) for off, s in nut_s if s.startswith('\r\n')]

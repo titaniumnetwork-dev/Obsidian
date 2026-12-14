@@ -64,12 +64,12 @@ function updateUIText() {
 
 const S = {
   data: null, cache: {}, si: 0, ei: 0, sceneId: '', textIndex: 0,
-  bg: '', char: '', music: '', auto: false, typing: false,
+  bg: '', cg: '', char: '', music: '', auto: false, typing: false,
   timer: null, autoTimer: null, voice: null, bgm: null, text: '', ended: false,
 };
 let HISTORY = [];
 
-const bgEl = $('bg'), charEl = $('char'), nameEl = $('name'), textEl = $('text'), boxEl = $('textbox'), hintEl = $('hint');
+const bgEl = $('bg'), cgEl = $('cg'), charEl = $('char'), nameEl = $('name'), textEl = $('text'), boxEl = $('textbox'), hintEl = $('hint');
 const inGame = () => $('title').hidden === true;
 const anyOverlay = () => $('settings').hidden === false || $('backlog').hidden === false;
 
@@ -117,9 +117,20 @@ function setBg(name) {
   im.onload = () => { bgEl.src = im.src; bgEl.classList.add('on'); };
   im.src = imgUrl('bg', name);
 }
-function setChar(name) {
+function setCg(path) {
+  if (S.cg === path || !path) return;
+  S.cg = path;
+  cgEl.classList.remove('on');
+  const im = new Image();
+  im.onload = () => { cgEl.src = im.src; cgEl.classList.add('on'); };
+  im.src = 'img/cg/' + path.replace(/^cg\//, '').replace(/\.png$/, '.webp');
+}
+function clearCg() { S.cg = ''; cgEl.classList.remove('on'); }
+
+function setChar(name, pos) {
   if (S.char === name) return;
   S.char = name;
+  charEl.dataset.pos = pos || 'C';
   charEl.classList.remove('on');
   const im = new Image();
   im.onload = () => { charEl.src = im.src; charEl.classList.add('on'); };
@@ -155,7 +166,8 @@ function showChoice(options) {
 function apply(e) {
   switch (e[0]) {
     case 'bg': if (e[1]) setBg(e[1]); break;
-    case 'char': if (e[1]) setChar(e[1]); break;
+    case 'cg': if (e[1]) setCg(e[1]); break;
+    case 'char': if (e[1]) setChar(e[1], e[2]); break;
     case 'clear': clearChar(); break;
     case 'music': setMusic(e[1]); break;
   }
@@ -239,7 +251,8 @@ function goNextScene() {
 }
 
 function resetStage() {
-  S.bg = ''; S.char = ''; S.music = '';
+  S.bg = ''; S.char = ''; S.music = ''; S.cg = '';
+  cgEl.classList.remove('on');
   bgEl.classList.remove('on'); charEl.classList.remove('on');
   if (S.bgm) { S.bgm.pause(); S.bgm = null; }
 }
