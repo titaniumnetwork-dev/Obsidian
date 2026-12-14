@@ -55,8 +55,12 @@ def parse_text(s):
 def parse_choice(ss):
     for i, (o, s) in enumerate(ss):
         m = re.match(r'SetChoice(\d+)$', s)
-        if not m: continue
-        n = int(m.group(1))
+        if m:
+            n = int(m.group(1))
+        elif s == 'SetFinalChoice':
+            n = 2
+        else:
+            continue
         if n == 0: continue
         texts = []; j = i + 1
         while j < len(ss) and len(texts) < n:
@@ -69,9 +73,9 @@ def parse_choice(ss):
             if tt.endswith('.nut'):
                 tgt = tt[:-4]
                 if '/' not in tgt and tgt not in targets: targets.append(tgt)
-        if len(texts) >= 1 and len(targets) >= 1:
-            k = min(len(texts), len(targets))
-            return [{'text': texts[x], 'target': targets[x]} for x in range(k)]
+        if len(targets) >= 1:
+            k = min(n, len(targets))
+            return [{'text': texts[x] if x < len(texts) else '', 'target': targets[x]} for x in range(k)]
     return None
 
 
@@ -109,7 +113,11 @@ def scene_events(sid, lang):
                     if t['voice']: ev.append(t['voice'])
                     events.append(ev); ti += 1
         for _, ev in res_events[ai:]: events.append(ev)
-        if choice: events.append(['choice', [[c['text'], c['target']] for c in choice]])
+        if choice:
+            names = {'ch': '选项', 'en': 'Choice', 'ja': '選択肢'}; nn = names.get(lang, 'Choice')
+            for ci, c in enumerate(choice):
+                if not c['text'].strip(): c['text'] = f'{nn} {ci + 1}'
+            events.append(['choice', [[c['text'], c['target']] for c in choice]])
         return {'id': sid, 'events': events}
     src = BASE/'lang'/lang/f'{sid}.nut'
     if not src.exists(): return None
@@ -127,7 +135,10 @@ def scene_events(sid, lang):
                 if tt: opt_trans.append(tt['text']); break
     if choice:
         for ci, c in enumerate(choice):
-            if ci < len(opt_trans): c['text'] = opt_trans[ci]
+            if not c['text'].strip() and ci < len(opt_trans):
+                c['text'] = opt_trans[ci]
+            elif ci < len(opt_trans) and c['text'] != opt_trans[ci]:
+                c['text'] = opt_trans[ci]
     if not texts and not choice: return None
     events = []
     ri = 0
@@ -138,7 +149,11 @@ def scene_events(sid, lang):
         if t['voice']: ev.append(t['voice'])
         events.append(ev)
     for _, ev in res_events[ri:]: events.append(ev)
-    if choice: events.append(['choice', [[c['text'], c['target']] for c in choice]])
+    if choice:
+        names = {'ch': '选项', 'en': 'Choice', 'ja': '選択肢'}; nn = names.get(lang, 'Choice')
+        for ci, c in enumerate(choice):
+            if not c['text'].strip(): c['text'] = f'{nn} {ci + 1}'
+        events.append(['choice', [[c['text'], c['target']] for c in choice]])
     return {'id': sid, 'events': events}
 
 _ja_cache = {}
