@@ -19,18 +19,40 @@
 </div>
 <div id="hud">
   <button id="auto" title="自动播放 (A)">A</button>
+  <button id="gear" title="设置">⚙</button>
   <button id="fs" title="全屏 (F)">⛶</button>
-  <button id="menu" title="菜单">☰</button>
+  <button id="menu" title="标题画面">☰</button>
 </div>
 <div id="title">
   <div class="tbox">
     <h1>YOU and ME and HER</h1>
-    <p class="sub">A Love Story · 浏览器移植版</p>
+    <p class="sub" id="subtitle">A Love Story · 浏览器移植版</p>
     <div class="row">
       <button id="continue">继续游戏</button>
       <button id="newgame">从头开始</button>
+      <button id="titleSettings">设置</button>
     </div>
-    <p class="note">点击 / 空格 前进</p>
+    <p class="note">点击 / 空格 前进 · A 自动 · F 全屏</p>
+  </div>
+</div>
+<div id="settings" hidden>
+  <div class="panel">
+    <h2>设置</h2>
+    <div class="field"><span>语言</span><div class="seg" id="langSeg">
+      <button data-lang="ch">中文</button><button data-lang="en">English</button><button data-lang="ja">日本語</button>
+    </div></div>
+    <div class="field"><span>文字速度</span><div class="seg" id="speedSeg">
+      <button data-v="slow">慢</button><button data-v="normal">中</button><button data-v="fast">快</button><button data-v="instant">瞬</button>
+    </div></div>
+    <div class="field"><span>自动速度</span><div class="seg" id="autoSeg">
+      <button data-v="slow">慢</button><button data-v="normal">中</button><button data-v="fast">快</button>
+    </div></div>
+    <div class="field"><span>音乐</span><input id="bgmVol" type="range" min="0" max="1" step="0.01"></div>
+    <div class="field"><span>语音</span><input id="voiceVol" type="range" min="0" max="1" step="0.01"></div>
+    <div class="row">
+      <button id="clearSave">清除存档</button>
+      <button id="closeSettings">关闭</button>
+    </div>
   </div>
 </div>
 <div id="fade"></div>

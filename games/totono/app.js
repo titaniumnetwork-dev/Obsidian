@@ -1,11 +1,45 @@
 const $ = (id) => document.getElementById(id);
 const enc = encodeURIComponent;
-const S = { data: null, si: 0, ei: 0, bg: '', char: '', music: '', auto: false, typing: false, timer: null, voice: null, bgm: null };
+const SET_KEY = 'totono.settings';
+const SAVE_KEY = 'totono';
+const SPEED_MS = { slow: 38, normal: 16, fast: 6, instant: 0 };
+const AUTO_MS = { slow: 2400, normal: 1300, fast: 700 };
+const SUBS = {
+  ch: 'A Love Story · 浏览器移植版',
+  en: 'A Love Story · browser port',
+  ja: 'A Love Story · ブラウザ移植版',
+};
+
+const SET = { lang: 'ch', textSpeed: 'normal', autoSpeed: 'normal', bgm: 0.32, voice: 1.0 };
+const S = {
+  data: null, cache: {}, si: 0, ei: 0, sceneId: '', textIndex: 0,
+  bg: '', char: '', music: '', auto: false, typing: false,
+  timer: null, autoTimer: null, voice: null, bgm: null,
+};
 
 const bgEl = $('bg'), charEl = $('char'), nameEl = $('name'), textEl = $('text'), boxEl = $('textbox'), hintEl = $('hint');
+const inGame = () => $('title').hidden === true;
 
 function imgUrl(kind, name) { return `img/${kind}/${enc(name)}.webp`; }
-function voiceUrl(v) { return `${enc(v)}.ogg`; }
+
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SET_KEY) || 'null');
+    if (s && typeof s === 'object') Object.assign(SET, s);
+  } catch (e) {}
+}
+function saveSettings() {
+  try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) {}
+}
+
+async function loadStory(lang) {
+  if (S.cache[lang]) { S.data = S.cache[lang]; return; }
+  const r = await fetch(`story.${lang}.json`);
+  if (!r.ok) throw new Error('story missing');
+  const d = await r.json();
+  S.cache[lang] = d;
+  S.data = d;
+}
 
 function setBg(name) {
   if (S.bg === name || !name) return;
@@ -15,7 +49,6 @@ function setBg(name) {
   im.onload = () => { bgEl.src = im.src; bgEl.classList.add('on'); };
   im.src = imgUrl('bg', name);
 }
-
 function setChar(name) {
   if (S.char === name) return;
   S.char = name;
@@ -24,21 +57,20 @@ function setChar(name) {
   im.onload = () => { charEl.src = im.src; charEl.classList.add('on'); };
   im.src = imgUrl('char', name);
 }
-
-function clearChar() {
-  S.char = '';
-  charEl.classList.remove('on');
-}
-
+function clearChar() { S.char = ''; charEl.classList.remove('on'); }
 function setMusic(name) {
   if (S.music === name) return;
   S.music = name;
   if (S.bgm) { S.bgm.pause(); S.bgm = null; }
   if (!name) return;
   const a = new Audio(`bgm/${enc(name)}.ogg`);
-  a.loop = true; a.volume = 0.32;
+  a.loop = true; a.volume = SET.bgm;
   a.play().catch(() => {});
   S.bgm = a;
+}
+function applyVolume() {
+  if (S.bgm) S.bgm.volume = SET.bgm;
+  if (S.voice) S.voice.volume = SET.voice;
 }
 
 function apply(e) {
@@ -51,26 +83,29 @@ function apply(e) {
 }
 
 function showText(e, replay) {
-  const name = e[1] || '';
-  const text = e[2] || '';
-  const voice = e[3] || '';
+  const name = e[1] || '', text = e[2] || '', voice = e[3] || '';
   S.text = text;
   nameEl.textContent = name;
   textEl.textContent = '';
   hintEl.style.visibility = 'hidden';
   S.typing = true;
-  let i = 0;
   clearInterval(S.timer);
-  const step = () => {
-    i += 1;
-    textEl.textContent = text.slice(0, i);
-    if (i >= text.length) finishTyping(text);
-  };
-  S.timer = setInterval(step, 18);
-  step();
+  const ms = SPEED_MS[SET.textSpeed] ?? 16;
+  if (ms === 0) { S.typing = false; textEl.textContent = text; hintEl.style.visibility = 'visible'; }
+  else {
+    let i = 0;
+    S.timer = setInterval(() => {
+      i += 1;
+      textEl.textContent = text.slice(0, i);
+      if (i >= text.length) finishTyping(text);
+    }, ms);
+  }
   if (!replay) {
     save();
-    if (voice) playVoice(voice); else if (S.auto) scheduleAuto(text.length * 55 + 700);
+    if (voice) playVoice(voice);
+    else if (S.auto) scheduleAuto(text.length * 45 + AUTO_MS[SET.autoSpeed] * 0.4);
+  } else if (voice) {
+    // keep silent when restoring
   }
 }
 
@@ -83,25 +118,29 @@ function finishTyping(text) {
 
 function playVoice(v) {
   if (S.voice) { S.voice.pause(); S.voice = null; }
-  const a = new Audio(voiceUrl(v));
+  const a = new Audio(encodeURI(v) + '.ogg');
+  a.volume = SET.voice;
   a.onended = () => { if (S.auto) scheduleAuto(500); };
   a.onerror = () => { if (S.auto) scheduleAuto(900); };
-  a.play().catch(() => {});
+  a.play().catch(() => { if (S.auto) scheduleAuto(900); });
   S.voice = a;
 }
 
 function scheduleAuto(ms) {
-  if (S.autoTimer) clearTimeout(S.autoTimer);
+  clearTimeout(S.autoTimer);
   S.autoTimer = setTimeout(() => { if (S.auto) next(); }, ms);
 }
 
 function next() {
   if (S.typing) { finishTyping(); return; }
-  const sc = S.data.scenes[S.si];
+  const sc = S.data && S.data.scenes[S.si];
   if (!sc) return;
   while (S.ei < sc.events.length) {
     const e = sc.events[S.ei++];
-    if (e[0] === 'text') { showText(e); return; }
+    if (e[0] === 'text') {
+      S.sceneId = sc.id; S.textIndex += 1;
+      showText(e); return;
+    }
     apply(e);
   }
   goNextScene();
@@ -111,11 +150,11 @@ function goNextScene() {
   if (S.si + 1 >= S.data.scenes.length) { $('end').hidden = false; return; }
   $('fade').classList.add('on');
   setTimeout(() => {
-    S.si += 1; S.ei = 0;
+    S.si += 1; S.ei = 0; S.textIndex = 0;
     const sc = S.data.scenes[S.si];
     while (sc && S.ei < sc.events.length) {
       const e = sc.events[S.ei++];
-      if (e[0] === 'text') { showText(e); break; }
+      if (e[0] === 'text') { S.sceneId = sc.id; S.textIndex += 1; showText(e); break; }
       apply(e);
     }
     $('fade').classList.remove('on');
@@ -123,64 +162,133 @@ function goNextScene() {
 }
 
 function save() {
-  try { localStorage.setItem('totono', JSON.stringify({ si: S.si, ei: S.ei })); } catch (e) {}
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ sceneId: S.sceneId, textIndex: S.textIndex })); } catch (e) {}
 }
 function loadSave() {
-  try { return JSON.parse(localStorage.getItem('totono') || 'null'); } catch (e) { return null; }
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; }
 }
 
-function restore(sv) {
-  S.si = sv.si; S.ei = 0; S.bg = ''; S.char = ''; S.music = '';
+function resetStage() {
+  S.bg = ''; S.char = ''; S.music = '';
   bgEl.classList.remove('on'); charEl.classList.remove('on');
-  const sc = S.data.scenes[S.si];
-  if (!sc) { next(); return; }
-  let last = null;
-  while (S.ei < sv.ei && S.ei < sc.events.length) {
+  if (S.bgm) { S.bgm.pause(); S.bgm = null; }
+}
+
+function jumpTo(sceneId, textIndex) {
+  const si = S.data.scenes.findIndex((s) => s.id === sceneId);
+  if (si < 0) { S.si = 0; S.ei = 0; S.textIndex = 0; resetStage(); next(); return; }
+  S.si = si; S.ei = 0; S.textIndex = 0; resetStage();
+  const sc = S.data.scenes[si];
+  let count = 0, last = null;
+  while (S.ei < sc.events.length) {
     const e = sc.events[S.ei++];
-    if (e[0] === 'text') last = e; else apply(e);
+    if (e[0] === 'text') { count += 1; last = e; if (count >= textIndex) break; }
+    else apply(e);
   }
+  S.sceneId = sc.id; S.textIndex = Math.max(1, count);
   if (last) showText(last, true); else next();
+}
+
+function start(save) {
+  $('title').hidden = true;
+  $('end').hidden = true;
+  boxEl.hidden = false;
+  if (save) jumpTo(save.sceneId, save.textIndex);
+  else { S.si = 0; S.ei = 0; S.textIndex = 0; S.sceneId = ''; resetStage(); next(); }
 }
 
 function toggleAuto() {
   S.auto = !S.auto;
   $('auto').classList.toggle('on', S.auto);
-  if (S.auto && !S.typing) scheduleAuto(1200);
+  if (S.auto && !S.typing) scheduleAuto(AUTO_MS[SET.autoSpeed]);
 }
 
-function start(sv) {
-  $('title').hidden = true;
-  boxEl.hidden = false;
-  if (sv) restore(sv); else { reset(); next(); }
+function openSettings() {
+  clearTimeout(S.autoTimer);
+  $('settings').hidden = false;
+  syncSettingsUI();
 }
-function reset() {
-  S.si = 0; S.ei = 0; S.bg = ''; S.char = ''; S.music = '';
-  bgEl.classList.remove('on'); charEl.classList.remove('on');
-  if (S.bgm) { S.bgm.pause(); S.bgm = null; }
+function closeSettings() {
+  $('settings').hidden = true;
+  if (S.auto && !S.typing) scheduleAuto(AUTO_MS[SET.autoSpeed]);
+}
+
+function syncSettingsUI() {
+  for (const b of $('langSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.lang === SET.lang);
+  for (const b of $('speedSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === SET.textSpeed);
+  for (const b of $('autoSeg').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === SET.autoSpeed);
+  $('bgmVol').value = SET.bgm;
+  $('voiceVol').value = SET.voice;
+  $('continue').disabled = !loadSave();
+  $('subtitle').textContent = SUBS[SET.lang] || SUBS.ch;
+}
+
+async function setLang(lang) {
+  if (lang === SET.lang && S.data) return;
+  SET.lang = lang; saveSettings(); syncSettingsUI();
+  const active = inGame() && S.sceneId;
+  const fallbackSi = S.si;
+  await loadStory(lang);
+  if (!active) return;
+  if (S.data.scenes.some((s) => s.id === S.sceneId)) {
+    jumpTo(S.sceneId, S.textIndex);
+  } else {
+    S.si = Math.min(fallbackSi, S.data.scenes.length - 1);
+    S.ei = 0; S.textIndex = 0; resetStage(); next();
+  }
+}
+
+function wireSettings() {
+  $('langSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    setLang(b.dataset.lang).catch(() => {});
+  });
+  $('speedSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    SET.textSpeed = b.dataset.v; saveSettings(); syncSettingsUI();
+  });
+  $('autoSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    SET.autoSpeed = b.dataset.v; saveSettings(); syncSettingsUI();
+  });
+  $('bgmVol').oninput = (e) => { SET.bgm = Number(e.target.value); saveSettings(); applyVolume(); };
+  $('voiceVol').oninput = (e) => { SET.voice = Number(e.target.value); saveSettings(); applyVolume(); };
+  $('closeSettings').onclick = closeSettings;
+  $('clearSave').onclick = () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    $('continue').disabled = true;
+    $('clearSave').textContent = '已清除';
+    setTimeout(() => { $('clearSave').textContent = '清除存档'; }, 1200);
+  };
 }
 
 document.body.addEventListener('click', (e) => {
-  if ($('title').hidden === false) return;
+  if (!inGame()) return;
+  if ($('settings').hidden === false) return;
   if (e.target.closest('#hud')) return;
   next();
 });
 document.addEventListener('keydown', (e) => {
-  if (![' ', 'Enter', 'ArrowRight'].includes(e.key) && e.code !== 'Space') {
-    if (e.key === 'a' || e.key === 'A') toggleAuto();
-    return;
+  if (e.key === 'Escape') { if ($('settings').hidden === false) closeSettings(); return; }
+  if (e.key === 'a' || e.key === 'A') { toggleAuto(); return; }
+  if (e.key === 'f' || e.key === 'F') { document.documentElement.requestFullscreen?.().catch(() => {}); return; }
+  if ([' ', 'Enter', 'ArrowRight'].includes(e.key)) {
+    e.preventDefault();
+    if (!inGame() || $('settings').hidden === false) return;
+    next();
   }
-  e.preventDefault();
-  if (!$('title').hidden) return;
-  next();
 });
 $('auto').onclick = (e) => { e.stopPropagation(); toggleAuto(); };
+$('gear').onclick = (e) => { e.stopPropagation(); openSettings(); };
 $('fs').onclick = (e) => { e.stopPropagation(); document.documentElement.requestFullscreen?.().catch(() => {}); };
-$('menu').onclick = (e) => { e.stopPropagation(); $('title').hidden = false; $('continue').disabled = !loadSave(); };
+$('menu').onclick = (e) => { e.stopPropagation(); $('title').hidden = false; $('settings').hidden = true; };
+$('titleSettings').onclick = (e) => { e.stopPropagation(); openSettings(); };
 
 (async function boot() {
-  S.data = await (await fetch('story.json')).json();
-  const sv = loadSave();
-  $('continue').disabled = !sv;
+  loadSettings();
+  wireSettings();
+  await loadStory(SET.lang);
+  syncSettingsUI();
   $('continue').onclick = (e) => { e.stopPropagation(); start(loadSave()); };
   $('newgame').onclick = (e) => { e.stopPropagation(); start(null); };
 })();

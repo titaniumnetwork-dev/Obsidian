@@ -40,6 +40,25 @@ body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-s
 .row button:hover { background: rgba(255,255,255,.14); }
 .row button:disabled { opacity: .4; cursor: default; }
 .note { color: #6f6a62; font-size: 12px; margin-top: 22px; }
+#settings {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+  background: rgba(0,0,0,.72); backdrop-filter: blur(4px);
+}
+#settings[hidden] { display: none; }
+.panel {
+  width: min(520px, 92vw); background: #101014; border: 1px solid rgba(255,255,255,.14);
+  border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 16px;
+}
+.panel h2 { margin: 0 0 2px; font-size: 18px; font-weight: 600; letter-spacing: .06em; }
+.field { display: flex; align-items: center; gap: 14px; justify-content: space-between; font-size: 14px; }
+.field > span { color: #b9b2a6; min-width: 64px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button {
+  padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.04); color: #ddd; font: inherit; font-size: 13px; cursor: pointer;
+}
+.seg button.on { background: #f0c27a; color: #1a1206; border-color: #f0c27a; font-weight: 600; }
+input[type=range] { width: 200px; accent-color: #f0c27a; }
 #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
 #fade.on { opacity: 1; }
 #end { position: fixed; inset: 0; display: grid; place-items: center; background: #000; color: #eee; z-index: 9; text-align: center; }
@@ -49,4 +68,6 @@ body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-s
   #textbox { left: 2.5%; right: 2.5%; bottom: 2%; padding: 12px 14px; min-height: 30%; }
   #char { height: 84%; }
   #hud { top: 6px; right: 8px; }
+  .field { flex-direction: column; align-items: flex-start; gap: 8px; }
+  input[type=range] { width: 100%; }
 }

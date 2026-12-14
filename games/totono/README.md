@@ -11,7 +11,7 @@ assets (about 317 MB) live in the files bucket, not in this repository.
 - `tools/extract_story.py` walks the Squirrel scene bytecode
   (`media/script/nut/*.nut`), keeps its string constants in order, and pairs
   the text with `media/script/lang/ch/*.nut` (the official Chinese script).
-  Output: `story.json`, one event stream per scene:
+  Output: one event stream per scene and language (`story.<lang>.json`):
   `["bg", name]`, `["char", name]`, `["clear"]`, `["music", name]`,
   `["text", speaker, line, voice]`.
 - Backgrounds, sprites and CGs are converted to WebP (quality 82, sprite layer
@@ -22,7 +22,7 @@ assets (about 317 MB) live in the files bucket, not in this repository.
     assets/html/<game-id>/1/index.html
     assets/html/<game-id>/1/app.js
     assets/html/<game-id>/1/style.css
-    assets/html/<game-id>/1/story.json
+    assets/html/<game-id>/1/story.{ch,en,ja}.json
     assets/html/<game-id>/1/img/{bg,char}/*.webp
     assets/html/<game-id>/1/voice/<...>.ogg
     assets/html/<game-id>/1/bgm/*.ogg
@@ -35,6 +35,9 @@ assets (about 317 MB) live in the files bucket, not in this repository.
 
 - Playback is linear; scene choices are not interpreted yet, so branches are
   visited in file-name order.
+- The English and Chinese script files cover 610/631 of the 672 scenes (a few
+  scenes have no `lang/en` or `lang/ch` entry); switching language mid-scene
+  falls back to the nearest scene when the target lacks that scene id.
 - 434 of the 6,167 voice lines referenced by the scripts have no matching
   `.ogg` in `voice.npk` (mostly `c71`, `a72`, `e22`); those lines play silently.
 - Sprite layers 1..3 have the same dimensions; layer 1 is used.
