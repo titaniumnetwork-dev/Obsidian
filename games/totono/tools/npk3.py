@@ -47,9 +47,9 @@ class Npk:
             blob = self.mm[off:off+aligned]
             dec = AES.new(self.key, AES.MODE_CBC, self.iv).decrypt(blob)
             if size < useg:
-                parts.append(self.dctx.decompress(dec, max_output_size=useg))
+                parts.append(self.dctx.decompress(dec[:size], max_output_size=useg)[:useg])
             else:
-                parts.append(dec[:size])
+                parts.append(dec[:useg])
         return b''.join(parts)
 
     def extract(self, dest):
