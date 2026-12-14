@@ -181,6 +181,7 @@ function apply(e) {
     case 'char': if (e[1]) setChar(e[1], e[2]); break;
     case 'clear': clearChar(); break;
     case 'music': setMusic(e[1]); break;
+    case 'movie': if (e[1]) playMovie(e[1]); break;
   }
 }
 
@@ -396,13 +397,22 @@ function loadSlot(n) {
   jumpTo(d.sceneId, d.textIndex);
 }
 function closeSlots() { $('slots').hidden = true; if (S.auto && !S.typing) scheduleAuto(AUTO_MS[SET.autoSpeed]); }
-function playOp() {
+const MOVIES = { op: 'op.mp4', z01: 'z01.mp4' };
+function playMovie(name) {
   const v = $('op');
-  v.hidden = false; v.src = 'video/op.mp4'; v.currentTime = 0;
-  v.play().catch(() => {});
-  v.onended = () => { v.hidden = true; v.pause(); };
-  v.onclick = () => { v.hidden = true; v.pause(); };
+  if (!v) return;
+  const bgm = S.bgm;
+  if (bgm) bgm.pause();
+  v.hidden = false; v.src = 'video/' + (MOVIES[name] || name); v.currentTime = 0;
+  const done = () => {
+    v.onended = null; v.onclick = null;
+    v.hidden = true; v.pause();
+    if (bgm && SET.bgm > 0) bgm.play().catch(() => {});
+  };
+  v.onended = done; v.onclick = done;
+  v.play().catch(done);
 }
+function playOp() { playMovie('op'); }
 
 function openSettings() { clearTimeout(S.autoTimer); $('settings').hidden = false; syncSettingsUI(); }
 function closeSettings() { $('settings').hidden = true; if (S.auto && !S.typing) scheduleAuto(AUTO_MS[SET.autoSpeed]); }

@@ -171,6 +171,11 @@ def scene_events(sid, lang):
 
 _ja_cache = {}
 
+# Scene movies are played from WMV-derived mp4 files; they are triggered in
+# bytecode (CreateMovieSP / CreateOPMovieSPvol) and carry no string constant,
+# so the mapping is kept here.
+MOVIES = {'z9101': 'z01', 'f1112b': 'z01'}
+
 def build(lang, out):
     scenes = []
     for f in sorted((BASE/'nut').glob('*.nut')):
@@ -179,7 +184,9 @@ def build(lang, out):
             if f.stem not in _ja_cache:
                 _ja_cache[f.stem] = scene_events(f.stem, 'ja')
             e = _ja_cache[f.stem]
-        if e: scenes.append(e)
+        if e:
+            if f.stem in MOVIES: e['events'].insert(0, ['movie', MOVIES[f.stem]])
+            scenes.append(e)
     Path(out).write_text(json.dumps({'lang': lang, 'scenes': scenes}, ensure_ascii=False))
     print(lang, 'scenes', len(scenes), 'events', sum(len(s['events']) for s in scenes), 'MB', round(Path(out).stat().st_size/1e6,2))
 
