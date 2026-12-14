@@ -28,19 +28,52 @@ def strings_of(path):
 def parse_text(s):
     t = s.strip('\r\n')
     if not t: return None
+    lines = []
+    for ln in t.split('\r\n'):
+        x = ln.strip()
+        if x.startswith('//'):
+            x = x[2:].lstrip()
+        if x.startswith('{') and x.endswith('}'):
+            continue
+        if x:
+            lines.append(x)
+    if not lines: return None
     name = None; voice = None
+    t = '\n'.join(lines)
     m = VOICE_RE.search(t)
     if m: voice = m.group(1)
-    if '//【' in t:
-        mm = re.search(r'//【([^】]+)】', t)
-        if mm:
-            name = mm.group(1)
-            if name.startswith('nw'): name = name[2:]
+    mm = re.search(r'【([^】]+)】', t)
+    if mm:
+        name = mm.group(1)
+        if name.startswith('nw'): name = name[2:]
         t = t.split('】', 1)[1]
     t = VOICE_RE.sub('', t); t = TAG_RE.sub('', t)
     t = t.strip('\r\n\u3000 ')
     if not t: return None
     return {'name': name, 'text': t, 'voice': voice}
+
+def parse_choice(ss):
+    for i, (o, s) in enumerate(ss):
+        m = re.match(r'SetChoice(\d+)$', s)
+        if not m: continue
+        n = int(m.group(1))
+        if n == 0: continue
+        texts = []; j = i + 1
+        while j < len(ss) and len(texts) < n:
+            t = ss[j][1]
+            if t.endswith('.nut') or re.match(r'^[A-Za-z_][A-Za-z0-9_]*$', t): break
+            texts.append(t); j += 1
+        win = ss[max(0, i - 20):i + 120]
+        targets = []
+        for oo, tt in win:
+            if tt.endswith('.nut'):
+                tgt = tt[:-4]
+                if '/' not in tgt and tgt not in targets: targets.append(tgt)
+        if len(texts) >= 1 and len(targets) >= 1:
+            k = min(len(texts), len(targets))
+            return [{'text': texts[x], 'target': targets[x]} for x in range(k)]
+    return None
+
 
 def scene_events(sid, lang):
     nut = BASE/'nut'/f'{sid}.nut'
@@ -60,6 +93,7 @@ def scene_events(sid, lang):
         if not kind: continue
         while ri < len(anchors) and anchors[ri] < off: ri += 1
         res_events.append((ri, ['clear'] if kind == 'clear' else [kind, s]))
+    choice = parse_choice([(o, x) for o, x in nut_s if not x.startswith('\r\n')])
     if lang == 'ja':
         texts = [parse_text(s) for off, s in nut_s if s.startswith('\r\n')]
         texts = [t for t in texts if t]
@@ -75,15 +109,26 @@ def scene_events(sid, lang):
                     if t['voice']: ev.append(t['voice'])
                     events.append(ev); ti += 1
         for _, ev in res_events[ai:]: events.append(ev)
+        if choice: events.append(['choice', [[c['text'], c['target']] for c in choice]])
         return {'id': sid, 'events': events}
     src = BASE/'lang'/lang/f'{sid}.nut'
     if not src.exists(): return None
     texts = []
-    for off, s in strings_of(src):
+    lang_s = strings_of(src)
+    for off, s in lang_s:
         if s.startswith('\r\n'):
             t = parse_text(s)
             if t: texts.append(t)
-    if not texts: return None
+    opt_trans = []
+    for oi, (oo, os) in enumerate(lang_s):
+        if re.match(r'^\d+_\d+$', os):
+            for j in range(oi + 1, min(len(lang_s), oi + 4)):
+                tt = parse_text(lang_s[j][1])
+                if tt: opt_trans.append(tt['text']); break
+    if choice:
+        for ci, c in enumerate(choice):
+            if ci < len(opt_trans): c['text'] = opt_trans[ci]
+    if not texts and not choice: return None
     events = []
     ri = 0
     for idx, t in enumerate(texts):
@@ -93,12 +138,19 @@ def scene_events(sid, lang):
         if t['voice']: ev.append(t['voice'])
         events.append(ev)
     for _, ev in res_events[ri:]: events.append(ev)
+    if choice: events.append(['choice', [[c['text'], c['target']] for c in choice]])
     return {'id': sid, 'events': events}
+
+_ja_cache = {}
 
 def build(lang, out):
     scenes = []
     for f in sorted((BASE/'nut').glob('*.nut')):
         e = scene_events(f.stem, lang)
+        if not e and lang != 'ja':
+            if f.stem not in _ja_cache:
+                _ja_cache[f.stem] = scene_events(f.stem, 'ja')
+            e = _ja_cache[f.stem]
         if e: scenes.append(e)
     Path(out).write_text(json.dumps({'lang': lang, 'scenes': scenes}, ensure_ascii=False))
     print(lang, 'scenes', len(scenes), 'events', sum(len(s['events']) for s in scenes), 'MB', round(Path(out).stat().st_size/1e6,2))
