@@ -24,16 +24,18 @@
   <button data-act="qsave"></button>
   <button data-act="qload"></button>
   <button data-act="hide"></button>
+  <button data-act="save"></button>
   <button data-act="hskip"></button>
   <button data-act="flscr"></button>
 </div>
 <div id="title">
-  <img id="tbg" src="ui/title_bg_1.webp" alt="">
+  <video id="tbg" muted loop playsinline poster="ui/title_bg_1.webp"></video>
   <div class="tinner">
     <img id="logo" src="ui/logo.webp" alt="YOU and ME and HER">
     <div class="tmenu">
       <button class="native" data-act="start"></button>
       <button class="native" data-act="load"></button>
+      <button class="native" data-act="op"></button>
       <button class="native" data-act="config"></button>
     </div>
     <p class="note" data-i18n="note"></p>
@@ -58,6 +60,14 @@
       <button id="toTitle" data-i18n="toTitle"></button>
       <button id="closeSettings" data-i18n="close"></button>
     </div>
+  </div>
+</div>
+<video id="op" hidden playsinline></video>
+<div id="slots" hidden>
+  <div class="slotpanel">
+    <h2 id="slotTitle"></h2>
+    <div id="slotList"></div>
+    <div class="row"><button id="closeSlots" data-i18n="close"></button></div>
   </div>
 </div>
 <div id="choices" hidden><div id="choiceList"></div></div>

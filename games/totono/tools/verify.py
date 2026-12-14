@@ -43,7 +43,9 @@ for lang in ('ch', 'en', 'ja'):
             elif e[0] in ('bg', 'char') and e[1] not in have_img: missing_img.add(e[1])
             elif e[0] == 'music' and not (ROOT / 'bgm' / f'{e[1]}.ogg').exists(): missing_bgm.add(e[1])
             elif e[0] == 'text' and len(e) > 3 and not (ROOT / f'{e[3]}.ogg').exists(): missing_voice.add(e[3])
-report['resources'] = dict(missing_images=sorted(missing_img), missing_cg=len(missing_cg), missing_bgm=sorted(missing_bgm), missing_voices=len(missing_voice))
+missing_video = [v for v in ('op', 't01', 't02', 't03', 't04') if not (ROOT / 'video' / (v + '.mp4')).exists()]
+check(not missing_video, f'missing videos {missing_video}')
+report['resources'] = dict(missing_video=missing_video, missing_images=sorted(missing_img), missing_cg=len(missing_cg), missing_bgm=sorted(missing_bgm), missing_voices=len(missing_voice))
 check(not missing_cg, f'missing CGs {sorted(missing_cg)[:3]}')
 check(not bad_pos, f'bad char positions {sorted(bad_pos)[:3]}')
 check(len(missing_img) <= 1, f'missing images {sorted(missing_img)}')

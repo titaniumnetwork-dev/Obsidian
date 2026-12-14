@@ -17,7 +17,8 @@ const SET = { lang: sysLang(), textSpeed: 'normal', autoSpeed: 'normal', bgm: 0.
 const I18N = {
   ch: {
     hud_bklog: '回想', hud_config: '设定', hud_qsave: '快速保存', hud_qload: '快速读取',
-    hud_hide: '隐藏文字', hud_hskip: '快进', hud_flscr: '全屏',
+    hud_hide: '隐藏文字', hud_hskip: '快进', hud_flscr: '全屏', hud_save: '存档',
+    title_op: 'OP', saveTitle: '存档', loadTitle: '读档', slotEmpty: '空槽位',
     title_start: '开始', title_load: '读取', title_config: '设定',
     settings: '设置', lang: '语言', textSpeed: '文字速度', autoSpeed: '自动速度',
     bgm: '音乐', voice: '语音', slow: '慢', normal: '中', fast: '快', instant: '瞬',
@@ -27,7 +28,8 @@ const I18N = {
   },
   en: {
     hud_bklog: 'Backlog', hud_config: 'Config', hud_qsave: 'Quick save', hud_qload: 'Quick load',
-    hud_hide: 'Hide', hud_hskip: 'Auto', hud_flscr: 'Full screen',
+    hud_hide: 'Hide', hud_hskip: 'Auto', hud_flscr: 'Full screen', hud_save: 'Save',
+    title_op: 'OP', saveTitle: 'Save', loadTitle: 'Load', slotEmpty: 'Empty',
     title_start: 'Start', title_load: 'Continue', title_config: 'Config',
     settings: 'Settings', lang: 'Language', textSpeed: 'Text speed', autoSpeed: 'Auto speed',
     bgm: 'Music', voice: 'Voice', slow: 'Slow', normal: 'Normal', fast: 'Fast', instant: 'Instant',
@@ -37,7 +39,8 @@ const I18N = {
   },
   ja: {
     hud_bklog: '回想', hud_config: '設定', hud_qsave: 'クイックセーブ', hud_qload: 'クイックロード',
-    hud_hide: '文字消し', hud_hskip: 'オート', hud_flscr: 'フルスクリーン',
+    hud_hide: '文字消し', hud_hskip: 'オート', hud_flscr: 'フルスクリーン', hud_save: 'セーブ',
+    title_op: 'OP', saveTitle: 'セーブ', loadTitle: 'ロード', slotEmpty: '空き',
     title_start: '開始', title_load: '読み込み', title_config: '設定',
     settings: '設定', lang: '言語', textSpeed: '文字速度', autoSpeed: 'オート速度',
     bgm: '音楽', voice: '声', slow: '遅い', normal: '普通', fast: '速い', instant: '瞬時',
@@ -287,7 +290,13 @@ function updateTitleBg() {
       tag = p > 0.85 ? '9' : p > 0.55 ? '3' : p > 0.25 ? '2' : '1';
     }
   }
-  tbg.src = `ui/title_bg_${tag}.webp`;
+  const tmap = { '1': 't01', '2': 't02', '3': 't03', '9': 't04' };
+  const src = `video/${tmap[tag]}.mp4`;
+  if (tbg.getAttribute('src') !== src) {
+    tbg.poster = `ui/title_bg_${tag}.webp`;
+    tbg.src = src;
+  }
+  tbg.play().catch(() => {});
 }
 
 function enterGame() {
@@ -306,6 +315,48 @@ function toggleAuto() {
   const b = document.querySelector('#hud [data-act="hskip"]');
   if (b) b.classList.toggle('on', S.auto);
   if (S.auto && !S.typing) scheduleAuto(AUTO_MS[SET.autoSpeed]);
+}
+
+const slotKey = (n) => 'totono.slot.' + n;
+function slotData(n) { try { return JSON.parse(localStorage.getItem(slotKey(n)) || 'null'); } catch (e) { return null; } }
+function openSlots(mode) {
+  S.slotMode = mode;
+  $('slotTitle').textContent = mode === 'save' ? T('saveTitle') : T('loadTitle');
+  const list = $('slotList'); list.innerHTML = '';
+  for (let i = 1; i <= 12; i++) {
+    const d = slotData(i);
+    const b = document.createElement('button');
+    b.className = 'slot';
+    const t = document.createElement('b'); t.textContent = String(i);
+    const info = document.createElement('small');
+    info.textContent = d ? new Date(d.time).toLocaleString() + ' · ' + (d.preview || '') : T('slotEmpty');
+    b.append(t, info);
+    b.onclick = () => (mode === 'save' ? saveSlot(i) : (d && loadSlot(i)));
+    list.appendChild(b);
+  }
+  $('slots').hidden = false;
+  clearTimeout(S.autoTimer);
+}
+function saveSlot(n) {
+  try {
+    localStorage.setItem(slotKey(n), JSON.stringify({ sceneId: S.sceneId, textIndex: S.textIndex, time: Date.now(), preview: (S.text || '').slice(0, 22), lang: SET.lang }));
+  } catch (e) {}
+  openSlots('save');
+  toast(T('saved'));
+}
+function loadSlot(n) {
+  const d = slotData(n); if (!d) return;
+  $('slots').hidden = true;
+  enterGame();
+  jumpTo(d.sceneId, d.textIndex);
+}
+function closeSlots() { $('slots').hidden = true; if (S.auto && !S.typing) scheduleAuto(AUTO_MS[SET.autoSpeed]); }
+function playOp() {
+  const v = $('op');
+  v.hidden = false; v.src = 'video/op.mp4'; v.currentTime = 0;
+  v.play().catch(() => {});
+  v.onended = () => { v.hidden = true; v.pause(); };
+  v.onclick = () => { v.hidden = true; v.pause(); };
 }
 
 function openSettings() { clearTimeout(S.autoTimer); $('settings').hidden = false; syncSettingsUI(); }
@@ -363,6 +414,7 @@ function wireSettings() {
     updateTitleButtons(); toast(T('cleared'));
   };
   $('closeBacklog').onclick = closeBacklog;
+  $('closeSlots').onclick = closeSlots;
 }
 
 document.body.addEventListener('click', (e) => {
@@ -372,6 +424,8 @@ document.body.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (!$('op').hidden) { $('op').hidden = true; $('op').pause(); return; }
+    if (!$('slots').hidden) { closeSlots(); return; }
     if ($('settings').hidden === false) closeSettings();
     else if ($('backlog').hidden === false) closeBacklog();
     else if (inGame() || !$('title').hidden) openSettings();
@@ -393,7 +447,8 @@ $('hud').addEventListener('click', (e) => {
     case 'config': openSettings(); break;
     case 'bklog': openBacklog(); break;
     case 'qsave': quickSave(); break;
-    case 'qload': quickLoad(); break;
+    case 'qload': openSlots('load'); break;
+    case 'save': openSlots('save'); break;
     case 'hide': boxEl.hidden = !boxEl.hidden; break;
     case 'hskip': toggleAuto(); break;
     case 'flscr': document.documentElement.requestFullscreen?.().catch(() => {}); break;
@@ -405,6 +460,7 @@ $('title').addEventListener('click', (e) => {
   switch (b.dataset.act) {
     case 'start': start(null); break;
     case 'load': { const s = loadSave(); if (s) start(s); else toast(T('noSave')); break; }
+    case 'op': playOp(); break;
     case 'config': openSettings(); break;
   }
 });
