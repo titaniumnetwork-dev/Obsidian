@@ -64,14 +64,21 @@ The game itself is 7,388 files / 429 MB, so it stays out of the repository;
 what is committed here is the player, the extractor and the docs, which is
 what makes the port reproducible.
 
-## Cover art
+## Artwork
 
-`cover.webp` (864×1296) is composited from the game's own art, no external
-stock: the night rooftop painting from `cg.npk` (`bg010210_3`), a light star
-pass, the two heroines' standing sprites from `cg/st/1`, and the logo from
-`cg/sys/title/title.png`. `icon.webp` (512×512) is a centre crop of it.
-Both sit in `assets/assets/<id>/` on the CDN, which is where the store card
-and the library icon are read from.
+Three files go to `assets/assets/<id>/`, which is where the shell reads them:
+
+| file | size | used by |
+| --- | --- | --- |
+| `cover.webp` | 864×1296 (2:3) | store card, homepage tiles |
+| `hero.webp` | 1920×1080 | detail page and library row backdrop |
+| `icon.webp` | 512×512 | square icon in the library list and sidebar |
+
+All three are composited from the game's own material, so nothing external is
+licensed in: the night rooftop painting from `cg.npk` (`bg010210_3`), a light
+star pass, the two heroines' standing sprites from `cg/st/1`, and the English
+title logo (`ui/logo_en.webp`). The English wording is deliberate — the store's
+audience reads English first.
 
 ## Known limitations
 

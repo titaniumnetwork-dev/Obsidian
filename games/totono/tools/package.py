@@ -4,8 +4,9 @@
 Everything the site loads lives in the R2 bucket "files", not in git:
 
     files/assets/html/<id>/<assetVer>/...   the game itself
-    files/assets/assets/<id>/cover.webp     store card / cover
-    files/assets/assets/<id>/icon.webp      library icon
+    files/assets/assets/<id>/cover.webp     2:3 store card
+    files/assets/assets/<id>/hero.webp      16:9 detail / row backdrop
+    files/assets/assets/<id>/icon.webp      square library icon
 
 assetVer comes from `version || internalVersion` in catalog.json, so this
 port ships as `/1/`.
@@ -27,7 +28,7 @@ ID = "5c44ee8e-c8a1-4741-bbe4-69d260cade45"
 VER = "1"
 FILES = ("index.html", "app.js", "style.css", "story.ch.json", "story.en.json", "story.ja.json")
 DIRS = ("img", "voice", "bgm", "se", "ui", "video")
-COVER = ("cover.webp", "icon.webp")
+COVER = ("cover.webp", "hero.webp", "icon.webp")
 
 
 def stage(src: Path, out: Path) -> None:
@@ -59,7 +60,7 @@ def main() -> None:
     size = sum(p.stat().st_size for p in files)
     print(f"staged {len(files)} files, {size / 1e6:.1f} MB -> {out}")
     print(f"  assets/html/{ID}/{VER}/  game")
-    print(f"  assets/assets/{ID}/      cover.webp, icon.webp")
+    print(f"  assets/assets/{ID}/      cover.webp, hero.webp, icon.webp")
     print("  upload: rclone sync dist/assets files:assets --progress")
 
 
