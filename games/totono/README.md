@@ -76,16 +76,11 @@ keys changed:
 
     rclone copyto files:catalog.json /tmp/catalog.json
     rclone copyto files:porters.json /tmp/porters.json
-    python3 - <<'PY'
-    import json
-    cat = json.load(open('/tmp/catalog.json'))
-    cat += [json.load(open('games/totono/catalog-entry.json'))]
-    json.dump(cat, open('/tmp/catalog.json', 'w'), ensure_ascii=False, indent=2)
 
-    por = json.load(open('/tmp/porters.json'))
-    por.update(json.load(open('games/totono/porters-entry.json')))
-    json.dump(por, open('/tmp/porters.json', 'w'), ensure_ascii=False, indent=2)
-    PY
+    python3 -c "import json;p='/tmp/catalog.json';d=json.load(open(p));d+=[json.load(open('games/totono/catalog-entry.json'))];json.dump(d,open(p,'w'),ensure_ascii=False,indent=2)"
+
+    python3 -c "import json;p='/tmp/porters.json';d=json.load(open(p));d.update(json.load(open('games/totono/porters-entry.json')));json.dump(d,open(p,'w'),ensure_ascii=False,indent=2)"
+
     rclone copyto /tmp/catalog.json files:catalog.json
     rclone copyto /tmp/porters.json files:porters.json
 
