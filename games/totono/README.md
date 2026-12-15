@@ -64,6 +64,15 @@ The game itself is 7,388 files / 429 MB, so it stays out of the repository;
 what is committed here is the player, the extractor and the docs, which is
 what makes the port reproducible.
 
+## Cover art
+
+`cover.webp` (864×1296) is composited from the game's own art, no external
+stock: the night rooftop painting from `cg.npk` (`bg010210_3`), a light star
+pass, the two heroines' standing sprites from `cg/st/1`, and the logo from
+`cg/sys/title/title.png`. `icon.webp` (512×512) is a centre crop of it.
+Both sit in `assets/assets/<id>/` on the CDN, which is where the store card
+and the library icon are read from.
+
 ## Known limitations
 
 - 91 choice points are extracted from the scene bytecode (`SetChoiceN` /
