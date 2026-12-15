@@ -107,7 +107,7 @@ Three files go to `assets/assets/<id>/`, which is where the shell reads them:
 | file | size | used by |
 | --- | --- | --- |
 | `cover.webp` | 864×1296 (2:3) | store card, homepage tiles |
-| `hero.webp` | 1920×1080 | detail page and library row backdrop |
+| `hero.webp` | 1920×1080 | `/store` featured carousel backdrop, library row |
 | `icon.webp` | 512×512 | square icon in the library list and sidebar |
 
 All three are composited from the game's own material, so nothing external is
