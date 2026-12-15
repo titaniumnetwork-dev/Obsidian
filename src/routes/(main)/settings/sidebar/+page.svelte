@@ -1,5 +1,6 @@
 <script>
   import { ArrowDownUp, Check, ChevronDown } from "#lib/components/icons";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Card from "#lib/components/ui/Card.svelte";
   import Switch from "#lib/components/ui/Switch.svelte";
   import { storage } from "#lib/storage.svelte.js";
@@ -21,9 +22,9 @@
     class="flex-row items-center md:items-start justify-between gap-4"
   >
     <div class="min-w-0">
-      <p class="font-medium">Collapsed</p>
+      <p class="font-medium"><Obfuscate text="Collapsed" /></p>
       <p class="text-sm text-muted">
-        Choose between the full sidebar or a compact layout
+        <Obfuscate text="Choose between the full sidebar or a compact layout" />
       </p>
     </div>
     <Switch
@@ -35,9 +36,9 @@
   </Card>
   <Card size="sm">
     <div>
-      <p class="font-medium">Sort</p>
+      <p class="font-medium"><Obfuscate text="Sort" /></p>
       <p class="text-sm text-muted">
-        Change the sort order of the items in the sidebar
+        <Obfuscate text="Change the sort order of the items in the sidebar" />
       </p>
     </div>
     <div class="flex justify-start">
@@ -49,17 +50,19 @@
           class="flex gap-1.5 cursor-pointer text-sm justify-between items-center h-full select-none px-2"
         >
           <ArrowDownUp size="16" />
-          <span>Sort: </span>
+          <span><Obfuscate text="Sort: " /></span>
           <span>
-            {#if storage.settings.sidebarSort === "alphabetical"}
-              Name
-            {:else if storage.settings.sidebarSort === "alphabetical_reverse"}
-              Name (Z-A)
-            {:else if storage.settings.sidebarSort === "recent"}
-              Recently Played
-            {:else if storage.settings.sidebarSort === "most_played"}
-              Most Played
-            {/if}
+            <Obfuscate
+              text={storage.settings.sidebarSort === "alphabetical"
+                ? "Name"
+                : storage.settings.sidebarSort === "alphabetical_reverse"
+                  ? "Name (Z-A)"
+                  : storage.settings.sidebarSort === "recent"
+                    ? "Recently Played"
+                    : storage.settings.sidebarSort === "most_played"
+                      ? "Most Played"
+                      : ""}
+            />
           </span>
           <ChevronDown size="16" class="shrink-0" />
         </summary>
@@ -73,7 +76,7 @@
               e.currentTarget.closest("details").removeAttribute("open");
             }}
           >
-            <span>Name</span>
+            <span><Obfuscate text="Name" /></span>
             {#if storage.settings.sidebarSort === "alphabetical"}
               <Check size="16" />
             {/if}
@@ -85,7 +88,7 @@
               e.currentTarget.closest("details").removeAttribute("open");
             }}
           >
-            Name (Z-A)
+            <span><Obfuscate text="Name (Z-A)" /></span>
             {#if storage.settings.sidebarSort === "alphabetical_reverse"}
               <Check size="16" />
             {/if}
@@ -97,7 +100,7 @@
               e.currentTarget.closest("details").removeAttribute("open");
             }}
           >
-            Recently Played
+            <span><Obfuscate text="Recently Played" /></span>
             {#if storage.settings.sidebarSort === "recent"}
               <Check size="16" />
             {/if}
@@ -109,7 +112,7 @@
               e.currentTarget.closest("details").removeAttribute("open");
             }}
           >
-            Most Played
+            <span><Obfuscate text="Most Played" /></span>
             {#if storage.settings.sidebarSort === "most_played"}
               <Check size="16" />
             {/if}

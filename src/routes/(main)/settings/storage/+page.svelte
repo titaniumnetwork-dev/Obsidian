@@ -19,6 +19,7 @@
   import Card from "#lib/components/ui/Card.svelte";
   import { formatBytes } from "#lib/formatUtils";
   import { gameDownload } from "#lib/gameDownload.svelte.js";
+  import { libraryItemUrl } from "#lib/routes.js";
   import { storage } from "#lib/storage.svelte";
   import { findGameVersion } from "#lib/versions.js";
   import { refreshAll } from "$app/navigation";
@@ -447,7 +448,7 @@
   {#if game}
     <img
       src="/cdn/assets/assets/{id}/icon.webp"
-      alt={game.title}
+      alt=""
       class="size-9 rounded-lg object-cover shrink-0"
     />
   {:else}
@@ -495,7 +496,7 @@
           {#if downloadedBytes > 0}
             {formatBytes(downloadedBytes)} used
           {:else}
-            Offline <Obfuscate text="games" /> saved in your browser
+            <Obfuscate text="Offline games saved in your browser" />
           {/if}
         </p>
       </div>
@@ -511,8 +512,9 @@
             <div class="flex flex-col items-center gap-1.5">
               <p class="font-medium">Remove all downloads?</p>
               <p class="text-sm text-muted">
-                Removes all offline <Obfuscate text="games" /> from your browser.
-                Your library and saves stay intact.
+                <Obfuscate
+                  text="Removes all offline games from your browser. Your library and saves stay intact."
+                />
               </p>
             </div>
             <div class="w-full flex gap-2">
@@ -552,10 +554,10 @@
               {@render gameThumb(id, game)}
               <div class="min-w-0">
                 <a
-                  href="/library/{id}"
+                  href={libraryItemUrl(id)}
                   class="text-sm font-medium truncate block"
                 >
-                  {game?.title || id}
+                  <Obfuscate text={game?.title || id} />
                 </a>
                 <p class="text-xs text-muted">
                   {#if game?.versions && (activeVer?.label || versionKey)}{activeVer?.label ||
@@ -592,10 +594,10 @@
                 {@render gameThumb(id, game)}
                 <div class="min-w-0">
                   <a
-                    href="/library/{id}"
+                    href={libraryItemUrl(id)}
                     class="text-sm font-medium truncate block"
                   >
-                    {game?.title || id}
+                    <Obfuscate text={game?.title || id} />
                   </a>
                   <p class="text-xs text-muted">
                     {#if game?.versions}{downloadedVer?.label ||
@@ -612,10 +614,10 @@
                   {@render gameThumb(id, game)}
                   <div class="min-w-0">
                     <a
-                      href="/library/{id}"
+                      href={libraryItemUrl(id)}
                       class="text-sm font-medium truncate block"
                     >
-                      {game?.title || id}
+                      <Obfuscate text={game?.title || id} />
                     </a>
                     <p class="text-xs text-muted">
                       {entries.length} versions{" - "}{formatBytes(totalSize)}
@@ -663,7 +665,7 @@
       </div>
     {:else}
       <p class="text-sm text-muted">
-        No downloaded <Obfuscate text="games" />
+        <Obfuscate text="No downloaded games" />
       </p>
     {/if}
   </Card>
@@ -852,9 +854,9 @@
 
   <Card size="sm">
     <div>
-      <p class="font-medium"><Obfuscate text="Game" /> Data</p>
+      <p class="font-medium"><Obfuscate text="Game Data" /></p>
       <p class="text-sm text-muted">
-        All save data from <Obfuscate text="games" />
+        <Obfuscate text="All save data from games" />
       </p>
     </div>
     <div class="flex flex-col sm:flex-row gap-2">
@@ -866,7 +868,7 @@
         >
           <Upload class="pointer-events-none" size="16" />
           <span class="pointer-events-none">
-            Upload <Obfuscate text="Game" /> Data
+            <Obfuscate text="Upload Game Data" />
           </span>
         </Button>
         <input
@@ -888,7 +890,7 @@
         class="w-full sm:w-auto justify-center"
       >
         <Download size="16" />
-        <span>Download <Obfuscate text="Game" /> Data</span>
+        <span><Obfuscate text="Download Game Data" /></span>
       </Button>
     </div>
   </Card>

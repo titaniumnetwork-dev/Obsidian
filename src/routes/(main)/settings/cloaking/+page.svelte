@@ -1,6 +1,7 @@
 <script>
   import { X } from "#lib/components/icons";
   import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
   import Input from "#lib/components/ui/Input.svelte";
@@ -78,8 +79,8 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
   <Card size="sm">
     <div>
-      <p class="font-medium">Tab Mask</p>
-      <p class="text-sm text-muted">Disguise your tab</p>
+      <p class="font-medium"><Obfuscate text="Tab Mask" /></p>
+      <p class="text-sm text-muted"><Obfuscate text="Disguise your tab" /></p>
     </div>
     <div class="flex flex-wrap gap-2">
       <Button
@@ -97,7 +98,7 @@
         <Button
           variant="ghost"
           size="icon"
-          aria-label={mask.title}
+          aria-label="Preset"
           onclick={() => setMask(mask.title, mask.icon)}
           data-active={storage.settings.maskTitle === mask.title &&
             storage.settings.maskIcon === mask.icon}
@@ -105,7 +106,7 @@
         >
           <img
             draggable="false"
-            alt={mask.title}
+            alt=""
             src={mask.preview}
             class="size-4 object-contain"
           />
@@ -130,8 +131,10 @@
     class="flex-row items-center md:items-start justify-between gap-4"
   >
     <div class="min-w-0">
-      <p class="font-medium">Auto Mask</p>
-      <p class="text-sm text-muted">Apply tab masking on another website</p>
+      <p class="font-medium"><Obfuscate text="Auto Mask" /></p>
+      <p class="text-sm text-muted">
+        <Obfuscate text="Apply tab masking on another website" />
+      </p>
     </div>
     <Switch
       aria-label="Auto Mask"
@@ -142,8 +145,10 @@
   </Card>
   <Card size="sm">
     <div>
-      <p class="font-medium">Panic Key</p>
-      <p class="text-sm text-muted">Quickly redirect to another website</p>
+      <p class="font-medium"><Obfuscate text="Panic Key" /></p>
+      <p class="text-sm text-muted">
+        <Obfuscate text="Quickly redirect to another website" />
+      </p>
     </div>
     <div class="flex items-center gap-2">
       <Button
@@ -155,11 +160,11 @@
         class="outline-none shrink-0"
       >
         {#if binding}
-          <span>Waiting for key...</span>
+          <span><Obfuscate text="Waiting for key..." /></span>
         {:else if storage.settings.panicKey.length > 0}
           <KenneyKeyboardIcon key={storage.settings.panicKey} />
         {:else}
-          Choose Key
+          <Obfuscate text="Choose Key" />
         {/if}
       </Button>
       <Input
@@ -175,8 +180,10 @@
     class="flex-row items-center md:items-start justify-between gap-4"
   >
     <div class="min-w-0">
-      <p class="font-medium">Close Prevention</p>
-      <p class="text-sm text-muted">Prevent the tab from being closed</p>
+      <p class="font-medium"><Obfuscate text="Close Prevention" /></p>
+      <p class="text-sm text-muted">
+        <Obfuscate text="Prevent the tab from being closed" />
+      </p>
     </div>
     <Switch
       aria-label="Close Prevention"
@@ -187,11 +194,13 @@
   </Card>
   <Card size="sm" class="flex-row items-center justify-between gap-4">
     <div class="min-w-0">
-      <p class="font-medium">about:blank Cloak</p>
-      <p class="text-sm text-muted">Open Obsidian in an about:blank window</p>
+      <p class="font-medium"><Obfuscate text="about:blank Cloak" /></p>
+      <p class="text-sm text-muted">
+        <Obfuscate text="Open Obsidian in an about:blank window" />
+      </p>
     </div>
     <Button variant="outline" class="shrink-0" onclick={aboutBlankCloak}>
-      Open
+      <Obfuscate text="Open" />
     </Button>
   </Card>
 </div>

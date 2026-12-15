@@ -3,27 +3,20 @@
   import { storage } from "#lib/storage.svelte";
   import { themes } from "#lib/themes";
   import GlobalAds from "./GlobalAds.svelte";
-  import { hiddenClass } from "#lib/utils";
 
   let { title, forceTitle, icon, ads = true } = $props();
 
   let favicon = $state("/assets/logo.png");
-  let pageTitle = $state();
+  const pageTitle = "Obsidian";
 
   let isLocalVisible = $state(true);
   let isRemoteVisible = $state(false);
 
   const themeData = $derived(
-    themes.filter((theme) => theme.name === storage.theme)[0],
+    themes.filter((theme) => (theme.id ?? theme.name) === storage.theme)[0],
   );
 
   $effect(() => {
-    pageTitle = forceTitle
-      ? forceTitle
-      : title
-        ? `${title} | Obsidian`
-        : "Obsidian";
-
     favicon = icon ? icon : logo;
   });
 
@@ -119,5 +112,4 @@
   <link crossorigin="anonymous" rel="icon" href={activeIcon} />
   {@html `<style>${themeCustomCSS}</style>`}
   {@html `<style>${storage.settings.customCSS}</style>`}
-  {@html `<style>.${hiddenClass} {position: absolute;z-index: -10;opacity: 0;}</style>`}
 </svelte:head>

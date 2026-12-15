@@ -25,7 +25,8 @@
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
   import { carousel, featured } from "#lib/featured.js";
-  import { links } from "#lib/links";
+  import { openLink } from "#lib/links";
+  import { libraryItemUrl, storeItemUrl, tagUrl } from "#lib/routes.js";
   import { filterAndRankGames } from "#lib/search.js";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
@@ -55,9 +56,10 @@
     setTimeout(() => {
       e.target.children[0].classList.remove("animate-shake");
       goto(
-        "/store/" +
+        storeItemUrl(
           storage.catalog[Math.floor(Math.random() * storage.catalog.length)]
             .id,
+        ),
       );
     }, 300);
   };
@@ -139,7 +141,7 @@
     <div class="shrink-0 p-4 pb-0 pt-0 flex flex-col gap-4 relative">
       <div
         role="region"
-        aria-label="Featured Games Carousel"
+        aria-label="Featured Items Carousel"
         onmouseenter={() => (isHovered = true)}
         onmouseleave={() => (isHovered = false)}
         class="group overflow-hidden relative"
@@ -161,10 +163,10 @@
               >
                 {#each item.tags as tag}
                   <a
-                    href={"/store/tag/" + tag}
+                    href={tagUrl(tag)}
                     class="h-6 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center cursor-pointer"
                   >
-                    {tag}
+                    <Obfuscate text={tag} />
                   </a>
                 {/each}
               </div>
@@ -176,20 +178,20 @@
                     <h1
                       class="text-2xl sm:text-4xl md:text-6xl font-bold mb-2 md:mb-4 w-full md:w-2/3 line-clamp-2"
                     >
-                      {item.title}
+                      <Obfuscate text={item.title} />
                     </h1>
                     <p
                       class="text-xs sm:text-sm md:text-base w-full md:w-2/3 mb-3 md:mb-4 line-clamp-2 md:line-clamp-3"
                     >
-                      {item.description}
+                      <Obfuscate text={item.description} />
                     </p>
                     {#if storage.installed.includes(item.id)}
                       <a
-                        href={"/library/" + item.id}
+                        href={libraryItemUrl(item.id)}
                         class="bg-primary h-9 px-4 cursor-pointer rounded-full flex gap-1.5 items-center text-primary-foreground text-sm w-fit"
                       >
                         <Check size="16" />
-                        <span>View in Library</span>
+                        <span><Obfuscate text="View in Library" /></span>
                       </a>
                     {:else}
                       <div class="flex flex-wrap gap-2">
@@ -197,19 +199,19 @@
                           onclick={(e) => {
                             e.preventDefault();
                             storage.install(item.id);
-                            goto("/library/" + item.id);
+                            goto(libraryItemUrl(item.id));
                           }}
                           class="bg-primary h-9 px-4 cursor-pointer rounded-full flex gap-1.5 items-center text-primary-foreground text-sm w-fit"
                         >
                           <Plus size="16" />
-                          <span>Add to Library</span>
+                          <span><Obfuscate text="Add to Library" /></span>
                         </button>
                         <a
-                          href={"/store/" + item.id}
+                          href={storeItemUrl(item.id)}
                           class="bg-secondary border border-input h-9 px-4 cursor-pointer rounded-full flex gap-1.5 items-center text-sm w-fit"
                         >
                           <Eye size="16" />
-                          <span>View</span>
+                          <span><Obfuscate text="View" /></span>
                         </a>
                       </div>
                     {/if}
@@ -253,49 +255,51 @@
       </div>
     </div>
     <div class="flex flex-col px-4 gap-4">
-      <h2 class="text-lg font-semibold flex items-center">Genres</h2>
+      <h2 class="text-lg font-semibold flex items-center">
+        <Obfuscate text="Genres" />
+      </h2>
       <div class="grid grid-cols-3 md:grid-cols-6 gap-2.5 md:gap-4">
         <a
-          href="/store/tag/Action"
+          href={tagUrl("Action")}
           class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Sword />
-          <p class="font-medium">Action</p>
+          <p class="font-medium"><Obfuscate text="Action" /></p>
         </a>
         <a
-          href="/store/tag/Puzzle"
+          href={tagUrl("Puzzle")}
           class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Puzzle />
-          <p class="font-medium">Puzzle</p>
+          <p class="font-medium"><Obfuscate text="Puzzle" /></p>
         </a>
         <a
-          href="/store/tag/Shooter"
+          href={tagUrl("Shooter")}
           class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Crosshair />
-          <p class="font-medium">Shooter</p>
+          <p class="font-medium"><Obfuscate text="Shooter" /></p>
         </a>
         <a
-          href="/store/tag/Racing"
+          href={tagUrl("Racing")}
           class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <CarFront />
-          <p class="font-medium">Racing</p>
+          <p class="font-medium"><Obfuscate text="Racing" /></p>
         </a>
         <a
-          href="/store/tag/Horror"
+          href={tagUrl("Horror")}
           class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Ghost />
-          <p class="font-medium">Horror</p>
+          <p class="font-medium"><Obfuscate text="Horror" /></p>
         </a>
         <a
-          href="/store/tag/Arcade"
+          href={tagUrl("Arcade")}
           class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
         >
           <Zap />
-          <p class="font-medium">Arcade</p>
+          <p class="font-medium"><Obfuscate text="Arcade" /></p>
         </a>
       </div>
     </div>
@@ -317,10 +321,11 @@
     />
     <Card class="flex-col sm:flex-row sm:items-center mx-4" size="sm">
       <div class="flex flex-col gap-1 min-w-0">
-        <p class="font-medium">Not sure what to play?</p>
+        <p class="font-medium"><Obfuscate text="Not sure what to play?" /></p>
         <p class="text-sm text-muted">
-          Roll the dice and jump into a random <Obfuscate text="game"
-          ></Obfuscate> from the catalog.
+          <Obfuscate
+            text="Roll the dice and jump into a random game from the catalog."
+          />
         </p>
       </div>
       <Button
@@ -328,13 +333,15 @@
         onclick={pickRandom}
       >
         <Dice5 size="16" />
-        <span class="pointer-events-none">Random Game</span>
+        <span class="pointer-events-none">
+          <Obfuscate text="Random Game" />
+        </span>
       </Button>
     </Card>
     <Cards
       title="Action"
       row={true}
-      viewAll={"/store/tag/Action"}
+      viewAll={tagUrl("Action")}
       data={getByTag("Action")}
       link="/store/"
       buttons="store"
@@ -350,7 +357,7 @@
     <Cards
       title="Platformers"
       row={true}
-      viewAll={"/store/tag/Platformer"}
+      viewAll={tagUrl("Platformer")}
       data={getByTag("Platformer")}
       link="/store/"
       buttons="store"
@@ -358,7 +365,7 @@
     <Cards
       title="Roguelites"
       row={true}
-      viewAll={"/store/tag/Roguelite"}
+      viewAll={tagUrl("Roguelite")}
       data={getByTag("Roguelite")}
       link="/store/"
       buttons="store"
@@ -366,7 +373,7 @@
     <Cards
       title="Shooters"
       row={true}
-      viewAll={"/store/tag/Shooter"}
+      viewAll={tagUrl("Shooter")}
       data={getByTag("Shooter")}
       link="/store/"
       buttons="store"
@@ -382,7 +389,7 @@
     <Cards
       title="Horror"
       row={true}
-      viewAll={"/store/tag/Horror"}
+      viewAll={tagUrl("Horror")}
       data={getByTag("Horror")}
       link="/store/"
       buttons="store"
@@ -400,7 +407,7 @@
     <Cards
       title="Puzzles"
       row={true}
-      viewAll={"/store/tag/Puzzle"}
+      viewAll={tagUrl("Puzzle")}
       data={getByTag("Puzzle")}
       link="/store/"
       buttons="store"
@@ -408,7 +415,7 @@
     <Cards
       title="Strategy"
       row={true}
-      viewAll={"/store/tag/Strategy"}
+      viewAll={tagUrl("Strategy")}
       data={getByTag("Strategy")}
       link="/store/"
       buttons="store"
@@ -416,7 +423,7 @@
     <Cards
       title="Racing"
       row={true}
-      viewAll={"/store/tag/Racing"}
+      viewAll={tagUrl("Racing")}
       data={getByTag("Racing")}
       link="/store/"
       buttons="store"
@@ -424,7 +431,7 @@
     <Cards
       title="Driving"
       row={true}
-      viewAll={"/store/tag/Driving"}
+      viewAll={tagUrl("Driving")}
       data={getByTag("Driving")}
       link="/store/"
       buttons="store"
@@ -432,7 +439,7 @@
     <Cards
       title="Arcade"
       row={true}
-      viewAll={"/store/tag/Arcade"}
+      viewAll={tagUrl("Arcade")}
       data={getByTag("Arcade")}
       link="/store/"
       buttons="store"
@@ -440,7 +447,7 @@
     <Cards
       title="Simulation"
       row={true}
-      viewAll={"/store/tag/Simulation"}
+      viewAll={tagUrl("Simulation")}
       data={getByTag("Simulation")}
       link="/store/"
       buttons="store"
@@ -448,7 +455,7 @@
     <Cards
       title="RPG"
       row={true}
-      viewAll={"/store/tag/RPG"}
+      viewAll={tagUrl("RPG")}
       data={getByTag("RPG")}
       link="/store/"
       buttons="store"
@@ -456,7 +463,7 @@
     <Cards
       title="Retro"
       row={true}
-      viewAll={"/store/tag/Retro"}
+      viewAll={tagUrl("Retro")}
       data={getByTag("Retro")}
       link="/store/"
       buttons="store"
@@ -487,15 +494,18 @@
   >
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <SearchX class="mb-2" size="32" />
-      <p class="text-base font-medium text-center">No results found</p>
+      <p class="text-base font-medium text-center">
+        <Obfuscate text="No results found" />
+      </p>
       <p class="text-muted text-sm text-center text-balance">
-        Try checking for typos or adjusting your search terms. Join our Discord
-        server to request a <Obfuscate text="game"></Obfuscate>.
+        <Obfuscate
+          text="Try checking for typos or adjusting your search terms. Join our Discord server to request a game."
+        />
       </p>
     </div>
-    <Button href={links.discord}>
-      <SiDiscord size="16" />
-      <span>Join Discord Server</span>
+    <Button onclick={() => openLink("discord")}>
+      <SiDiscord title="" size="16" />
+      <span><Obfuscate text="Join Discord Server" /></span>
     </Button>
   </div>
 {/if}

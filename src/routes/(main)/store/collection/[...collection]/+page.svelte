@@ -2,7 +2,7 @@
   import Cards from "#lib/components/Cards.svelte";
   import { SearchX } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
-  import { links } from "#lib/links.js";
+  import { openLink } from "#lib/links.js";
   import { filterAndRankGames } from "#lib/search.js";
   import { storage } from "#lib/storage.svelte";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
@@ -36,18 +36,22 @@
   >
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <SearchX class="mb-2" size="32" />
-      <p class="text-base font-medium text-center">No results found</p>
+      <p class="text-base font-medium text-center">
+        <Obfuscate text="No results found" />
+      </p>
       <p class="text-muted text-sm text-center text-balance">
-        Try checking for typos or adjusting your search terms. Join our Discord
-        server to request a <Obfuscate text="game"></Obfuscate>.
+        <Obfuscate
+          text="Try checking for typos or adjusting your search terms. Join our Discord server to request a game."
+        />
       </p>
     </div>
-    <a
-      href={links.discord}
+    <button
+      type="button"
+      onclick={() => openLink("discord")}
       class="h-9 px-2.5 bg-primary text-primary-foreground rounded-lg flex gap-1.5 items-center cursor-pointer text-sm"
     >
-      <SiDiscord size="16" />
-      <span>Join Discord Server</span>
-    </a>
+      <SiDiscord title="" size="16" />
+      <span><Obfuscate text="Join Discord Server" /></span>
+    </button>
   </div>
 {/if}

@@ -1,27 +1,30 @@
 <!doctype html>
-<html lang="en" class="overscroll-none" data-theme="Dark">
+<html
+  lang="en"
+  class="overscroll-none"
+  data-theme="Dark"
+  data-rounding="Default"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="text-scale" content="scale" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta
-      name="description"
-      content="Full web ports, preserved Flash titles, and retro console emulators."
-    />
     <meta property="og:title" content="Obsidian" />
-    <meta
-      property="og:description"
-      content="Full web ports, preserved Flash titles, and retro console emulators."
-    />
     <meta property="og:image" content="/assets/logo.png" />
     <meta name="theme-color" content="transparent" />
     %sveltekit.head%
     <script>
       try {
-        const theme = localStorage.getItem("theme");
+        const rawTheme = localStorage.getItem("theme");
+        const theme = rawTheme === atob("M2toMA==") ? "echo" : rawTheme;
         if (theme) document.documentElement.dataset.theme = theme;
+        const rounding = localStorage.getItem("rounding");
+        if (rounding) document.documentElement.dataset.rounding = rounding;
+        if (localStorage.getItem("ws_ready") === "1") {
+          document.documentElement.dataset.wsReady = "1";
+        }
       } catch {}
     </script>
   </head>

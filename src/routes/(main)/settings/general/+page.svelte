@@ -80,7 +80,7 @@
     <div>
       <p class="font-medium">Aspect Ratio</p>
       <p class="text-sm text-muted">
-        Change the size in which the <Obfuscate text="game"></Obfuscate> is rendered
+        <Obfuscate text="Change the size in which the game is rendered" />
       </p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -106,9 +106,9 @@
   </Card>
   <Card size="sm">
     <div>
-      <p class="font-medium"><Obfuscate text="Game"></Obfuscate> Controls</p>
+      <p class="font-medium"><Obfuscate text="Game Controls" /></p>
       <p class="text-sm text-muted">
-        Change the in <Obfuscate text="game"></Obfuscate> controls style
+        <Obfuscate text="Change the in game controls style" />
       </p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -143,8 +143,9 @@
     <div>
       <p class="font-medium">Launch Mode</p>
       <p class="text-sm text-muted">
-        Open <Obfuscate text="games"></Obfuscate> in a new tab or stay in the current
-        tab. Useful for <Obfuscate text="proxying"></Obfuscate> Obsidian.
+        <Obfuscate
+          text="Open games in a new tab or stay in the current tab. Useful for proxying Obsidian."
+        />
       </p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -197,7 +198,7 @@
         <div class="min-w-0">
           <p class="font-medium">Discord Rich Presence</p>
           <p class="text-sm text-muted">
-            Show your active <Obfuscate text="game"></Obfuscate> on Discord
+            <Obfuscate text="Show your active game on Discord" />
           </p>
         </div>
         {#if discordPresence.connected}
@@ -276,7 +277,7 @@
           {#if previewGame}
             <img
               src="/cdn/assets/assets/{previewGame.id}/icon.webp"
-              alt={previewGame.title}
+              alt=""
               class="size-12 rounded-md object-cover bg-secondary shrink-0"
             />
           {:else}
@@ -288,11 +289,11 @@
           {/if}
           <div class="min-w-0">
             <p class="text-sm font-semibold truncate">
-              {previewGame?.title || "Cookie Clicker"}
+              <Obfuscate text={previewGame?.title || "Cookie Clicker"} />
             </p>
             {#if previewGame?.developer}
               <p class="text-xs text-muted truncate">
-                {previewGame.developer}
+                <Obfuscate text={previewGame.developer} />
               </p>
             {/if}
             <p

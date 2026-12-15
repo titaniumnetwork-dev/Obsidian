@@ -27,6 +27,7 @@
 
     const script = document.createElement("script");
 
+    window.EJS_pathtodata = "/rt/e/";
     window.EJS_player = "#game";
     window.EJS_gameName = parts.shift();
     window.EJS_gameUrl = file;
@@ -41,7 +42,7 @@
       loadSave();
     };
 
-    script.src = "/emulatorjs/loader.js";
+    script.src = "/rt/e/loader.js";
     document.body.appendChild(script);
   }
 

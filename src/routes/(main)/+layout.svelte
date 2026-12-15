@@ -8,6 +8,8 @@
   import MobileBottomBar from "#lib/components/MobileBottomBar.svelte";
   import Sidebar from "#lib/components/Sidebar.svelte";
   import VersionSelectModal from "#lib/components/VersionSelectModal.svelte";
+  import Button from "#lib/components/ui/Button.svelte";
+  import Card from "#lib/components/ui/Card.svelte";
   import "#lib/consoleMessage.js";
   import { discordPresence } from "#lib/discordPresence.svelte.js";
   import "#lib/konami.svelte.js";
@@ -33,6 +35,17 @@
 
   let scrollContainer = $state(null);
   let versionModalGame = $state(null);
+  function hasAcceptedGate() {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem("ws_ready") === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  let gateManualAccept = $state(hasAcceptedGate());
+  let gateAccepted = $derived(!data.gateEnabled || gateManualAccept);
   const scrollPositions = new Map();
 
   beforeNavigate(({ from, to }) => {
@@ -75,8 +88,70 @@
     }
   });
 
+  let mountedActive = true;
+  let workspaceStarted = false;
+  let panicListenerBound = false;
+
+  const handlePanicKey = (e) => {
+    if (e.code === storage.settings.panicKey) {
+      if (storage.settings.panicURL) {
+        e.preventDefault();
+        window.location.assign(storage.settings.panicURL);
+      }
+    }
+  };
+
+  async function initWorkspace() {
+    if (workspaceStarted || !mountedActive) return;
+    workspaceStarted = true;
+
+    try {
+      const [catalogData, collectionsData, portersData] = await Promise.all([
+        data.catalogData?.length ? data.catalogData : fetchClientCatalog(),
+        data.collectionsData && Object.keys(data.collectionsData).length > 0
+          ? data.collectionsData
+          : fetchClientCollections(),
+        data.portersData && Object.keys(data.portersData).length > 0
+          ? data.portersData
+          : fetchClientPorters(),
+      ]);
+
+      if (!mountedActive) return;
+
+      await storage.loadStorage(catalogData, collectionsData, portersData);
+      if (!mountedActive) return;
+
+      if (navigator.onLine) {
+        discordPresence.refreshStatus();
+      }
+      if (!panicListenerBound) {
+        window.addEventListener("keydown", handlePanicKey);
+        panicListenerBound = true;
+      }
+
+      if (
+        navigator.storage?.persist &&
+        !(await navigator.storage.persisted())
+      ) {
+        await navigator.storage.persist();
+      }
+    } catch (err) {
+      workspaceStarted = false;
+      console.error("Failed to initialize app storage:", err);
+    }
+  }
+
+  function handleAcceptGate() {
+    try {
+      window.localStorage.setItem("ws_ready", "1");
+    } catch {}
+    document.documentElement.dataset.wsReady = "1";
+    gateManualAccept = true;
+    initWorkspace();
+  }
+
   onMount(() => {
-    let active = true;
+    mountedActive = true;
 
     const checkSwUpdate = () => {
       if (!navigator.onLine) return;
@@ -97,49 +172,18 @@
       versionModalGame = game;
     });
 
-    const handlePanicKey = (e) => {
-      if (e.code === storage.settings.panicKey) {
-        if (storage.settings.panicURL) {
-          e.preventDefault();
-          window.location.assign(storage.settings.panicURL);
-        }
-      }
-    };
-
-    (async () => {
-      const [catalogData, collectionsData, portersData] = await Promise.all([
-        data.catalogData?.length ? data.catalogData : fetchClientCatalog(),
-        data.collectionsData && Object.keys(data.collectionsData).length > 0
-          ? data.collectionsData
-          : fetchClientCollections(),
-        data.portersData && Object.keys(data.portersData).length > 0
-          ? data.portersData
-          : fetchClientPorters(),
-      ]);
-
-      if (!active) return;
-
-      await storage.loadStorage(catalogData, collectionsData, portersData);
-      if (navigator.onLine) {
-        discordPresence.refreshStatus();
-      }
-      window.addEventListener("keydown", handlePanicKey);
-
-      if (
-        navigator.storage?.persist &&
-        !(await navigator.storage.persisted())
-      ) {
-        await navigator.storage.persist();
-      }
-    })().catch((err) => {
-      console.error("Failed to initialize app storage:", err);
-    });
+    if (gateAccepted) {
+      initWorkspace();
+    }
 
     return () => {
-      active = false;
+      mountedActive = false;
       storage.registerVersionPicker(null);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("keydown", handlePanicKey);
+      if (panicListenerBound) {
+        window.removeEventListener("keydown", handlePanicKey);
+        panicListenerBound = false;
+      }
     };
   });
 
@@ -192,7 +236,25 @@
   }}
 />
 
-{#if storage.isLoaded}
+{#if !gateAccepted}
+  <main
+    data-ws-gate
+    class="w-full h-full flex items-center justify-center p-6 bg-background"
+  >
+    <Card class="w-full max-w-sm shadow-md items-center text-center gap-5">
+      <div class="text-lg font-semibold text-foreground tracking-tight">
+        Workspace
+      </div>
+      <Button
+        type="button"
+        onclick={handleAcceptGate}
+        class="w-full h-10 px-4 justify-center font-medium"
+      >
+        Continue
+      </Button>
+    </Card>
+  </main>
+{:else if storage.isLoaded}
   <div class="flex flex-col md:flex-row w-full h-full min-h-0 overflow-hidden">
     <Sidebar />
     <div

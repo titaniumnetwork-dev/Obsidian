@@ -157,7 +157,8 @@
   const unlockedHiddenThemes = $derived(
     themes
       .filter((theme) => theme.hidden)
-      .filter((theme) => storage.hiddenThemes.includes(theme.name)).length,
+      .filter((theme) => storage.hiddenThemes.includes(theme.id ?? theme.name))
+      .length,
   );
   const allHiddenThemes = $derived(
     themes.filter((theme) => theme.hidden).length,
@@ -186,11 +187,12 @@
     <div class="flex flex-wrap gap-2">
       {#each themes as theme}
         {#if !theme.hidden}
+          {@const themeKey = theme.id ?? theme.name}
           <Button
             variant="ghost"
-            onclick={() => storage.updateTheme(theme.name)}
-            data-active={storage.theme === theme.name}
-            aria-pressed={storage.theme === theme.name}
+            onclick={() => storage.updateTheme(themeKey)}
+            data-active={storage.theme === themeKey}
+            aria-pressed={storage.theme === themeKey}
             class="data-[active=true]:bg-secondary border border-border"
           >
             <div
@@ -213,12 +215,13 @@
       </div>
       <div class="flex flex-wrap gap-2">
         {#each themes as theme}
-          {#if theme.hidden && storage.hiddenThemes.includes(theme.name)}
+          {@const themeKey = theme.id ?? theme.name}
+          {#if theme.hidden && storage.hiddenThemes.includes(themeKey)}
             <Button
               variant="ghost"
-              onclick={() => storage.updateTheme(theme.name)}
-              data-active={storage.theme === theme.name}
-              aria-pressed={storage.theme === theme.name}
+              onclick={() => storage.updateTheme(themeKey)}
+              data-active={storage.theme === themeKey}
+              aria-pressed={storage.theme === themeKey}
               class="data-[active=true]:bg-secondary border border-border"
             >
               <div

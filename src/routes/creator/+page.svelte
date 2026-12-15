@@ -8,7 +8,6 @@
     Clock,
     Download,
     Ellipsis,
-    ExternalLink,
     Gamepad,
     Play,
     RefreshCcw,
@@ -349,17 +348,6 @@
             {/each}
           </div>
         </details>
-      {/if}
-      {#if title}
-        <Button
-          target="_blank"
-          class="justify-center"
-          href={"https://www.steamgriddb.com/search/grids?term=" + title}
-          variant="outline"
-        >
-          <ExternalLink size="16" />
-          <span>SteamGridDB</span>
-        </Button>
       {/if}
       <div>
         <Button

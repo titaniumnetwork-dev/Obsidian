@@ -20,10 +20,17 @@
   } from "#lib/components/icons";
   import KenneyGamepadIcon from "#lib/components/KenneyGamepadIcon.svelte";
   import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Offline from "#lib/components/Offline.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import { discordPresence } from "#lib/discordPresence.svelte.js";
   import { emulators } from "#lib/emulators.js";
+  import {
+    emuPlayerUrl,
+    flashPlayerUrl,
+    libraryItemUrl,
+    storeItemUrl,
+  } from "#lib/routes.js";
   import { storage } from "#lib/storage.svelte.js";
   import { resolveGameVersion } from "#lib/versions.js";
   import { goto } from "$app/navigation";
@@ -115,19 +122,19 @@
     const { id } = game;
     const { type, assetVer: ver, path, emulator, rom } = activeVersion;
 
-    if (type === "HTML") return `/cdn/assets/html/${id}/${ver}${path}`;
+    if (type === "HTML") return `/cdn/m/h/${id}/${ver}${path}`;
     if (type === "Flash")
-      return `/flash/cdn/assets/flash/${id}/${ver}/${id}.swf`;
+      return flashPlayerUrl(`/cdn/m/f/${id}/${ver}/${id}.bin`);
     if (type === "Emulation") {
       const core = emulators.find((emu) => emu.id === emulator)?.core;
-      return `/emu/${core}/cdn/assets/emulation/${id}/${ver}${rom}`;
+      return emuPlayerUrl(core, `/cdn/m/e/${id}/${ver}${rom}`);
     }
     return "";
   });
 
   untrack(() => {
     if (data.currentData && !storage.installed.includes(data.currentData.id)) {
-      goto(`/store/${data.currentData.id}`);
+      goto(storeItemUrl(data.currentData.id));
     }
   });
 
@@ -528,7 +535,7 @@
   function quitCurrent() {
     if (game) {
       storage.quitActive(game.id);
-      window.location = `/library/${game.id}`;
+      window.location = libraryItemUrl(game.id);
     } else {
       window.location = "/library";
     }
@@ -553,29 +560,45 @@
     let cancelled = false;
     scopeReady = false;
 
-    const cleanupNestedSw =
+    const syncGameWorker =
       typeof navigator !== "undefined" && "serviceWorker" in navigator
         ? navigator.serviceWorker
             .getRegistrations()
-            .then((regs) =>
-              Promise.all(
+            .then(async (regs) => {
+              await Promise.all(
                 regs
                   .filter((reg) => {
                     try {
-                      return new URL(reg.scope).pathname.startsWith(
-                        "/cdn/assets/",
+                      const scopePath = new URL(reg.scope).pathname;
+                      const scriptUrl =
+                        reg.active?.scriptURL ||
+                        reg.waiting?.scriptURL ||
+                        reg.installing?.scriptURL ||
+                        "";
+                      return (
+                        (scopePath.startsWith("/cdn/assets/") ||
+                          scopePath.startsWith("/cdn/m/")) &&
+                        !scriptUrl.endsWith("/sw-cache.js")
                       );
                     } catch {
                       return false;
                     }
                   })
                   .map((reg) => reg.unregister()),
-              ),
-            )
+              );
+
+              if (id && (activeVersion?.type || game?.type) === "HTML") {
+                await navigator.serviceWorker
+                  .register("/sw-cache.js", {
+                    scope: `/cdn/m/h/${id}/`,
+                  })
+                  .catch(() => {});
+              }
+            })
             .catch(() => {})
         : Promise.resolve();
 
-    cleanupNestedSw.finally(() => {
+    syncGameWorker.finally(() => {
       if (!cancelled) scopeReady = true;
     });
 
@@ -655,11 +678,7 @@
   {/if}
 {/snippet}
 
-<Head
-  forceTitle={game?.title ?? "Offline"}
-  icon={game ? `/cdn/assets/assets/${game.id}/icon.webp` : undefined}
-  ads={false}
-/>
+<Head ads={false} />
 
 <svelte:window
   bind:online
@@ -680,11 +699,11 @@
         draggable="false"
         class="size-8 rounded-lg shrink-0"
         src={`/cdn/assets/assets/${game.id}/icon.webp`}
-        alt={game.title}
+        alt=""
       />
-      <p class="truncate">{game.title}</p>
+      <p class="truncate"><Obfuscate text={game.title} /></p>
     {:else}
-      <p class="truncate">Offline</p>
+      <p class="truncate"><Obfuscate text="Offline" /></p>
     {/if}
   </div>
   <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -692,8 +711,7 @@
       <button
         popovertarget="emulation"
         disabled={!canPlay}
-        title="Emulation"
-        aria-label="Emulation"
+        aria-label="System options"
         data-active={isEmulationOpen}
         class="[anchor-name:--emulation-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
       >
@@ -701,7 +719,7 @@
         <span
           class="hidden md:inline group-data-[overlay-style=compact]:hidden"
         >
-          Emulation
+          <Obfuscate text="Emulation" />
         </span>
       </button>
       <div
@@ -719,7 +737,7 @@
           class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
         >
           <Save size="16" />
-          <span>Save</span>
+          <span><Obfuscate text="Save" /></span>
         </button>
         <button
           onclick={() => {
@@ -729,7 +747,7 @@
           class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
         >
           <FolderOpen size="16" />
-          <span>Load Save</span>
+          <span><Obfuscate text="Load Save" /></span>
         </button>
         <button
           popovertarget="shaders"
@@ -738,7 +756,7 @@
         >
           <div class="flex items-center gap-2">
             <SwatchBook size="16" />
-            <span>Shaders</span>
+            <span><Obfuscate text="Shaders" /></span>
           </div>
           <ChevronRight size="16" />
         </button>
@@ -757,7 +775,7 @@
               }}
               class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm justify-between"
             >
-              <span>{label}</span>
+              <span><Obfuscate text={label} /></span>
               {#if shader === id}
                 <Check size="16" />
               {/if}
@@ -769,8 +787,7 @@
     <button
       popovertarget="keybinds"
       disabled={!canPlay}
-      title="Keybinds"
-      aria-label="Keybinds"
+      aria-label="Input mapping"
       data-active={isKeybindsOpen}
       class="[anchor-name:--keybinds-button] h-9 {isGamepadConnected
         ? 'group-data-[overlay-style=compact]:px-2'
@@ -781,7 +798,7 @@
         <Gamepad2 size="16" />
       {/if}
       <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
-        Keybinds
+        <Obfuscate text="Keybinds" />
       </span>
     </button>
     <div
@@ -801,13 +818,13 @@
       {#if bindingModal}
         <div class="flex flex-col items-center justify-center gap-2.5 py-3">
           <p class="text-sm font-medium">
-            {#if bindingModal.step === "trigger"}
-              {bindingModal.type === "keyboard"
-                ? "Press key"
-                : "Press controller input"}
-            {:else}
-              Press target key
-            {/if}
+            <Obfuscate
+              text={bindingModal.step === "trigger"
+                ? bindingModal.type === "keyboard"
+                  ? "Press key"
+                  : "Press controller input"
+                : "Press target key"}
+            />
           </p>
           <div class="flex items-center gap-2.5">
             <div
@@ -841,7 +858,9 @@
               {/if}
             </div>
           </div>
-          <p class="text-xs text-muted">Press Esc to cancel</p>
+          <p class="text-xs text-muted">
+            <Obfuscate text="Press Esc to cancel" />
+          </p>
         </div>
       {:else}
         <div class="flex gap-2">
@@ -852,7 +871,7 @@
             class="flex-1 justify-center data-[active=true]:bg-secondary border border-border"
           >
             <Keyboard size="16" />
-            <span>Keyboard</span>
+            <span><Obfuscate text="Keyboard" /></span>
             {#if keybinds.length > 0}
               <span
                 class="text-xs size-5 flex items-center justify-center rounded-full bg-input/30 text-muted"
@@ -868,7 +887,7 @@
             class="flex-1 justify-center data-[active=true]:bg-secondary border border-border"
           >
             <Gamepad2 size="16" />
-            <span>Controller</span>
+            <span><Obfuscate text="Controller" /></span>
             {#if gamepadBinds.length > 0}
               <span
                 class="text-xs size-5 flex items-center justify-center rounded-full bg-input/30 text-muted"
@@ -883,7 +902,7 @@
             class="flex flex-col items-center justify-center p-4 text-center gap-1.5"
           >
             <Gamepad2 size="24" />
-            <p class="text-sm">No controller detected</p>
+            <p class="text-sm"><Obfuscate text="No controller detected" /></p>
           </div>
         {:else if activeBinds.length === 0}
           <div
@@ -891,10 +910,12 @@
           >
             {#if controlsTab === "keyboard"}
               <Keyboard size="24" />
-              <p class="text-sm">No custom keybinds</p>
+              <p class="text-sm"><Obfuscate text="No custom keybinds" /></p>
             {:else}
               <Gamepad2 size="24" />
-              <p class="text-sm">No controller keybinds</p>
+              <p class="text-sm">
+                <Obfuscate text="No controller keybinds" />
+              </p>
             {/if}
           </div>
         {:else}
@@ -912,7 +933,6 @@
                         step: "trigger",
                       })}
                     class="flex items-center justify-center p-0.5 rounded-md cursor-pointer outline-none bg-card border border-input hover:bg-secondary transition-colors"
-                    title="Click to rebind trigger input"
                   >
                     {#if controlsTab === "keyboard"}
                       <KenneyKeyboardIcon key={bind.from} />
@@ -929,7 +949,6 @@
                         step: "target",
                       })}
                     class="flex items-center justify-center p-0.5 rounded-md cursor-pointer outline-none bg-card border border-input hover:bg-secondary transition-colors"
-                    title="Click to rebind target game key"
                   >
                     <KenneyKeyboardIcon key={bind.to} />
                   </button>
@@ -942,8 +961,7 @@
                     controlsTab === "keyboard"
                       ? storage.removeKeybind(game.id, bind.id)
                       : storage.removeGamepadBind(game.id, bind.id)}
-                  title="Delete keybind"
-                  aria-label="Delete keybind"
+                  aria-label="Remove entry"
                 >
                   <Trash size="14" />
                 </Button>
@@ -959,15 +977,14 @@
             onclick={() => startBinding({ type: controlsTab, step: "trigger" })}
           >
             <Plus size="16" />
-            <span>Add Keybind</span>
+            <span><Obfuscate text="Add Keybind" /></span>
           </Button>
           {#if activeBinds.length > 0}
             <Button
               variant="outline"
               onclick={() => storage.clearGameKeybinds(game.id, controlsTab)}
-              title="Clear all {controlsTab} keybinds for this game"
             >
-              <span>Clear</span>
+              <span><Obfuscate text="Clear" /></span>
             </Button>
           {/if}
         </div>
@@ -976,19 +993,17 @@
     <button
       onclick={() => frame?.requestFullscreen()}
       disabled={!canPlay}
-      title="Fullscreen"
       aria-label="Fullscreen"
       class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
     >
       <Maximize size="16" />
       <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
-        Fullscreen
+        <Obfuscate text="Fullscreen" />
       </span>
     </button>
     <button
       popovertarget="recording"
       disabled={!canPlay}
-      title={mediaRecorder ? "Recording" : "Record"}
       aria-label={mediaRecorder ? "Recording" : "Record"}
       data-active={isRecordingOpen}
       class="[anchor-name:--recording-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
@@ -1001,7 +1016,7 @@
         <Video size="16" />
       {/if}
       <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
-        {mediaRecorder ? "Recording" : "Record"}
+        <Obfuscate text={mediaRecorder ? "Recording" : "Record"} />
       </span>
     </button>
     <div
@@ -1020,7 +1035,7 @@
           class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
         >
           <Download size="16" />
-          <span>Download Recording</span>
+          <span><Obfuscate text="Download Recording" /></span>
         </button>
       {/if}
       {#if mediaRecorder}
@@ -1029,7 +1044,7 @@
           class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
         >
           <X size="16" />
-          <span>Stop Recording</span>
+          <span><Obfuscate text="Stop Recording" /></span>
         </button>
       {:else}
         <button
@@ -1040,34 +1055,32 @@
           class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
         >
           <Disc size="16" />
-          <span>Start Recording</span>
+          <span><Obfuscate text="Start Recording" /></span>
         </button>
       {/if}
     </div>
     <button
       onclick={() => frame?.contentWindow?.location.reload()}
       disabled={!canPlay}
-      title="Reload"
       aria-label="Reload"
       class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
     >
       <RotateCw size="16" />
       <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
-        Reload
+        <Obfuscate text="Reload" />
       </span>
     </button>
     {#if window.opener || storage.settings.launch === "currentTab"}
       <button
         onclick={() => (window.opener ? window.close() : quitCurrent())}
-        title="Quit"
-        aria-label="Quit"
+        aria-label="Close"
         class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
       >
         <X size="16" />
         <span
           class="hidden md:inline group-data-[overlay-style=compact]:hidden"
         >
-          Quit
+          <Obfuscate text="Quit" />
         </span>
       </button>
     {/if}
@@ -1082,7 +1095,7 @@
     <iframe
       bind:this={frame}
       onload={frameLoaded}
-      title={game.title}
+      title="Content Frame"
       class="bg-background select-none max-h-full max-w-full {aspectRatio}"
       src={framePath}
       allow="display-capture; autoplay; gamepad"
@@ -1092,9 +1105,9 @@
   {:else if showOffline}
     <Offline
       class="max-h-full max-w-full"
-      title={game ? "Game not downloaded" : "You're offline"}
+      title={game ? "Item not downloaded" : "You're offline"}
       description={game
-        ? "Connect to the internet or download this game from your library to play offline."
+        ? "Connect to the internet or download this item from your library to play offline."
         : "Check your internet connection and try again."}
     />
   {/if}

@@ -4,6 +4,7 @@
   import Switch from "#lib/components/ui/Switch.svelte";
   import { storage } from "#lib/storage.svelte.js";
   import { getGameVersions } from "#lib/versions.js";
+  import Obfuscate from "./Obfuscate.svelte";
 
   let { game = $bindable(null) } = $props();
 
@@ -119,13 +120,13 @@
       <div class="flex items-center gap-3 min-w-0">
         <img
           src="/cdn/assets/assets/{renderedGame.id}/icon.webp"
-          alt={renderedGame.title}
+          alt=""
           draggable="false"
           class="size-10 rounded-lg object-cover shrink-0 select-none"
         />
         <div class="min-w-0">
           <p class="font-semibold leading-tight truncate">
-            Play {renderedGame.title}
+            <Obfuscate text={`Play ${renderedGame.title}`} />
           </p>
           <p class="text-sm text-muted truncate">
             Which version do you want to play?

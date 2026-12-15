@@ -5,7 +5,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
-const TARGET_DIR = path.resolve(process.cwd(), "static/emulatorjs");
+const TARGET_DIR = path.resolve(process.cwd(), "static/rt/e");
 const TEMP_DIR = path.resolve(process.cwd(), "emulatorjs_temp");
 const TEMP_7Z = path.join(TEMP_DIR, "emulatorjs.7z");
 
@@ -52,7 +52,7 @@ try {
 
   await fs.rm(TEMP_DIR, { recursive: true, force: true });
 
-  console.log(`Copied Emulatorjs files to static/emulatorjs/`);
+  console.log(`Copied runtime files to static/rt/e/`);
 } catch (error) {
   console.error("Error copying Emulatorjs files", error.message);
 }

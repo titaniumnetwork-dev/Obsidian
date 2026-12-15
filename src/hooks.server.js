@@ -73,13 +73,13 @@ async function handleSocialBots({ event, resolve }) {
                 <meta charset="utf-8" />
                 <title>${safeTitle}</title>
                 <meta property="og:title" content="${safeTitle}" />
-                <meta property="og:description" content="${safeDescription}" />
+                ${safeDescription ? `<meta property="og:description" content="${safeDescription}" />` : ""}
                 <meta property="og:image" content="${safeImage}" />
                 <meta property="og:url" content="${safeUrl}" />
                 <meta property="og:type" content="website" />
                 ${safeSiteName ? `<meta property="og:site_name" content="${safeSiteName}" />` : ""}
                 <meta name="twitter:title" content="${safeTitle}" />
-                <meta name="twitter:description" content="${safeDescription}" />
+                ${safeDescription ? `<meta name="twitter:description" content="${safeDescription}" />` : ""}
                 <meta name="twitter:image" content="${safeImage}" />
                 ${metaData.large ? `<meta name="twitter:card" content="summary_large_image">` : ""}
                 <meta name="theme-color" content="#e5e5e5">
@@ -95,11 +95,11 @@ async function handleSocialBots({ event, resolve }) {
     if (isGoogleBot) {
       const googleHeadTags = `
           <title>${safeTitle}</title>
-          <meta name="description" content="${safeDescription}" />
+          ${safeDescription ? `<meta name="description" content="${safeDescription}" />` : ""}
           <link rel="icon" type="image/png" href="${safeOrigin}/assets/logo.png" />
           <link rel="apple-touch-icon" href="${safeOrigin}/assets/logo.png" />
           <meta property="og:title" content="${safeTitle}" />
-          <meta property="og:description" content="${safeDescription}" />
+          ${safeDescription ? `<meta property="og:description" content="${safeDescription}" />` : ""}
           <meta property="og:image" content="${safeImage}" />
           <meta property="og:url" content="${safeUrl}" />
           <meta property="og:type" content="website" />
@@ -110,6 +110,10 @@ async function handleSocialBots({ event, resolve }) {
         transformPageChunk: ({ html }) =>
           html
             .replace(/<title>.*?<\/title>/is, "")
+            .replace(
+              /<meta[^>]+(?:name|property)=["'](?:description|og:[^"']+)["'][^>]*>/gi,
+              "",
+            )
             .replace(
               /<link[^>]*rel=["'](?:shortcut |apple-touch-)?icon["'][^>]*>/gi,
               "",

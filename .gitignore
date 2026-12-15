@@ -32,7 +32,7 @@ logs
 .idea
 .zed
 
-static/emulatorjs
-static/ruffle
+static/rt/e
+static/rt/r
 emulatorjs_temp
 drizzle

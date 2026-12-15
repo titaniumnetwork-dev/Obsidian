@@ -35,11 +35,11 @@ if (typeof window !== "undefined") {
     const isMatch = keyPresses.join(",") === konamiCode.join(",");
 
     if (isMatch) {
-      if (!storage.hiddenThemes.includes("3kh0")) {
-        storage.addHiddenTheme("3kh0");
-        storage.updateTheme("3kh0");
+      if (!storage.hiddenThemes.includes("echo")) {
+        storage.addHiddenTheme("echo");
+        storage.updateTheme("echo");
         toast("Theme Unlocked", {
-          description: "You unlocked the 3kh0 theme!",
+          description: "You unlocked the Echo theme!",
           position: "bottom-center",
           icon: Sparkles,
           action: {

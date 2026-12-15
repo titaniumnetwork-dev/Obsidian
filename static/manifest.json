@@ -1,7 +1,6 @@
 {
   "id": "obsidian",
   "name": "Obsidian",
-  "description": "Full web ports, preserved Flash titles, and retro console emulators.",
   "display": "standalone",
   "start_url": "/",
   "scope": "/",
@@ -27,48 +26,6 @@
       "sizes": "512x512"
     }
   ],
-  "shortcuts": [
-    {
-      "name": "Library",
-      "url": "/library",
-      "icons": [
-        {
-          "src": "/assets/library-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Store",
-      "url": "/store",
-      "icons": [
-        {
-          "src": "/assets/store-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Emulation",
-      "url": "/emulation",
-      "icons": [
-        {
-          "src": "/assets/emulation-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Settings",
-      "url": "/settings",
-      "icons": [
-        {
-          "src": "/assets/settings-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    }
-  ],
   "screenshots": [
     {
       "src": "/assets/screenshot_home.png",
@@ -76,13 +33,6 @@
       "type": "image/png",
       "form_factor": "wide",
       "label": "The Obsidian homepage"
-    },
-    {
-      "src": "/assets/screenshot_slope.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Slope store page"
     }
   ]
 }

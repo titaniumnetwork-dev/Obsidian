@@ -1,7 +1,8 @@
 <script>
   import Logo from "#lib/assets/logo.svelte";
   import { Sparkles } from "#lib/components/icons";
-  import { links } from "#lib/links";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
+  import { openLink } from "#lib/links";
   import { storage } from "#lib/storage.svelte";
   import { goto } from "$app/navigation";
   import {
@@ -31,23 +32,34 @@
 
 {#snippet socialIcons()}
   <div class="flex items-center gap-5 md:gap-6 md:mx-2">
-    <a class="text-muted hover:underline" href={links.github}>
-      <SiGithub title="Github" size="16" />
-    </a>
-    <a class="text-muted hover:underline" href={links.discord}>
-      <SiDiscord title="Discord" size="16" />
-    </a>
-    <a class="text-muted hover:underline" href={links.youtube}>
-      <SiYoutube title="YouTube" size="16" />
-    </a>
-    <a class="text-muted hover:underline" href={links.tiktok}>
-      <SiTiktok title="TikTok" size="16" />
-    </a>
-    <!--
-    <a class="text-muted hover:underline" href={links.patreon}>
-      <SiPatreon title="Patreon" size="16" />
-    </a>
-    -->
+    <button
+      type="button"
+      class="text-muted hover:underline cursor-pointer"
+      onclick={() => openLink("github")}
+    >
+      <SiGithub title="" size="16" />
+    </button>
+    <button
+      type="button"
+      class="text-muted hover:underline cursor-pointer"
+      onclick={() => openLink("discord")}
+    >
+      <SiDiscord title="" size="16" />
+    </button>
+    <button
+      type="button"
+      class="text-muted hover:underline cursor-pointer"
+      onclick={() => openLink("youtube")}
+    >
+      <SiYoutube title="" size="16" />
+    </button>
+    <button
+      type="button"
+      class="text-muted hover:underline cursor-pointer"
+      onclick={() => openLink("tiktok")}
+    >
+      <SiTiktok title="" size="16" />
+    </button>
   </div>
 {/snippet}
 
@@ -68,9 +80,13 @@
     <div
       class="flex flex-wrap items-center justify-between md:justify-start gap-x-4 gap-y-2 w-full md:w-auto"
     >
-      <a class="text-muted hover:underline" href={"mailto:" + links.email}>
-        Contact
-      </a>
+      <button
+        type="button"
+        class="text-muted hover:underline cursor-pointer"
+        onclick={() => openLink("email")}
+      >
+        <Obfuscate text="Contact" />
+      </button>
       <a class="text-muted hover:underline" href="/terms">Terms of Service</a>
       <a class="text-muted hover:underline" href="/privacy">Privacy Policy</a>
       <a class="text-muted hover:underline" href="/dmca">DMCA</a>

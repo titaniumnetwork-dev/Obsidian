@@ -27,7 +27,14 @@
     formatPlaytime,
   } from "#lib/formatUtils";
   import { gameDownload } from "#lib/gameDownload.svelte.js";
+  import {
+    itemRouteUrl,
+    libraryItemUrl,
+    storeItemUrl,
+    tagUrl,
+  } from "#lib/routes.js";
   import { storage } from "#lib/storage.svelte.js";
+  import { getTagId } from "#lib/tags.js";
   import { findGameVersion, getGameVersions } from "#lib/versions.js";
   import { goto } from "$app/navigation";
   import Obfuscate from "./Obfuscate.svelte";
@@ -152,14 +159,14 @@
     <button
       onclick={() => {
         if (storage.installed.includes(data.currentData.id)) {
-          goto("/library?tags=" + JSON.stringify([tag]));
+          goto("/library?tags=" + JSON.stringify([getTagId(tag)]));
         } else {
-          goto("/store/tag/" + tag);
+          goto(tagUrl(tag));
         }
       }}
       class="h-6 px-2.5 py-0.5 text-xs rounded-full bg-secondary flex items-center cursor-pointer"
     >
-      {tag}
+      <Obfuscate text={tag} />
     </button>
   {/each}
 {/snippet}
@@ -194,7 +201,7 @@
       <h1
         class="text-3xl sm:text-5xl md:text-6xl font-bold md:w-2/3 wrap-break-word"
       >
-        {data.currentData.title}
+        <Obfuscate text={data.currentData.title} />
       </h1>
       <div
         class="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-2 w-full"
@@ -204,19 +211,16 @@
             {#if storage.active[data.currentData.id]}
               <Button
                 disabled={playDisabled}
-                title={playDisabled
-                  ? "Connect to the internet or download this game to play offline"
-                  : undefined}
                 onclick={() => storage.resumeActive(data.currentData.id)}
                 class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
               >
                 <Pause size="20" />
-                <span>Resume</span>
+                <span><Obfuscate text="Resume" /></span>
               </Button>
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Quit"
+                aria-label="Close"
                 onclick={() => storage.quitActive(data.currentData.id)}
                 class="rounded-full shrink-0"
               >
@@ -225,9 +229,6 @@
             {:else}
               <Button
                 disabled={playDisabled}
-                title={playDisabled
-                  ? "Connect to the internet or download this game to play offline"
-                  : undefined}
                 onclick={() => storage.setActive(data.currentData.id)}
                 class="flex-1 sm:flex-none {needsVersionChoice
                   ? 'sm:min-w-42 sm:w-auto px-4'
@@ -239,7 +240,9 @@
                   <Play size="20" />
                 {/if}
                 <span>
-                  {needsVersionChoice ? "Choose a version" : "Play"}
+                  <Obfuscate
+                    text={needsVersionChoice ? "Choose a version" : "Play"}
+                  />
                 </span>
               </Button>
             {/if}
@@ -259,7 +262,6 @@
                       data.currentData.id,
                       effectiveVersion?.key,
                     )}
-                  title="Cancel download"
                   aria-label="Cancel download"
                   class="size-6 rounded-full flex items-center justify-center hover:bg-secondary cursor-pointer disabled:opacity-50 disabled:cursor-default transition-colors shrink-0"
                 >
@@ -275,21 +277,21 @@
                       data.currentData,
                       savedVersion?.key,
                     )}
-                  title="Update offline download"
                   class="rounded-full shrink-0"
                 >
                   <RotateCw size="16" />
-                  <span>Update</span>
+                  <span><Obfuscate text="Update" /></span>
                 </Button>
               {:else}
                 <div
                   class="h-9 px-3 rounded-full bg-input/30 border border-input flex items-center gap-1.5 text-sm shrink-0"
-                  title="Downloaded for offline play"
                 >
                   <Check size="16" class="shrink-0" />
-                  <span class="hidden sm:inline">Downloaded</span>
+                  <span class="hidden sm:inline">
+                    <Obfuscate text="Downloaded" />
+                  </span>
                   <span class="text-xs text-muted">
-                    {formatBytes(downloadedMeta.size)}
+                    <Obfuscate text={formatBytes(downloadedMeta.size)} />
                   </span>
                 </div>
               {/if}
@@ -297,8 +299,7 @@
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Download for offline"
-                title="Download for offline"
+                aria-label="Download"
                 onclick={() =>
                   gameDownload.downloadGame(
                     data.currentData,
@@ -316,7 +317,7 @@
               onclick={async () =>
                 await navigator.share({
                   title: data.currentData.title,
-                  url: "/store/" + data.currentData.id,
+                  url: storeItemUrl(data.currentData.id),
                 })}
               class="rounded-full shrink-0"
             >
@@ -346,7 +347,7 @@
                   class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
                 >
                   <Star size="16" variant="solid" />
-                  <span>Remove Favorite</span>
+                  <span><Obfuscate text="Remove Favorite" /></span>
                 </button>
               {:else}
                 <button
@@ -356,7 +357,7 @@
                   class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
                 >
                   <Star size="16" />
-                  <span>Add Favorite</span>
+                  <span><Obfuscate text="Add Favorite" /></span>
                 </button>
               {/if}
               {#if isCurrentVersionDownloaded}
@@ -371,7 +372,7 @@
                   class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
                 >
                   <Trash size="16" />
-                  <span>Remove Download</span>
+                  <span><Obfuscate text="Remove Download" /></span>
                 </button>
               {:else if hasAnyDownloaded}
                 <button
@@ -382,7 +383,7 @@
                   class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
                 >
                   <Trash size="16" />
-                  <span>Remove Downloads</span>
+                  <span><Obfuscate text="Remove Downloads" /></span>
                 </button>
               {/if}
               <AlertDialog>
@@ -391,7 +392,7 @@
                     class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm outline-none"
                   >
                     <Trash size="16" />
-                    <span>Remove from Library</span>
+                    <span><Obfuscate text="Remove from Library" /></span>
                   </button>
                 </AlertDialogTrigger>
                 <AlertDialogContent class="items-center text-center">
@@ -430,11 +431,11 @@
             <Button
               onclick={() =>
                 storage.install(data.currentData.id) &
-                goto("/library/" + data.currentData.id)}
+                goto(libraryItemUrl(data.currentData.id))}
               class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
             >
               <Plus size="20" />
-              <span>Add to Library</span>
+              <span><Obfuscate text="Add to Library" /></span>
             </Button>
           {/if}
         </div>
@@ -447,11 +448,13 @@
           >
             <Clock size="16" />
             <span>
-              {storage.playTime[data.currentData.id]?.lastPlayed
-                ? formatLastPlayed(
-                    storage.playTime[data.currentData.id]?.lastPlayed,
-                  )
-                : "Never Played"}
+              <Obfuscate
+                text={storage.playTime[data.currentData.id]?.lastPlayed
+                  ? formatLastPlayed(
+                      storage.playTime[data.currentData.id]?.lastPlayed,
+                    )
+                  : "Never Played"}
+              />
             </span>
           </Button>
           <Button
@@ -460,11 +463,13 @@
           >
             <ChartPie size="16" />
             <span>
-              {storage.playTime[data.currentData.id]?.playTime
-                ? formatPlaytime(
-                    storage.playTime[data.currentData.id]?.playTime,
-                  )
-                : "No Playtime"}
+              <Obfuscate
+                text={storage.playTime[data.currentData.id]?.playTime
+                  ? formatPlaytime(
+                      storage.playTime[data.currentData.id]?.playTime,
+                    )
+                  : "No Playtime"}
+              />
             </span>
           </Button>
           <Button
@@ -474,7 +479,7 @@
             class="[anchor-name:--credits-button] h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap shrink-0 transition-colors data-[active=true]:bg-secondary data-[active=true]:hover:bg-secondary"
           >
             <User size="16" />
-            <span>{data.currentData.developer}</span>
+            <span><Obfuscate text={data.currentData.developer} /></span>
             <ChevronDown
               size="14"
               class="text-muted transition-transform {isCreditsOpen
@@ -490,16 +495,22 @@
             [position-area:bottom_span-right] sm:[position-area:bottom_span-left] border border-input p-1.5 mt-2 min-w-44 gap-1 shadow-md"
           >
             <div class="px-2 py-1 flex flex-col">
-              <span class="text-xs text-muted">Developer</span>
+              <span class="text-xs text-muted">
+                <Obfuscate text="Developer" />
+              </span>
               <span class="text-sm font-medium">
-                {data.currentData.developer}
+                <Obfuscate text={data.currentData.developer} />
               </span>
             </div>
             {#if porterName}
               <div class="border-t border-border/60 my-0.5"></div>
               <div class="px-2 py-1 flex flex-col">
-                <span class="text-xs text-muted">Porter</span>
-                <span class="text-sm font-medium">{porterName}</span>
+                <span class="text-xs text-muted">
+                  <Obfuscate text="Porter" />
+                </span>
+                <span class="text-sm font-medium">
+                  <Obfuscate text={porterName} />
+                </span>
               </div>
             {/if}
           </div>
@@ -512,11 +523,13 @@
             >
               <Tag size="16" />
               <span>
-                {!isInstalled
-                  ? "Multiple Versions"
-                  : effectiveVersion
-                    ? effectiveVersion.label
-                    : "Choose a version"}
+                <Obfuscate
+                  text={!isInstalled
+                    ? "Multiple Versions"
+                    : effectiveVersion
+                      ? effectiveVersion.label
+                      : "Choose a version"}
+                />
               </span>
               <ChevronDown size="14" class="text-muted" />
             </Button>
@@ -546,15 +559,17 @@
                   >
                     <div class="min-w-0">
                       <p class="text-sm font-medium truncate">
-                        {ver.label}{#if ver.recommended}{" "}<span
+                        <Obfuscate
+                          text={ver.label}
+                        />{#if ver.recommended}{" "}<span
                             class="text-xs text-muted font-normal"
                           >
-                            (recommended)
+                            <Obfuscate text="(recommended)" />
                           </span>{/if}
                       </p>
                       {#if ver.description}
                         <p class="text-xs text-muted truncate">
-                          {ver.description}
+                          <Obfuscate text={ver.description} />
                         </p>
                       {/if}
                     </div>
@@ -563,7 +578,7 @@
                         <span
                           class="h-5 px-2 rounded-full bg-input/30 border border-input text-[11px] font-medium flex items-center"
                         >
-                          Downloaded
+                          <Obfuscate text="Downloaded" />
                         </span>
                       {/if}
                       <span class="size-3.5 flex items-center justify-center">
@@ -576,15 +591,17 @@
                 {:else}
                   <div class="px-2 py-1.5 rounded-md flex flex-col text-left">
                     <p class="text-sm font-medium truncate">
-                      {ver.label}{#if ver.recommended}{" "}<span
+                      <Obfuscate
+                        text={ver.label}
+                      />{#if ver.recommended}{" "}<span
                           class="text-xs text-muted font-normal"
                         >
-                          (recommended)
+                          <Obfuscate text="(recommended)" />
                         </span>{/if}
                     </p>
                     {#if ver.description}
                       <p class="text-xs text-muted truncate">
-                        {ver.description}
+                        <Obfuscate text={ver.description} />
                       </p>
                     {/if}
                   </div>
@@ -597,7 +614,7 @@
               class="h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap cursor-default shrink-0"
             >
               <Tag size="16" />
-              <span>{data.currentData.version}</span>
+              <span><Obfuscate text={data.currentData.version} /></span>
             </Button>
           {/if}
           {#if data.currentData.emulator}
@@ -607,9 +624,11 @@
             >
               <Gamepad size="16" />
               <span>
-                {emulators.filter(
-                  (emu) => emu.id === data.currentData.emulator,
-                )[0].title}
+                <Obfuscate
+                  text={emulators.filter(
+                    (emu) => emu.id === data.currentData.emulator,
+                  )[0].title}
+                />
               </span>
             </Button>
           {/if}
@@ -619,7 +638,7 @@
   </div>
   <div class="w-full md:w-2/3 md:ml-4">
     <p class="text-sm sm:text-base leading-relaxed">
-      {data.currentData.description}
+      <Obfuscate text={data.currentData.description} />
     </p>
   </div>
   {#if data.currentData.tags?.length > 0}
@@ -630,7 +649,7 @@
   {#if currentCollection && collectionData.length > 0}
     <div class="flex flex-col gap-2 md:ml-4">
       <h2 class="text-lg font-semibold">
-        {currentCollection.title} Collection
+        <Obfuscate text={`${currentCollection.title} Collection`} />
       </h2>
       <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
         {#each collectionData as item (item.id)}
@@ -638,27 +657,25 @@
           <ContextMenu>
             <ContextMenuTrigger>
               <a
-                href={itemInstalled
-                  ? "/library/" + item.id
-                  : "/store/" + item.id}
+                href={itemRouteUrl(item.id, itemInstalled)}
                 class="cursor-pointer h-12 w-full sm:w-auto sm:max-w-60 rounded-md text-sm flex items-center justify-between p-2 gap-2 bg-input/30 whitespace-nowrap border border-input"
               >
                 <div class="flex gap-2 items-center overflow-hidden">
                   <img
                     draggable="false"
-                    alt={item.title + " logo"}
+                    alt=""
                     class="size-8 rounded-sm shrink-0"
                     src={"/cdn/assets/assets/" + item.id + "/icon.webp"}
                   />
                   <span class="overflow-hidden text-ellipsis">
-                    {item.title}
+                    <Obfuscate text={item.title} />
                   </span>
                 </div>
               </a>
             </ContextMenuTrigger>
             <ContextMenuContent>
               {#if storage.installed.includes(item.id)}
-                <ContextMenuItem onclick={() => goto("/library/" + item.id)}>
+                <ContextMenuItem onclick={() => goto(libraryItemUrl(item.id))}>
                   <Check size="16" />
                   <span>View in Library</span>
                 </ContextMenuItem>

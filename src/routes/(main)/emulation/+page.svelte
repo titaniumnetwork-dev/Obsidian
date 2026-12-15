@@ -1,12 +1,14 @@
 <script>
   import Head from "#lib/components/Head.svelte";
   import { Search, SearchX, X } from "#lib/components/icons";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
   import { companies, emulators } from "#lib/emulators";
-  import { links } from "#lib/links";
+  import { openLink } from "#lib/links";
+  import { emuItemUrl } from "#lib/routes.js";
   import { filterAndRankEmulators } from "#lib/search.js";
   import { removeURLParam, setURLParam } from "#lib/utils";
   import { page } from "$app/state";
@@ -31,7 +33,7 @@
   );
 </script>
 
-<Head title="Emulation" />
+<Head title="Obsidian" />
 
 <div
   class="flex flex-col md:flex-row md:items-center gap-2 p-4 bg-background sticky top-0 z-10"
@@ -46,7 +48,7 @@
           ? setURLParam("search", e.target.value)
           : removeURLParam("search")}
       bind:value={searchQuery}
-      placeholder="Search emulators"
+      placeholder="Search"
     />
     {#if searchQuery.length > 0}
       <InputGroupAddon>
@@ -68,7 +70,7 @@
       data-active={filterCompany === ""}
       class="shrink-0 data-[active=true]:bg-secondary"
     >
-      All
+      <Obfuscate text="All" />
     </Button>
     {#each companies as company}
       <Button
@@ -80,7 +82,7 @@
         data-active={filterCompany === company}
         class="shrink-0 data-[active=true]:bg-secondary"
       >
-        {company}
+        <Obfuscate text={company} />
       </Button>
     {/each}
   </div>
@@ -92,7 +94,7 @@
     {#each filteredEmulators as item (item.id)}
       <a
         class="w-full cursor-pointer flex flex-col gap-2 bg-card rounded-lg p-2 text-sm border border-border"
-        href={"/emulation/" + item.id}
+        href={emuItemUrl(item.id)}
       >
         <div
           class="aspect-square bg-secondary rounded-md flex items-center justify-center"
@@ -101,9 +103,11 @@
         </div>
         <div class="flex flex-col">
           <span class="font-medium truncate">
-            {item.shortTitle || item.title}
+            <Obfuscate text={item.shortTitle || item.title} />
           </span>
-          <span class="text-xs text-muted">{item.company}</span>
+          <span class="text-xs text-muted">
+            <Obfuscate text={item.company} />
+          </span>
         </div>
       </a>
     {/each}
@@ -115,15 +119,18 @@
   >
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <SearchX class="mb-2" size="32" />
-      <p class="text-base font-medium text-center">No results found</p>
+      <p class="text-base font-medium text-center">
+        <Obfuscate text="No results found" />
+      </p>
       <p class="text-muted text-sm text-center text-balance">
-        Try checking for typos or adjusting your search terms. Join our Discord
-        server to request an emulator.
+        <Obfuscate
+          text="Try checking for typos or adjusting your search terms. Join our Discord server to request an emulator."
+        />
       </p>
     </div>
-    <Button href={links.discord}>
-      <SiDiscord size="16" />
-      <span>Join Discord Server</span>
+    <Button onclick={() => openLink("discord")}>
+      <SiDiscord title="" size="16" />
+      <span><Obfuscate text="Join Discord Server" /></span>
     </Button>
   </div>
 {/if}

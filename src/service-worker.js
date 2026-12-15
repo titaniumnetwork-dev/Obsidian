@@ -14,12 +14,98 @@ const ART_CACHES = new Set(["library-assets", "home-assets"]);
 
 const API_ROUTES = ["/api/catalog", "/api/collections", "/api/porters"];
 const API_ROUTE_SET = new Set(API_ROUTES);
-const RUNTIME_PREFIXES = ["/emulatorjs/", "/ruffle/", "/assets/"];
+const RUNTIME_PREFIXES = ["/rt/e/", "/rt/r/", "/assets/"];
 
 const normalize = (url) => new URL(url, self.location.origin).pathname;
 
 const SHELL_PATH = normalize(resolve("/shell"));
-const GAME_SW_PATH = normalize(resolve("/game-sw.js"));
+const GAME_SW_PATH = normalize(resolve("/sw-cache.js"));
+
+const EMBED_CSP =
+  "default-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: filesystem:; " +
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data:; " +
+  "worker-src 'self' blob:; " +
+  "connect-src 'self' blob: data:;";
+
+const BIN_FALLBACK_RE =
+  /^(.*)\.bin((?:\d+|\.(?:part|chunk)\d+|\.\d+|_\d+|-part\d+)?)$/i;
+
+function rewriteUnityRefs(text) {
+  return text.replace(
+    /(https?:\/\/[^\s"'`<>]*)?\.unityweb/gi,
+    (full, externalUrl) => (externalUrl ? full : ".bin"),
+  );
+}
+
+function sanitizeEmbeddedHtml(html) {
+  const stripped = html
+    .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, "")
+    .replace(/<meta\b[^>]*>/gi, (tag) =>
+      /\bcharset\s*=/i.test(tag) ? '<meta charset="utf-8">' : "",
+    );
+
+  const charsetTag = /<meta\b[^>]*\bcharset\s*=/i.test(stripped)
+    ? ""
+    : '<meta charset="utf-8">\n';
+  const cspTag = `<meta http-equiv="Content-Security-Policy" content="${EMBED_CSP}">`;
+  const injectedHead = `${charsetTag}${cspTag}`;
+
+  let output;
+  if (/<head\b[^>]*>/i.test(stripped)) {
+    output = stripped.replace(
+      /<head\b[^>]*>/i,
+      (match) => `${match}\n${injectedHead}`,
+    );
+  } else {
+    output = `${injectedHead}\n${stripped}`;
+  }
+
+  return rewriteUnityRefs(output);
+}
+
+function toLegacyCdnPath(pathname) {
+  return pathname
+    .replace(/^\/cdn\/m\/h\//, "/cdn/assets/html/")
+    .replace(/^\/cdn\/m\/f\//, "/cdn/assets/flash/")
+    .replace(/^\/cdn\/m\/e\//, "/cdn/assets/emulation/");
+}
+
+async function transformEmbeddedResponse(response, pathname) {
+  if (!response?.ok) return response;
+  if (!/^\/cdn\/(?:assets\/html|m\/h)\//.test(pathname)) return response;
+
+  const contentType = (
+    response.headers.get("content-type") || ""
+  ).toLowerCase();
+  const isHtml =
+    contentType.includes("text/html") ||
+    pathname.endsWith("/") ||
+    /\.html?$/i.test(pathname);
+  const isUnityText =
+    /\/Build\/[^/]+\.json$/i.test(pathname) || /\.loader\.js$/i.test(pathname);
+
+  if (!isHtml && !isUnityText) return response;
+
+  const text = await response.text();
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+
+  if (isHtml) {
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    headers.set("Content-Security-Policy", EMBED_CSP);
+  }
+
+  const rewrittenBody = isHtml
+    ? sanitizeEmbeddedHtml(text)
+    : rewriteUnityRefs(text);
+
+  return new Response(rewrittenBody, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 const CORE_ALIASES = {
   atari5200: ["a5200"],
@@ -174,16 +260,16 @@ async function getOfflineStatus() {
 
 function getRuntimeFiles(runtime, core) {
   if (runtime === "ruffle") {
-    return ALL_ASSETS.filter((path) => path.startsWith("/ruffle/"));
+    return ALL_ASSETS.filter((path) => path.startsWith("/rt/r/"));
   }
 
   if (runtime !== "emulatorjs") return [];
 
-  const corePrefixes = ["/emulatorjs/cores/", "/emulatorjs/data/cores/"];
+  const corePrefixes = ["/rt/e/cores/", "/rt/e/data/cores/"];
   const resolvedCores = core ? CORE_ALIASES[core] || [core] : [];
 
   return ALL_ASSETS.filter((path) => {
-    if (!path.startsWith("/emulatorjs/")) return false;
+    if (!path.startsWith("/rt/e/")) return false;
     const matchedPrefix = corePrefixes.find((prefix) =>
       path.startsWith(prefix),
     );
@@ -210,7 +296,7 @@ async function matchCdnCaches(request, pathname) {
   }
 
   const match = pathname.match(
-    /^\/cdn\/assets\/(?:html|flash|emulation)\/([^/]+)\//,
+    /^\/cdn\/(?:assets\/(?:html|flash|emulation)|m\/(?:h|f|e))\/([^/]+)\//,
   );
   if (match) {
     const gameCache = `game-${match[1]}`;
@@ -219,36 +305,52 @@ async function matchCdnCaches(request, pathname) {
       if (cached) return cached;
 
       const candidates = [];
-      if (pathname.endsWith("/")) {
-        candidates.push(`${pathname}index.html`);
-      }
+      const legacyPath = toLegacyCdnPath(pathname);
+      const basePaths =
+        legacyPath !== pathname ? [pathname, legacyPath] : [pathname];
 
-      let decoded = pathname;
-      try {
-        decoded = decodeURIComponent(pathname);
-        if (decoded !== pathname) {
-          candidates.push(decoded);
-          if (decoded.endsWith("/")) {
-            candidates.push(`${decoded}index.html`);
+      for (const base of basePaths) {
+        if (base !== pathname) {
+          candidates.push(base);
+        }
+        if (base.endsWith("/")) {
+          candidates.push(`${base}index.html`);
+        }
+
+        let decoded = base;
+        try {
+          decoded = decodeURIComponent(base);
+          if (decoded !== base) {
+            candidates.push(decoded);
+            if (decoded.endsWith("/")) {
+              candidates.push(`${decoded}index.html`);
+            }
+          }
+        } catch {}
+
+        const encoded =
+          "/" + decoded.split("/").slice(1).map(encodeURIComponent).join("/");
+        if (encoded !== base && encoded !== decoded) {
+          candidates.push(encoded);
+          if (encoded.endsWith("/")) {
+            candidates.push(`${encoded}index.html`);
           }
         }
-      } catch {}
 
-      const encoded =
-        "/" + decoded.split("/").slice(1).map(encodeURIComponent).join("/");
-      if (encoded !== pathname && encoded !== decoded) {
-        candidates.push(encoded);
-        if (encoded.endsWith("/")) {
-          candidates.push(`${encoded}index.html`);
+        const binMatch = base.match(BIN_FALLBACK_RE);
+        if (binMatch) {
+          const [, stem, suffix = ""] = binMatch;
+          candidates.push(`${stem}.unityweb${suffix}`);
+          if (!suffix) {
+            candidates.push(`${stem}.swf`);
+          }
         }
       }
 
-      if (candidates.length > 0) {
-        const cache = await caches.open(gameCache);
-        for (const candidate of candidates) {
-          const fallback = await cache.match(candidate, { ignoreVary: true });
-          if (fallback) return fallback;
-        }
+      const cache = await caches.open(gameCache);
+      for (const candidate of candidates) {
+        const fallback = await cache.match(candidate, { ignoreVary: true });
+        if (fallback) return fallback;
       }
     }
   }
@@ -384,7 +486,7 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname.startsWith("/cdn/")) {
     if (
-      /^\/cdn\/assets\/html\/[^/]+\/.+\/(?:sw|service-worker)\.js$/.test(
+      /^\/cdn\/(?:assets\/html|m\/h)\/[^/]+\/.+\/(?:sw|service-worker)\.js$/.test(
         url.pathname,
       )
     ) {
@@ -399,9 +501,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         const cached = await matchCdnCaches(event.request, url.pathname);
-        if (cached) return cached;
+        if (cached) return transformEmbeddedResponse(cached, url.pathname);
         try {
-          return await fetch(event.request);
+          const res = await fetch(event.request);
+          return transformEmbeddedResponse(res, url.pathname);
         } catch {
           return Response.error();
         }

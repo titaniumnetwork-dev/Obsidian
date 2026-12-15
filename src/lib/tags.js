@@ -103,3 +103,13 @@ export const tags = [
   "Visual Novel",
   "Word",
 ];
+
+export function getTagId(tag) {
+  const index = tags.indexOf(tag);
+  return index >= 0 ? `t${index}` : tag;
+}
+
+export function resolveTag(tagOrId) {
+  if (!/^t\d+$/.test(tagOrId)) return tagOrId;
+  return tags[Number(tagOrId.slice(1))] ?? tagOrId;
+}

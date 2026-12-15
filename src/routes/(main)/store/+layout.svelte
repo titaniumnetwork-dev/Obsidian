@@ -9,12 +9,14 @@
     Tag,
     X,
   } from "#lib/components/icons";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Offline from "#lib/components/Offline.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
-  import { tags } from "#lib/tags.js";
+  import { ROUTES, canonicalPath, tagUrl } from "#lib/routes.js";
+  import { getTagId, tags } from "#lib/tags.js";
   import { removeURLParam, setURLParam } from "#lib/utils.js";
   import { page } from "$app/state";
   import { onMount, setContext } from "svelte";
@@ -25,6 +27,7 @@
   let isTagsOpen = $state(false);
 
   let searchQuery = $state(page.data.search || "");
+  const currentPath = $derived(canonicalPath(page.url.pathname));
 
   setContext("searchQuery", () => searchQuery);
 
@@ -53,7 +56,7 @@
             ? setURLParam("search", e.target.value)
             : removeURLParam("search")}
         bind:value={searchQuery}
-        placeholder="Search store"
+        placeholder="Search"
       />
       {#if searchQuery.length > 0}
         <InputGroupAddon>
@@ -72,41 +75,41 @@
       <Button
         variant="outline"
         href="/store"
-        data-active={page.url.pathname === "/store"}
+        data-active={currentPath === "/store"}
         class="shrink-0 data-[active=true]:bg-secondary"
       >
-        <Store size="16" active={page.url.pathname === "/store"} />
-        <span>Store</span>
+        <Store size="16" active={currentPath === "/store"} />
+        <span><Obfuscate text="Store" /></span>
       </Button>
       <Button
         variant="outline"
-        href="/store/flash"
-        data-active={page.url.pathname === "/store/flash"}
+        href={ROUTES.storeFlash}
+        data-active={currentPath === "/store/flash"}
         class="shrink-0 data-[active=true]:bg-secondary"
       >
         <Ruffle class="size-4" />
-        <span>Flash</span>
+        <span><Obfuscate text="Flash" /></span>
       </Button>
       <Button
         variant="outline"
-        href="/store/retro"
-        data-active={page.url.pathname === "/store/retro"}
+        href={ROUTES.storeRetro}
+        data-active={currentPath === "/store/retro"}
         class="shrink-0 data-[active=true]:bg-secondary"
       >
-        <Gamepad size="16" active={page.url.pathname === "/store/retro"} />
-        <span>Retro</span>
+        <Gamepad size="16" active={currentPath === "/store/retro"} />
+        <span><Obfuscate text="Retro" /></span>
       </Button>
       <Button
         variant="outline"
         popovertarget="tags"
-        data-active={isTagsOpen || page.url.pathname.startsWith("/store/tag/")}
+        data-active={isTagsOpen || currentPath.startsWith("/store/tag/")}
         class="[anchor-name:--tags-button] shrink-0 data-[active=true]:bg-secondary"
       >
         <Tag
           size="16"
-          active={isTagsOpen || page.url.pathname.startsWith("/store/tag/")}
+          active={isTagsOpen || currentPath.startsWith("/store/tag/")}
         />
-        <span>Tags</span>
+        <span><Obfuscate text="Tags" /></span>
         <ChevronDown size="16" />
       </Button>
       <div
@@ -118,16 +121,17 @@
                 [position-area:bottom_span-left] sm:[position-area:bottom] border border-input p-1 mt-2.5 gap-1 sm:gap-2 w-[calc(100vw-2rem)] sm:w-auto max-w-130 max-h-96 sm:max-h-130 overflow-y-auto"
       >
         {#each tags as tag}
+          {@const tid = getTagId(tag)}
           <a
             onclick={(e) => {
               tagsMenu.hidePopover();
             }}
-            href={"/store/tag/" + tag}
-            data-active={decodeURIComponent(page.url.pathname) ===
-              "/store/tag/" + tag}
+            href={tagUrl(tag)}
+            data-active={decodeURIComponent(currentPath) ===
+              "/store/tag/" + tag || currentPath === "/store/tag/" + tid}
             class="rounded-md flex items-center px-2 py-1.5 gap-2 cursor-pointer hover:bg-secondary data-[active=true]:bg-secondary text-sm transition-colors justify-between"
           >
-            {tag}
+            <Obfuscate text={tag} />
           </a>
         {/each}
       </div>

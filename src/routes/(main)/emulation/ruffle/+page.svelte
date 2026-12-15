@@ -1,6 +1,7 @@
 <script>
   import Head from "#lib/components/Head.svelte";
   import { Maximize, RotateCw, Upload, X } from "#lib/components/icons";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
   import { emulators } from "#lib/emulators.js";
   import { storage } from "#lib/storage.svelte.js";
 
@@ -55,7 +56,7 @@
   }
 </script>
 
-<Head title={emuData.title} />
+<Head title="Obsidian" />
 
 <div class="flex flex-col items-center justify-center px-4 py-4 my-auto">
   <div
@@ -65,14 +66,9 @@
       <div class="flex gap-4 items-center">
         <emuData.icon class="size-8 shrink-0" />
         <div class="min-w-0">
-          <p class="font-medium">{emuData.title}</p>
+          <p class="font-medium"><Obfuscate text={emuData.title} /></p>
           <p class="text-sm text-muted">
-            Emulation powered by <a
-              class="hover:underline"
-              href="https://ruffle.rs/"
-            >
-              Ruffle
-            </a>
+            <Obfuscate text="Emulation powered by Ruffle" />
           </p>
         </div>
       </div>
@@ -90,13 +86,15 @@
           <Upload size="20" />
         </div>
         <div class="flex flex-col items-center gap-2">
-          <h2 class="text-base font-semibold">Upload SWF</h2>
+          <h2 class="text-base font-semibold">
+            <Obfuscate text="Upload SWF" />
+          </h2>
           <p class="text-sm text-muted">
-            {#if isDragging}
-              Drop file here
-            {:else}
-              Click to upload or drag and drop a file here
-            {/if}
+            <Obfuscate
+              text={isDragging
+                ? "Drop file here"
+                : "Click to upload or drag and drop a file here"}
+            />
           </p>
         </div>
         <input
@@ -124,7 +122,7 @@
       >
         <Maximize size="16" />
         <span class="group-data-[overlay-style=compact]:hidden">
-          Fullscreen
+          <Obfuscate text="Fullscreen" />
         </span>
       </button>
       <button
@@ -134,7 +132,9 @@
         class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
       >
         <RotateCw size="16" />
-        <span class="group-data-[overlay-style=compact]:hidden">Reload</span>
+        <span class="group-data-[overlay-style=compact]:hidden">
+          <Obfuscate text="Reload" />
+        </span>
       </button>
       <button
         onclick={() => exit()}
@@ -143,7 +143,9 @@
         class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
       >
         <X size="16" />
-        <span class="group-data-[overlay-style=compact]:hidden">Exit</span>
+        <span class="group-data-[overlay-style=compact]:hidden">
+          <Obfuscate text="Exit" />
+        </span>
       </button>
     </div>
   </div>
@@ -153,7 +155,7 @@
   >
     <iframe
       bind:this={frame}
-      title="Emulation Player"
+      title="Content Frame"
       class={"bg-background select-none max-h-full max-w-full " + aspectRatio}
       src="/launch-emu/ruffle"
       allow="display-capture; autoplay; gamepad"

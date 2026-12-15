@@ -46,6 +46,12 @@
     X,
   } from "#lib/components/icons";
   import { formatLastPlayed } from "#lib/formatUtils";
+  import {
+    ROUTES,
+    canonicalPath,
+    libraryItemUrl,
+    storeItemUrl,
+  } from "#lib/routes.js";
   import { filterAndRankGames } from "#lib/search.js";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
@@ -306,10 +312,20 @@
   }
 
   const tabs = [
-    { name: "Home", href: "/", icon: Home },
-    { name: "Library", href: "/library", icon: LayoutGrid },
-    { name: "Store", href: "/store", icon: Store },
-    { name: "Emulation", href: "/emulation", icon: Gamepad },
+    { name: "Home", href: "/", canonical: "/", icon: Home },
+    {
+      name: "Library",
+      href: "/library",
+      canonical: "/library",
+      icon: LayoutGrid,
+    },
+    { name: "Store", href: "/store", canonical: "/store", icon: Store },
+    {
+      name: "Emulation",
+      href: ROUTES.emulation,
+      canonical: "/emulation",
+      icon: Gamepad,
+    },
   ];
 
   const settingsTabs = [
@@ -399,7 +415,9 @@
             />
             <CommandList>
               {#if trimmedQuery && !mathResult && !searchingLibrary.length && (!online || !searchingStore.length)}
-                <CommandEmpty>No results found</CommandEmpty>
+                <CommandEmpty>
+                  <Obfuscate text="No results found" />
+                </CommandEmpty>
               {/if}
               {#if mathResult}
                 <CommandGroup heading="Math">
@@ -438,10 +456,10 @@
                             draggable="false"
                             loading="lazy"
                             class="shrink-0 size-4 rounded"
-                            alt={game.title}
+                            alt=""
                             src={"/cdn/assets/assets/" + game.id + "/icon.webp"}
                           />
-                          <span>{game.title}</span>
+                          <span><Obfuscate text={game.title} /></span>
                         </div>
                         <Pause class="text-muted" size="14" />
                       </CommandItem>
@@ -454,24 +472,26 @@
                       <CommandItem
                         class="justify-between"
                         onselect={(e, ctx) =>
-                          goto("/library/" + game.id) & ctx.close()}
+                          goto(libraryItemUrl(game.id)) & ctx.close()}
                       >
                         <div class="flex items-center gap-2">
                           <img
                             draggable="false"
                             loading="lazy"
                             class="shrink-0 size-4 rounded"
-                            alt={game.title}
+                            alt=""
                             src={"/cdn/assets/assets/" + game.id + "/icon.webp"}
                           />
-                          <span>{game.title}</span>
+                          <span><Obfuscate text={game.title} /></span>
                         </div>
                         <span class="text-xs text-muted">
-                          {storage.playTime[game.id]?.lastPlayed
-                            ? formatLastPlayed(
-                                storage.playTime[game.id]?.lastPlayed,
-                              )
-                            : "Never Played"}
+                          <Obfuscate
+                            text={storage.playTime[game.id]?.lastPlayed
+                              ? formatLastPlayed(
+                                  storage.playTime[game.id]?.lastPlayed,
+                                )
+                              : "Never Played"}
+                          />
                         </span>
                       </CommandItem>
                     {/each}
@@ -482,22 +502,24 @@
                     {#each favoritesDataSearch as game (game.id)}
                       <CommandItem
                         onselect={(e, ctx) =>
-                          goto("/library/" + game.id) & ctx.close()}
+                          goto(libraryItemUrl(game.id)) & ctx.close()}
                       >
                         <img
                           draggable="false"
                           loading="lazy"
                           class="shrink-0 size-4 rounded"
-                          alt={game.title}
+                          alt=""
                           src={"/cdn/assets/assets/" + game.id + "/icon.webp"}
                         />
-                        <span>{game.title}</span>
+                        <span><Obfuscate text={game.title} /></span>
                       </CommandItem>
                     {/each}
                   </CommandGroup>
                 {/if}
                 {#if !currentlyPlayingDataSearch.length && !recentlyPlayed.length && !favoritesDataSearch.length}
-                  <CommandEmpty>No recent activity</CommandEmpty>
+                  <CommandEmpty>
+                    <Obfuscate text="No recent activity" />
+                  </CommandEmpty>
                 {/if}
               {/if}
               {#if trimmedQuery && searchingLibrary.length > 0}
@@ -506,7 +528,7 @@
                     <CommandItem
                       class="justify-between"
                       onselect={(e, ctx) =>
-                        goto("/library/" + game.id) &
+                        goto(libraryItemUrl(game.id)) &
                         ctx.close() &
                         (searchQuery = "")}
                     >
@@ -515,16 +537,18 @@
                           draggable="false"
                           loading="lazy"
                           class="shrink-0 size-4 rounded"
-                          alt={game.title}
+                          alt=""
                           src={"/cdn/assets/assets/" + game.id + "/icon.webp"}
                         />
-                        <span class="truncate">{game.title}</span>
+                        <span class="truncate">
+                          <Obfuscate text={game.title} />
+                        </span>
                       </div>
                       {#if game.developer}
                         <span
                           class="text-xs text-muted truncate shrink-0 max-w-36"
                         >
-                          {game.developer}
+                          <Obfuscate text={game.developer} />
                         </span>
                       {/if}
                     </CommandItem>
@@ -537,7 +561,7 @@
                     <CommandItem
                       class="justify-between"
                       onselect={(e, ctx) =>
-                        goto("/store/" + game.id) &
+                        goto(storeItemUrl(game.id)) &
                         ctx.close() &
                         (searchQuery = "")}
                     >
@@ -546,16 +570,18 @@
                           draggable="false"
                           loading="lazy"
                           class="shrink-0 size-4 rounded"
-                          alt={game.title}
+                          alt=""
                           src={"/cdn/assets/assets/" + game.id + "/icon.webp"}
                         />
-                        <span class="truncate">{game.title}</span>
+                        <span class="truncate">
+                          <Obfuscate text={game.title} />
+                        </span>
                       </div>
                       {#if game.developer}
                         <span
                           class="text-xs text-muted truncate shrink-0 max-w-36"
                         >
-                          {game.developer}
+                          <Obfuscate text={game.developer} />
                         </span>
                       {/if}
                     </CommandItem>
@@ -585,11 +611,12 @@
       <hr class="mb-4 mx-2 text-border group-data-[collapsed=false]:hidden" />
       <div class="p-2 pt-0 flex flex-col gap-1">
         {#each tabs as tab}
+          {@const currentPath = canonicalPath(page.url.pathname)}
           {@const isActive =
-            page.url.pathname === tab.href ||
-            (tab.href !== "/library" &&
-              page.url.pathname.startsWith(tab.href + "/") &&
-              page.url.pathname !== tab.href + "/")}
+            currentPath === tab.canonical ||
+            (tab.canonical !== "/library" &&
+              currentPath.startsWith(tab.canonical + "/") &&
+              currentPath !== tab.canonical + "/")}
           {#if tab.href === "/" ? !storage.settings.libraryMode : true}
             <a
               data-active={isActive}
@@ -597,7 +624,9 @@
               class="flex items-center cursor-pointer text-sm rounded-md h-8 group-data-[collapsed=false]:w-full group-data-[collapsed=true]:w-8 group-data-[collapsed=false]:px-2 gap-2 transition-colors hover:bg-secondary data-[active=true]:bg-secondary group-data-[collapsed=true]:justify-center overflow-hidden"
             >
               <tab.icon class="shrink-0" size="16" active={isActive} />
-              <span class="group-data-[collapsed=true]:hidden">{tab.name}</span>
+              <span class="group-data-[collapsed=true]:hidden">
+                <Obfuscate text={tab.name} />
+              </span>
             </a>
           {/if}
         {/each}
@@ -612,7 +641,9 @@
                 size="16"
                 active={page.url.pathname.startsWith("/settings/")}
               />
-              <span class="group-data-[collapsed=true]:hidden">Settings</span>
+              <span class="group-data-[collapsed=true]:hidden">
+                <Obfuscate text="Settings" />
+              </span>
             </div>
             <ChevronRight
               class="transition-transform group-data-[open=true]/collapsible:rotate-90 group-data-[collapsed=true]:hidden"
@@ -635,7 +666,7 @@
                   class="shrink-0 group-data-[collapsed=false]:hidden"
                 />
                 <span class="group-data-[collapsed=true]:hidden">
-                  {settingsTab.name}
+                  <Obfuscate text={settingsTab.name} />
                 </span>
               </a>
             {/each}
@@ -648,7 +679,7 @@
         <p
           class="h-8 px-4 text-xs font-medium text-muted flex items-center shrink-0 group-data-[collapsed=true]:hidden"
         >
-          Currently Playing
+          <Obfuscate text="Currently Playing" />
         </p>
         <hr class="mb-4 mx-2 text-border group-data-[collapsed=false]:hidden" />
         <div class="p-2 pt-0 flex flex-col gap-1">
@@ -656,7 +687,7 @@
             <ContextMenu>
               <ContextMenuTrigger>
                 <a
-                  href={"/library/" + item.id}
+                  href={libraryItemUrl(item.id)}
                   data-current={page.url.pathname === "/library/" + item.id}
                   class="cursor-pointer group-data-[collapsed=false]:h-12 group-data-[collapsed=true]:h-8 group-data-[collapsed=false]:w-full group-data-[collapsed=true]:w-8 rounded-md text-sm flex items-center justify-between group-data-[collapsed=false]:p-2 gap-2 data-[current=false]:data-[context-menu=true]:bg-secondary data-[current=false]:hover:bg-secondary transition-colors data-[current=true]:bg-secondary whitespace-nowrap group-data-[collapsed=true]:justify-center"
                 >
@@ -664,14 +695,14 @@
                     <img
                       draggable="false"
                       loading="lazy"
-                      alt={item.title + " logo"}
+                      alt=""
                       class="shrink-0 group-data-[collapsed=false]:size-8 group-data-[collapsed=true]:size-4 rounded-sm"
                       src={"/cdn/assets/assets/" + item.id + "/icon.webp"}
                     />
                     <span
                       class="group-data-[collapsed=true]:hidden overflow-hidden text-ellipsis"
                     >
-                      {item.title}
+                      <Obfuscate text={item.title} />
                     </span>
                   </div>
                 </a>
@@ -679,38 +710,41 @@
               <ContextMenuContent>
                 <ContextMenuItem onclick={() => storage.resumeActive(item.id)}>
                   <Pause size="16" />
-                  <span>Resume</span>
+                  <span><Obfuscate text="Resume" /></span>
                 </ContextMenuItem>
                 <ContextMenuItem onclick={() => storage.quitActive(item.id)}>
                   <X size="16" />
-                  <span>Quit</span>
+                  <span><Obfuscate text="Quit" /></span>
                 </ContextMenuItem>
                 {#if storage.favorites.includes(item.id)}
                   <ContextMenuItem
                     onclick={() => storage.removeFavorite(item.id)}
                   >
                     <Star size="16" variant="solid" />
-                    <span>Remove Favorite</span>
+                    <span><Obfuscate text="Remove Favorite" /></span>
                   </ContextMenuItem>
                 {:else}
                   <ContextMenuItem onclick={() => storage.addFavorite(item.id)}>
                     <Star size="16" />
-                    <span>Add Favorite</span>
+                    <span><Obfuscate text="Add Favorite" /></span>
                   </ContextMenuItem>
                 {/if}
                 <AlertDialog>
                   <AlertDialogTrigger>
                     <ContextMenuItem>
                       <Trash size="16" />
-                      <span>Remove from Library</span>
+                      <span><Obfuscate text="Remove from Library" /></span>
                     </ContextMenuItem>
                   </AlertDialogTrigger>
                   <AlertDialogContent class="items-center text-center">
                     <div class="flex flex-col items-center gap-1.5">
-                      <p class="font-medium">Remove from Library?</p>
+                      <p class="font-medium">
+                        <Obfuscate text="Remove from Library?" />
+                      </p>
                       <p class="text-sm text-muted">
-                        This will permanently remove this <Obfuscate text="game"
-                        ></Obfuscate>. All data and stats will be deleted.
+                        <Obfuscate
+                          text="This will permanently remove this game. All data and stats will be deleted."
+                        />
                       </p>
                     </div>
                     <div class="w-full flex gap-2">
@@ -720,7 +754,7 @@
                           size="sm"
                           class="outline-none flex-1 justify-center bg-secondary"
                         >
-                          Cancel
+                          <Obfuscate text="Cancel" />
                         </Button>
                       </AlertDialogClose>
                       <Button
@@ -735,7 +769,7 @@
                           }
                         }}
                       >
-                        Remove
+                        <Obfuscate text="Remove" />
                       </Button>
                     </div>
                   </AlertDialogContent>
@@ -751,7 +785,7 @@
         <p
           class="h-8 px-4 text-xs font-medium text-muted flex items-center shrink-0 group-data-[collapsed=true]:hidden"
         >
-          Favorites
+          <Obfuscate text="Favorites" />
         </p>
         <hr class="mb-4 mx-2 text-border group-data-[collapsed=false]:hidden" />
         <div class="p-2 pt-0 flex flex-col gap-1">
@@ -759,7 +793,7 @@
             <ContextMenu>
               <ContextMenuTrigger>
                 <a
-                  href={"/library/" + item.id}
+                  href={libraryItemUrl(item.id)}
                   data-current={page.url.pathname === "/library/" + item.id}
                   class="cursor-pointer group-data-[collapsed=false]:h-12 group-data-[collapsed=true]:h-8 group-data-[collapsed=false]:w-full group-data-[collapsed=true]:w-8 rounded-md text-sm flex items-center justify-between group-data-[collapsed=false]:p-2 gap-2 data-[current=false]:data-[context-menu=true]:bg-secondary data-[current=false]:hover:bg-secondary transition-colors data-[current=true]:bg-secondary whitespace-nowrap group-data-[collapsed=true]:justify-center"
                 >
@@ -767,14 +801,14 @@
                     <img
                       draggable="false"
                       loading="lazy"
-                      alt={item.title + " logo"}
+                      alt=""
                       class="shrink-0 group-data-[collapsed=false]:size-8 group-data-[collapsed=true]:size-4 rounded-sm"
                       src={"/cdn/assets/assets/" + item.id + "/icon.webp"}
                     />
                     <span
                       class="group-data-[collapsed=true]:hidden overflow-hidden text-ellipsis"
                     >
-                      {item.title}
+                      <Obfuscate text={item.title} />
                     </span>
                   </div>
                 </a>
@@ -782,27 +816,30 @@
               <ContextMenuContent>
                 <ContextMenuItem onclick={() => storage.setActive(item.id)}>
                   <Play size="16" />
-                  <span>Play</span>
+                  <span><Obfuscate text="Play" /></span>
                 </ContextMenuItem>
                 <ContextMenuItem
                   onclick={() => storage.removeFavorite(item.id)}
                 >
                   <Star size="16" class="fill-foreground" />
-                  <span>Remove Favorite</span>
+                  <span><Obfuscate text="Remove Favorite" /></span>
                 </ContextMenuItem>
                 <AlertDialog>
                   <AlertDialogTrigger>
                     <ContextMenuItem>
                       <Trash size="16" />
-                      <span>Remove from Library</span>
+                      <span><Obfuscate text="Remove from Library" /></span>
                     </ContextMenuItem>
                   </AlertDialogTrigger>
                   <AlertDialogContent class="items-center text-center">
                     <div class="flex flex-col items-center gap-1.5">
-                      <p class="font-medium">Remove from Library?</p>
+                      <p class="font-medium">
+                        <Obfuscate text="Remove from Library?" />
+                      </p>
                       <p class="text-sm text-muted">
-                        This will permanently remove this <Obfuscate text="game"
-                        ></Obfuscate>. All data and stats will be deleted.
+                        <Obfuscate
+                          text="This will permanently remove this game. All data and stats will be deleted."
+                        />
                       </p>
                     </div>
                     <div class="w-full flex gap-2">
@@ -812,7 +849,7 @@
                           size="sm"
                           class="outline-none flex-1 justify-center bg-secondary"
                         >
-                          Cancel
+                          <Obfuscate text="Cancel" />
                         </Button>
                       </AlertDialogClose>
                       <Button
@@ -826,7 +863,7 @@
                           }
                         }}
                       >
-                        Remove
+                        <Obfuscate text="Remove" />
                       </Button>
                     </div>
                   </AlertDialogContent>
@@ -842,7 +879,7 @@
         <p
           class="h-8 px-4 text-xs font-medium text-muted flex items-center shrink-0 group-data-[collapsed=true]:hidden overflow-hidden whitespace-nowrap"
         >
-          Library
+          <Obfuscate text="Library" />
         </p>
         <hr class="mb-4 mx-2 text-border group-data-[collapsed=false]:hidden" />
         <div class="p-2 pt-0 flex flex-col gap-1">
@@ -850,7 +887,7 @@
             <ContextMenu>
               <ContextMenuTrigger>
                 <a
-                  href={"/library/" + item.id}
+                  href={libraryItemUrl(item.id)}
                   data-current={page.url.pathname === "/library/" + item.id}
                   class="cursor-pointer group-data-[collapsed=false]:h-12 group-data-[collapsed=true]:h-8 group-data-[collapsed=false]:w-full group-data-[collapsed=true]:w-8 rounded-md text-sm flex items-center justify-between group-data-[collapsed=false]:p-2 gap-2 data-[current=false]:data-[context-menu=true]:bg-secondary data-[current=false]:hover:bg-secondary transition-colors data-[current=true]:bg-secondary whitespace-nowrap group-data-[collapsed=true]:justify-center"
                 >
@@ -858,14 +895,14 @@
                     <img
                       draggable="false"
                       loading="lazy"
-                      alt={item.title + " logo"}
+                      alt=""
                       class="group-data-[collapsed=false]:size-8 group-data-[collapsed=true]:size-4 rounded-sm"
                       src={"/cdn/assets/assets/" + item.id + "/icon.webp"}
                     />
                     <span
                       class="group-data-[collapsed=true]:hidden overflow-hidden text-ellipsis"
                     >
-                      {item.title}
+                      <Obfuscate text={item.title} />
                     </span>
                   </div>
                 </a>
@@ -873,25 +910,28 @@
               <ContextMenuContent>
                 <ContextMenuItem onclick={() => storage.setActive(item.id)}>
                   <Play size="16" />
-                  <span>Play</span>
+                  <span><Obfuscate text="Play" /></span>
                 </ContextMenuItem>
                 <ContextMenuItem onclick={() => storage.addFavorite(item.id)}>
                   <Star size="16" />
-                  <span>Add Favorite</span>
+                  <span><Obfuscate text="Add Favorite" /></span>
                 </ContextMenuItem>
                 <AlertDialog>
                   <AlertDialogTrigger>
                     <ContextMenuItem>
                       <Trash size="16" />
-                      <span>Remove from Library</span>
+                      <span><Obfuscate text="Remove from Library" /></span>
                     </ContextMenuItem>
                   </AlertDialogTrigger>
                   <AlertDialogContent class="items-center text-center">
                     <div class="flex flex-col items-center gap-1.5">
-                      <p class="font-medium">Remove from Library?</p>
+                      <p class="font-medium">
+                        <Obfuscate text="Remove from Library?" />
+                      </p>
                       <p class="text-sm text-muted">
-                        This will permanently remove this <Obfuscate text="game"
-                        ></Obfuscate>. All data and stats will be deleted.
+                        <Obfuscate
+                          text="This will permanently remove this game. All data and stats will be deleted."
+                        />
                       </p>
                     </div>
                     <div class="w-full flex gap-2">
@@ -901,7 +941,7 @@
                           size="sm"
                           class="outline-none flex-1 justify-center bg-secondary"
                         >
-                          Cancel
+                          <Obfuscate text="Cancel" />
                         </Button>
                       </AlertDialogClose>
                       <Button
@@ -915,7 +955,7 @@
                           }
                         }}
                       >
-                        Remove
+                        <Obfuscate text="Remove" />
                       </Button>
                     </div>
                   </AlertDialogContent>

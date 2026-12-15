@@ -2,6 +2,7 @@
   import { ChevronRight } from "#lib/components/icons";
   import { storage } from "#lib/storage.svelte.js";
   import Card from "./Card.svelte";
+  import Obfuscate from "./Obfuscate.svelte";
   import Button from "./ui/Button.svelte";
 
   let {
@@ -44,16 +45,16 @@
       {#if viewAll}
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-lg font-semibold flex items-center">
-            {title}
+            <Obfuscate text={title} />
           </h2>
           <Button variant="link" href={viewAll}>
-            <span>View All</span>
+            <span><Obfuscate text="View All" /></span>
             <ChevronRight size="16" />
           </Button>
         </div>
       {:else}
         <h2 class="text-lg font-semibold flex items-center">
-          {title}
+          <Obfuscate text={title} />
         </h2>
       {/if}
     {/if}

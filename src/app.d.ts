@@ -20,4 +20,10 @@ declare global {
   }
 }
 
+declare module "virtual:cipher-font" {
+  export const fontFamily: string;
+  export const className: string;
+  export function encode(text: string | number | null | undefined): string;
+}
+
 export {};

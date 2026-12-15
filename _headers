@@ -6,11 +6,15 @@
 /assets/*
   Cache-Control: public, max-age=86400
 
-/emulatorjs/*
+/rt/e/*
   Cache-Control: public, max-age=86400
 
-/ruffle/*
+/rt/r/*
   Cache-Control: public, max-age=86400
 
 /service-worker.js
   Cache-Control: no-cache, no-store, must-revalidate
+
+/sw-cache.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Service-Worker-Allowed: /

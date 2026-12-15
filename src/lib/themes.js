@@ -64,7 +64,8 @@ export const themes = [
     primary: "#ff5861",
   },
   {
-    name: "3kh0",
+    id: "echo",
+    name: "Echo",
     primary: "#4caf50",
     hidden: true,
     css: {

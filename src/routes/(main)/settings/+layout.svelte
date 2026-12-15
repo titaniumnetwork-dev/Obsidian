@@ -1,5 +1,6 @@
 <script>
   import Head from "#lib/components/Head.svelte";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
   import {
     HardDrive,
     Palette,
@@ -34,7 +35,7 @@
   ];
 </script>
 
-<Head title="Settings" />
+<Head title="Obsidian" />
 
 <div
   class="md:hidden sticky top-0 z-10 bg-background px-4 pt-4 pb-2 flex gap-2 overflow-x-auto scrollbar-none shrink-0"
@@ -47,7 +48,7 @@
       class="shrink-0 flex items-center gap-1.5 h-8 px-3 rounded-md text-sm transition-colors text-muted hover:text-foreground hover:bg-secondary data-[active=true]:bg-secondary data-[active=true]:text-foreground border border-border"
     >
       <tab.icon size="16" active={isActive} />
-      <span>{tab.name}</span>
+      <span><Obfuscate text={tab.name} /></span>
     </a>
   {/each}
 </div>

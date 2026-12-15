@@ -1,4 +1,5 @@
 import { tags as catalogTagOrder } from "#lib/tags";
+import { canonicalPath, launchItemUrl } from "#lib/routes.js";
 import {
   findGameVersion,
   getGameVersions,
@@ -6,6 +7,8 @@ import {
 } from "#lib/versions.js";
 import { cacheItemArt, syncArtCache, uncacheItemArt } from "./artCache.js";
 import { carousel, featured } from "./featured.js";
+
+const LEGACY_ECHO_THEME = atob("M2toMA==");
 
 function readJSON(key, fallback) {
   if (typeof window === "undefined") return fallback;
@@ -241,7 +244,12 @@ class StorageManager {
     };
 
     const tasks = [
-      syncArtCache("library-assets", this.installed, undefined, onDownloadStart),
+      syncArtCache(
+        "library-assets",
+        this.installed,
+        undefined,
+        onDownloadStart,
+      ),
     ];
     const homeArtIds = this.getHomeArtIds();
 
@@ -264,7 +272,12 @@ class StorageManager {
     if (portersData) this.porters = portersData;
 
     const storedTheme = localStorage.getItem("theme");
-    if (storedTheme) this.theme = storedTheme;
+    if (storedTheme) {
+      this.theme = storedTheme === LEGACY_ECHO_THEME ? "echo" : storedTheme;
+      if (storedTheme === LEGACY_ECHO_THEME) {
+        localStorage.setItem("theme", "echo");
+      }
+    }
     document.documentElement.dataset.theme = this.theme;
 
     this.rounding = localStorage.getItem("rounding") || "Default";
@@ -272,7 +285,22 @@ class StorageManager {
 
     this.keybinds = sanitizeBindMap(readJSON("keybinds", {}));
     this.gamepadBinds = sanitizeBindMap(readJSON("gamepadBinds", {}));
-    this.hiddenThemes = readJSON("hiddenThemes", []);
+    const storedHiddenThemes = readJSON("hiddenThemes", []);
+    if (
+      Array.isArray(storedHiddenThemes) &&
+      storedHiddenThemes.includes(LEGACY_ECHO_THEME)
+    ) {
+      this.hiddenThemes = [
+        ...new Set(
+          storedHiddenThemes.map((item) =>
+            item === LEGACY_ECHO_THEME ? "echo" : item,
+          ),
+        ),
+      ];
+      localStorage.setItem("hiddenThemes", JSON.stringify(this.hiddenThemes));
+    } else {
+      this.hiddenThemes = storedHiddenThemes;
+    }
     this.playTime = readJSON("playTime", {});
     this.installed = readJSON("installed", []);
     this.favorites = readJSON("favorites", []);
@@ -312,11 +340,12 @@ class StorageManager {
 
     this.isLoaded = true;
 
+    const currentPath = canonicalPath(window.location.pathname);
     if (
-      window.location.pathname.startsWith("/launch/") &&
+      currentPath.startsWith("/launch/") &&
       this.settings.launch === "currentTab"
     ) {
-      const id = window.location.pathname.split("/launch/")[1]?.split("/")[0];
+      const id = currentPath.split("/launch/")[1]?.split("/")[0];
       if (id) this.startPlayTimeTicker(id, Date.now());
     }
   }
@@ -419,20 +448,24 @@ class StorageManager {
   }
 
   executeThemeSwap(theme, share) {
-    this.theme = theme;
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("theme", theme);
-    this.broadcast(share, { type: "updateTheme", theme });
+    const normalizedTheme = theme === LEGACY_ECHO_THEME ? "echo" : theme;
+    this.theme = normalizedTheme;
+    document.documentElement.dataset.theme = normalizedTheme;
+    localStorage.setItem("theme", normalizedTheme);
+    this.broadcast(share, { type: "updateTheme", theme: normalizedTheme });
   }
 
   updateTheme(theme, share = true) {
-    if (theme === this.theme) return;
+    const normalizedTheme = theme === LEGACY_ECHO_THEME ? "echo" : theme;
+    if (normalizedTheme === this.theme) return;
 
     if (!document.startViewTransition) {
-      this.executeThemeSwap(theme, share);
+      this.executeThemeSwap(normalizedTheme, share);
       return;
     }
-    document.startViewTransition(() => this.executeThemeSwap(theme, share));
+    document.startViewTransition(() =>
+      this.executeThemeSwap(normalizedTheme, share),
+    );
   }
 
   executeRoundingSwap(rounding, share) {
@@ -612,7 +645,12 @@ class StorageManager {
       },
     };
     localStorage.setItem("downloaded", JSON.stringify(this.downloaded));
-    this.broadcast(share, { type: "setDownloaded", ID, versionKey: vKey, meta: entry });
+    this.broadcast(share, {
+      type: "setDownloaded",
+      ID,
+      versionKey: vKey,
+      meta: entry,
+    });
   }
 
   removeDownloaded(ID, versionKey = null, share = true) {
@@ -639,7 +677,7 @@ class StorageManager {
     const game = this.catalog.find((item) => item.id === ID);
     const versions = game ? getGameVersions(game) : [];
 
-    let launchPath = `/launch/${ID}`;
+    let launchPath = launchItemUrl(ID);
 
     if (versions.length > 0) {
       let chosen = null;
@@ -678,7 +716,7 @@ class StorageManager {
 
       chosen = chosen || resolveGameVersion(game);
       if (chosen?.key) {
-        launchPath = `/launch/${ID}?version=${encodeURIComponent(chosen.key)}`;
+        launchPath = launchItemUrl(ID, chosen.key);
       }
     }
 
@@ -694,7 +732,7 @@ class StorageManager {
         standalone ? `width=${width},height=${height},left=0,top=0` : null,
       ),
       tabID: this.tabID,
-      initialPath: `/launch/${ID}`,
+      initialPath: launchPath.split("?")[0],
       time: now,
     };
 

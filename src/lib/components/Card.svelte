@@ -8,6 +8,7 @@
     Trash,
     X,
   } from "#lib/components/icons";
+  import { libraryItemUrl } from "#lib/routes.js";
   import { storage } from "#lib/storage.svelte";
   import { goto } from "$app/navigation";
   import Obfuscate from "./Obfuscate.svelte";
@@ -47,7 +48,7 @@
         <div
           class="h-5 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center min-w-0"
         >
-          <span class="truncate">{data.tags[0]}</span>
+          <span class="truncate"><Obfuscate text={data.tags[0]} /></span>
         </div>
       {:else}
         <span></span>
@@ -56,7 +57,7 @@
         <div
           class="h-5 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center shrink-0"
         >
-          New
+          <Obfuscate text="New" />
         </div>
       {/if}
     </div>
@@ -70,7 +71,7 @@
         <img
           draggable="false"
           loading="lazy"
-          alt={data.title + " cover"}
+          alt=""
           class="w-full h-full object-cover group-data-[cards-style=default]/card:object-center group-data-[cards-style=compact]/card:object-top cursor-pointer"
           src={"/cdn/assets/assets/" + data.id + "/cover.webp"}
         />
@@ -79,23 +80,26 @@
     <ContextMenuContent>
       {#if buttons === "store"}
         {#if storage.installed.includes(data.id)}
-          <ContextMenuItem onclick={() => goto("/library/" + data.id)}>
+          <ContextMenuItem onclick={() => goto(libraryItemUrl(data.id))}>
             <Check size="16" />
-            <span>View in Library</span>
+            <span><Obfuscate text="View in Library" /></span>
           </ContextMenuItem>
           <AlertDialog>
             <AlertDialogTrigger>
               <ContextMenuItem>
                 <Trash size="16" />
-                <span>Remove from Library</span>
+                <span><Obfuscate text="Remove from Library" /></span>
               </ContextMenuItem>
             </AlertDialogTrigger>
             <AlertDialogContent class="items-center text-center">
               <div class="flex flex-col items-center gap-1.5">
-                <p class="font-medium">Remove from Library?</p>
+                <p class="font-medium">
+                  <Obfuscate text="Remove from Library?" />
+                </p>
                 <p class="text-sm text-muted">
-                  This will permanently remove this <Obfuscate text="game"
-                  ></Obfuscate>. All data and stats will be deleted.
+                  <Obfuscate
+                    text="This will permanently remove this game. All data and stats will be deleted."
+                  />
                 </p>
               </div>
               <div class="w-full flex gap-2">
@@ -105,7 +109,7 @@
                     size="sm"
                     class="outline-none flex-1 justify-center bg-secondary"
                   >
-                    Cancel
+                    <Obfuscate text="Cancel" />
                   </Button>
                 </AlertDialogClose>
                 <Button
@@ -119,7 +123,7 @@
                     storage.uninstall(data.id);
                   }}
                 >
-                  Remove
+                  <Obfuscate text="Remove" />
                 </Button>
               </div>
             </AlertDialogContent>
@@ -127,49 +131,52 @@
         {:else}
           <ContextMenuItem onclick={() => storage.install(data.id)}>
             <Plus size="16" />
-            <span>Add to Library</span>
+            <span><Obfuscate text="Add to Library" /></span>
           </ContextMenuItem>
         {/if}
       {:else}
         {#if storage.active[data.id]}
           <ContextMenuItem onclick={() => storage.resumeActive(data.id)}>
             <Pause size="16" />
-            <span>Resume</span>
+            <span><Obfuscate text="Resume" /></span>
           </ContextMenuItem>
           <ContextMenuItem onclick={() => storage.quitActive(data.id)}>
             <X size="16" />
-            <span>Quit</span>
+            <span><Obfuscate text="Quit" /></span>
           </ContextMenuItem>
         {:else}
           <ContextMenuItem onclick={() => storage.setActive(data.id)}>
             <Play size="16" />
-            <span>Play</span>
+            <span><Obfuscate text="Play" /></span>
           </ContextMenuItem>
         {/if}
         {#if storage.favorites.includes(data.id)}
           <ContextMenuItem onclick={() => storage.removeFavorite(data.id)}>
             <Star size="16" variant="solid" />
-            <span>Remove Favorite</span>
+            <span><Obfuscate text="Remove Favorite" /></span>
           </ContextMenuItem>
         {:else}
           <ContextMenuItem onclick={() => storage.addFavorite(data.id)}>
             <Star size="16" />
-            <span>Add Favorite</span>
+            <span><Obfuscate text="Add Favorite" /></span>
           </ContextMenuItem>
         {/if}
         <AlertDialog>
           <AlertDialogTrigger>
             <ContextMenuItem>
               <Trash size="16" />
-              <span>Remove from Library</span>
+              <span><Obfuscate text="Remove from Library" /></span>
             </ContextMenuItem>
           </AlertDialogTrigger>
           <AlertDialogContent class="items-center text-center">
             <div class="flex flex-col items-center gap-1.5">
-              <p class="font-medium">Remove from Library?</p>
+              <p class="font-medium">
+                <Obfuscate text="Remove from Library?" />
+              </p>
               <p class="text-sm text-muted">
-                This will permanently remove this <Obfuscate text="game"
-                ></Obfuscate>. All data and stats will be deleted.
+                <Obfuscate
+                  text="This will permanently remove this game. All data and stats will be deleted."
+                />
               </p>
             </div>
             <div class="w-full flex gap-2">
@@ -179,7 +186,7 @@
                   size="sm"
                   class="outline-none flex-1 justify-center bg-secondary"
                 >
-                  Cancel
+                  <Obfuscate text="Cancel" />
                 </Button>
               </AlertDialogClose>
               <Button
@@ -193,7 +200,7 @@
                   storage.uninstall(data.id);
                 }}
               >
-                Remove
+                <Obfuscate text="Remove" />
               </Button>
             </div>
           </AlertDialogContent>
@@ -209,7 +216,7 @@
         href={storeLink}
         class="text-nowrap overflow-hidden text-ellipsis text-sm font-medium cursor-pointer md:pr-2 flex-1 min-w-0"
       >
-        {data.title}
+        <Obfuscate text={data.title} />
       </a>
       <div
         class="hidden md:flex opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 group-data-[cards-style=showcase]/card:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity text-muted items-center shrink-0"
@@ -218,14 +225,14 @@
           {#if storage.active[data.id]}
             <div class="flex gap-2">
               <button
-                aria-label="Pause"
+                aria-label="Hold"
                 onclick={(e) => storage.resumeActive(data.id)}
                 class="cursor-pointer"
               >
                 <Pause size="16" />
               </button>
               <button
-                aria-label="Quit"
+                aria-label="Close"
                 onclick={(e) => storage.quitActive(data.id)}
                 class="cursor-pointer"
               >
@@ -234,7 +241,7 @@
             </div>
           {:else}
             <button
-              aria-label="Play"
+              aria-label="Open"
               onclick={(e) => storage.setActive(data.id)}
               class="cursor-pointer"
             >
@@ -247,14 +254,14 @@
             {#if storage.active[data.id]}
               <div class="flex gap-2">
                 <button
-                  aria-label="Pause"
+                  aria-label="Hold"
                   onclick={(e) => storage.resumeActive(data.id)}
                   class="cursor-pointer"
                 >
                   <Pause size="16" />
                 </button>
                 <button
-                  aria-label="Quit"
+                  aria-label="Close"
                   onclick={(e) => storage.quitActive(data.id)}
                   class="cursor-pointer"
                 >
@@ -263,7 +270,7 @@
               </div>
             {:else}
               <button
-                aria-label="Play"
+                aria-label="Open"
                 onclick={(e) => storage.setActive(data.id)}
                 class="cursor-pointer"
               >
@@ -272,7 +279,7 @@
             {/if}
           {:else}
             <button
-              aria-label="Add to Library"
+              aria-label="Save"
               onclick={() => storage.install(data.id)}
               class="cursor-pointer"
             >
@@ -284,7 +291,7 @@
     </div>
     {#if storage.settings.cards === "showcase"}
       <a href={storeLink} class="text-xs text-muted no-underline truncate">
-        {data.developer}
+        <Obfuscate text={data.developer} />
       </a>
     {/if}
   </div>

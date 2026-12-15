@@ -10,7 +10,7 @@
   onMount(() => {
     window.RufflePlayer = window.RufflePlayer || {};
     window.RufflePlayer.config = {
-      publicPath: "/ruffle/",
+      publicPath: "/rt/r/",
       autoplay: "on",
       splashScreen: false,
       unmuteOverlay: "hidden",
@@ -30,10 +30,10 @@
       if (window.RufflePlayer?.newest) {
         initPlayer(file);
       } else {
-        let script = document.querySelector('script[src="/ruffle/ruffle.js"]');
+        let script = document.querySelector('script[src="/rt/r/ruffle.js"]');
         if (!script) {
           script = document.createElement("script");
-          script.src = "/ruffle/ruffle.js";
+          script.src = "/rt/r/ruffle.js";
           document.head.appendChild(script);
         }
         script.addEventListener("load", () => initPlayer(file));
@@ -45,9 +45,7 @@
           player = null;
         }
 
-        const script = document.querySelector(
-          'script[src="/ruffle/ruffle.js"]',
-        );
+        const script = document.querySelector('script[src="/rt/r/ruffle.js"]');
         if (script) {
           script.removeEventListener("load", () => initPlayer(file));
         }

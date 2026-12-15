@@ -19,29 +19,48 @@
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
+  import { libraryItemUrl } from "#lib/routes.js";
   import { compareAlphabetical, filterAndRankGames } from "#lib/search.js";
   import { storage } from "#lib/storage.svelte.js";
+  import { getTagId, resolveTag } from "#lib/tags.js";
   import { removeURLParam, setURLParam } from "#lib/utils.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
 
   let { data } = $props();
 
+  const TAB_TO_CATEGORY = { "0": "HTML", "1": "Flash", "2": "Emulation" };
   let searchQuery = $state(page.data.search || "");
   let sortCategory = $state("all");
   let tagFilter = $state(storage.tags);
 
-  if (page.data.category) {
+  if (page.data.tab && TAB_TO_CATEGORY[page.data.tab]) {
+    sortCategory = TAB_TO_CATEGORY[page.data.tab];
+  } else if (page.data.category) {
     if (["all", "Flash", "HTML", "Emulation"].includes(page.data.category)) {
       sortCategory = page.data.category;
     }
+  }
+
+  function selectCategoryTab(category, tabCode) {
+    sortCategory = category;
+    const url = new URL(page.url.href);
+    url.searchParams.delete("category");
+    if (tabCode !== null) {
+      url.searchParams.set("tab", tabCode);
+    } else {
+      url.searchParams.delete("tab");
+    }
+    goto(url, { replaceState: true, keepFocus: true, noScroll: true });
   }
 
   if (page.data.tags) {
     try {
       let tagData = JSON.parse(page.data.tags);
       if (Array.isArray(tagData)) {
-        tagData = tagData.filter((tag) => storage.tags.includes(tag));
+        tagData = tagData
+          .map((tag) => resolveTag(tag))
+          .filter((tag) => storage.tags.includes(tag));
         if (tagData.length) {
           tagFilter = tagData;
         }
@@ -92,8 +111,9 @@
     setTimeout(() => {
       e.target.children[0].classList.remove("animate-shake");
       goto(
-        "/library/" +
+        libraryItemUrl(
           sortedLibrary[Math.floor(Math.random() * sortedLibrary.length)].id,
+        ),
       );
     }, 300);
   }
@@ -133,7 +153,7 @@
             ? setURLParam("search", e.target.value)
             : removeURLParam("search")}
         bind:value={searchQuery}
-        placeholder="Search library"
+        placeholder="Search"
       />
       {#if searchQuery.length > 0}
         <InputGroupAddon>
@@ -155,14 +175,18 @@
       >
         {#if tagFilter.length === 0}
           <Tag size="16" />
-          <span class="hidden sm:inline">Select Tags</span>
+          <span class="hidden sm:inline"><Obfuscate text="Select Tags" /></span>
           <ChevronDown size="16" />
         {:else if allTagsSelected}
           <Tag size="16" />
         {:else}
           <Tag size="16" />
           <span class="max-w-20 sm:max-w-none truncate">
-            {tagFilter.length > 1 ? tagFilter.length + " Tags" : tagFilter[0]}
+            <Obfuscate
+              text={tagFilter.length > 1
+                ? tagFilter.length + " Tags"
+                : tagFilter[0]}
+            />
           </span>
           <ChevronDown size="16" />
         {/if}
@@ -188,9 +212,10 @@
               size="14"
             />
           </div>
-          <p class="select-none">All Tags</p>
+          <p class="select-none"><Obfuscate text="All Tags" /></p>
         </label>
         {#each storage.tags as tag}
+          {@const tid = getTagId(tag)}
           <label
             class="rounded-md flex items-center px-2 py-1.5 gap-1.5 cursor-pointer hover:bg-secondary text-sm transition-colors"
           >
@@ -198,17 +223,18 @@
               <input
                 type="checkbox"
                 class="peer w-4 h-4 cursor-pointer appearance-none border border-border checked:bg-primary rounded"
-                value={tag}
+                value={tid}
                 checked={tagFilter.includes(tag)}
                 onchange={(e) => {
                   const isChecked = e.target.checked;
+                  const resolved = resolveTag(e.target.value);
 
                   const newTags = isChecked
-                    ? [...tagFilter, tag]
-                    : tagFilter.filter((t) => t !== tag);
+                    ? [...tagFilter, resolved]
+                    : tagFilter.filter((t) => t !== resolved);
 
                   tagFilter = newTags;
-                  setURLParam("tags", JSON.stringify(newTags));
+                  setURLParam("tags", JSON.stringify(newTags.map(getTagId)));
                 }}
               />
               <Check
@@ -216,7 +242,7 @@
                 size="14"
               />
             </div>
-            <p class="select-none">{tag}</p>
+            <p class="select-none"><Obfuscate text={tag} /></p>
           </label>
         {/each}
       </div>
@@ -238,41 +264,32 @@
       class="bg-card flex items-center p-1 h-9 rounded-lg text-sm border border-input gap-1 overflow-x-auto scrollbar-none min-w-0"
     >
       <button
-        onclick={() => ((sortCategory = "all"), removeURLParam("category"))}
+        onclick={() => selectCategoryTab("all", null)}
         data-active={sortCategory === "all"}
         class="h-full flex items-center shrink-0 data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
-        All
+        <Obfuscate text="All" />
       </button>
       <button
-        onclick={() => (
-          (sortCategory = "HTML"),
-          setURLParam("category", "HTML")
-        )}
+        onclick={() => selectCategoryTab("HTML", "0")}
         data-active={sortCategory === "HTML"}
         class="h-full flex items-center shrink-0 data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
-        HTML
+        <Obfuscate text="HTML" />
       </button>
       <button
-        onclick={() => (
-          (sortCategory = "Flash"),
-          setURLParam("category", "Flash")
-        )}
+        onclick={() => selectCategoryTab("Flash", "1")}
         data-active={sortCategory === "Flash"}
         class="h-full flex items-center shrink-0 data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
-        Flash
+        <Obfuscate text="Flash" />
       </button>
       <button
-        onclick={() => (
-          (sortCategory = "Emulation"),
-          setURLParam("category", "Emulation")
-        )}
+        onclick={() => selectCategoryTab("Emulation", "2")}
         data-active={sortCategory === "Emulation"}
         class="h-full flex items-center shrink-0 data-[active=true]:bg-secondary transition-colors rounded-md px-2 cursor-pointer"
       >
-        Emulation
+        <Obfuscate text="Emulation" />
       </button>
     </div>
     <details
@@ -283,17 +300,19 @@
         class="flex gap-1.5 cursor-pointer text-sm justify-between items-center h-full select-none px-2"
       >
         <ArrowDownUp size="16" class="shrink-0" />
-        <span class="hidden sm:inline">Sort: </span>
+        <span class="hidden sm:inline"><Obfuscate text="Sort: " /></span>
         <span class="truncate max-w-24 sm:max-w-none">
-          {#if storage.settings.sortBy === "alphabetical"}
-            Name
-          {:else if storage.settings.sortBy === "alphabetical_reverse"}
-            Name (Z-A)
-          {:else if storage.settings.sortBy === "recent"}
-            Recently Played
-          {:else if storage.settings.sortBy === "most_played"}
-            Most Played
-          {/if}
+          <Obfuscate
+            text={storage.settings.sortBy === "alphabetical"
+              ? "Name"
+              : storage.settings.sortBy === "alphabetical_reverse"
+                ? "Name (Z-A)"
+                : storage.settings.sortBy === "recent"
+                  ? "Recently Played"
+                  : storage.settings.sortBy === "most_played"
+                    ? "Most Played"
+                    : ""}
+          />
         </span>
         <ChevronDown size="16" class="shrink-0" />
       </summary>
@@ -307,7 +326,7 @@
             e.currentTarget.closest("details").removeAttribute("open");
           }}
         >
-          <span>Name</span>
+          <span><Obfuscate text="Name" /></span>
           {#if storage.settings.sortBy === "alphabetical"}
             <Check size="16" />
           {/if}
@@ -319,7 +338,7 @@
             e.currentTarget.closest("details").removeAttribute("open");
           }}
         >
-          Name (Z-A)
+          <span><Obfuscate text="Name (Z-A)" /></span>
           {#if storage.settings.sortBy === "alphabetical_reverse"}
             <Check size="16" />
           {/if}
@@ -331,7 +350,7 @@
             e.currentTarget.closest("details").removeAttribute("open");
           }}
         >
-          Recently Played
+          <span><Obfuscate text="Recently Played" /></span>
           {#if storage.settings.sortBy === "recent"}
             <Check size="16" />
           {/if}
@@ -343,7 +362,7 @@
             e.currentTarget.closest("details").removeAttribute("open");
           }}
         >
-          Most Played
+          <span><Obfuscate text="Most Played" /></span>
           {#if storage.settings.sortBy === "most_played"}
             <Check size="16" />
           {/if}
@@ -356,11 +375,11 @@
   {#if !storage.libraryModeDismissed}
     <Card class="flex-col sm:flex-row sm:items-center mx-4 mb-4" size="sm">
       <div class="flex flex-col gap-1 min-w-0">
-        <p class="font-medium">Library Mode</p>
+        <p class="font-medium"><Obfuscate text="Library Mode" /></p>
         <p class="text-sm text-muted">
-          Hide the home page and jump straight into your <Obfuscate
-            text="games!"
-          ></Obfuscate> Turn off anytime in settings.
+          <Obfuscate
+            text="Hide the home page and jump straight into your games! Turn off anytime in settings."
+          />
         </p>
       </div>
       <div class="flex gap-2 w-full sm:w-auto sm:ml-auto shrink-0">
@@ -371,14 +390,14 @@
               storage.setLibraryModeDismissed(true));
           }}
         >
-          <span>Enable</span>
+          <span><Obfuscate text="Enable" /></span>
         </Button>
         <Button
           variant="outline"
           class="bg-secondary flex-1 sm:flex-initial justify-center"
           onclick={() => storage.setLibraryModeDismissed(true)}
         >
-          <span>Dismiss</span>
+          <span><Obfuscate text="Dismiss" /></span>
         </Button>
       </div>
     </Card>
@@ -391,15 +410,18 @@
   >
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <SearchX class="mb-2" size="32" />
-      <p class="text-base font-medium text-center">No results found</p>
+      <p class="text-base font-medium text-center">
+        <Obfuscate text="No results found" />
+      </p>
       <p class="text-muted text-sm text-center text-balance">
-        Try checking for typos or adjusting your search terms. Can't find what
-        you're looking for?
+        <Obfuscate
+          text="Try checking for typos or adjusting your search terms. Can't find what you're looking for?"
+        />
       </p>
     </div>
     <Button href={"/store?search=" + encodeURIComponent(searchQuery)}>
       <Store size="16" />
-      <span>Search the Store</span>
+      <span><Obfuscate text="Search the Store" /></span>
     </Button>
   </div>
 {/if}
@@ -409,15 +431,18 @@
   >
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <Ghost class="mb-2" size="32" />
-      <p class="text-base font-medium text-center">Nothing in your library</p>
+      <p class="text-base font-medium text-center">
+        <Obfuscate text="Nothing in your library" />
+      </p>
       <p class="text-muted text-sm text-center text-balance">
-        It looks a little quiet here. Browse the store to discover your next
-        favorite <Obfuscate text="game"></Obfuscate> and start building your collection.
+        <Obfuscate
+          text="It looks a little quiet here. Browse the store to discover your next favorite game and start building your collection."
+        />
       </p>
     </div>
     <Button href="/store">
       <Store size="16" />
-      <span>Browse Store</span>
+      <span><Obfuscate text="Browse Store" /></span>
     </Button>
   </div>
 {/if}

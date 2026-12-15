@@ -15,8 +15,9 @@
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
   import { carousel, featured } from "#lib/featured.js";
-  import { links } from "#lib/links.js";
+  import { openLink } from "#lib/links.js";
   import { pwa } from "#lib/pwa.svelte";
+  import { ROUTES, itemRouteUrl } from "#lib/routes.js";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
@@ -103,28 +104,29 @@
           <h1 class="text-4xl md:text-5xl font-bold">Obsidian</h1>
         </div>
         <p class="max-w-lg text-sm md:text-base text-muted md:text-foreground">
-          An <Obfuscate
+          <Obfuscate
             class="pointer-events-none"
-            text="unblocked"
-          />{" "}<Obfuscate class="pointer-events-none" text="games" /> website with
-          full web ports, preserved Flash titles, and retro console emulators. Your
-          save data and playtime are stored locally.
+            text="An unblocked games website with full web ports, preserved Flash titles, and retro console emulators. Your save data and playtime are stored locally."
+          />
         </p>
         <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pt-1">
           <Button href="/store" class="col-span-2 justify-center sm:w-auto">
             <Store size="16" />
             <span>
-              Browse {storage.catalog.length}
-              <Obfuscate text="Games"></Obfuscate>
+              <Obfuscate text={`Browse ${storage.catalog.length} Games`} />
             </span>
           </Button>
           <Button variant="outline" href="/library" class="justify-center">
             <Library size="16" />
-            <span>Your Library</span>
+            <span><Obfuscate text="Your Library" /></span>
           </Button>
-          <Button variant="outline" href="/emulation" class="justify-center">
+          <Button
+            variant="outline"
+            href={ROUTES.emulation}
+            class="justify-center"
+          >
             <Gamepad size="16" />
-            <span>Emulation</span>
+            <span><Obfuscate text="Emulation" /></span>
           </Button>
         </div>
       </div>
@@ -135,15 +137,16 @@
           >
             {#each heroGames as item (item.id)}
               <a
-                href={(storage.installed.includes(item.id)
-                  ? "/library/"
-                  : "/store/") + item.id}
+                href={itemRouteUrl(
+                  item.id,
+                  storage.installed.includes(item.id),
+                )}
                 class="aspect-2/3 rounded-lg border border-border overflow-hidden block"
               >
                 <img
                   draggable="false"
                   loading="lazy"
-                  alt={item.title + " cover"}
+                  alt=""
                   src={"/cdn/assets/assets/" + item.id + "/cover.webp"}
                   class="w-full h-full object-cover"
                 />
@@ -180,10 +183,13 @@
   <Card class="flex-col sm:flex-row sm:items-center mx-4" size="sm">
     {#if pwa.installPrompt}
       <div class="flex flex-col gap-1 min-w-0">
-        <p class="font-medium">Install Obsidian as an app</p>
+        <p class="font-medium">
+          <Obfuscate text="Install Obsidian as an app" />
+        </p>
         <p class="text-sm text-muted">
-          Launch full-screen from your desktop or home screen without browser
-          tabs.
+          <Obfuscate
+            text="Launch full-screen from your desktop or home screen without browser tabs."
+          />
         </p>
       </div>
       <Button
@@ -191,28 +197,28 @@
         onclick={installApp}
       >
         <Download size="16" />
-        <span>Install App</span>
+        <span><Obfuscate text="Install App" /></span>
       </Button>
     {:else}
       <div class="flex items-start sm:items-center gap-4 min-w-0">
         <MessageSquare class="shrink-0 mt-0.5 sm:mt-0" />
         <div class="flex flex-col gap-1 min-w-0">
           <p class="font-medium">
-            Join the <Obfuscate text="TN"></Obfuscate> Community
+            <Obfuscate text="Join the TN Community" />
           </p>
           <p class="text-sm text-muted">
-            Request <Obfuscate text="games"></Obfuscate>, report bugs, or hang
-            out with other players in the <Obfuscate text="TitaniumNetwork"
-            ></Obfuscate> Discord.
+            <Obfuscate
+              text="Request games, report bugs, or hang out with other players in the TitaniumNetwork Discord."
+            />
           </p>
         </div>
       </div>
       <Button
-        href={links.discord}
+        onclick={() => openLink("discord")}
         class="w-full sm:w-auto sm:ml-auto justify-center shrink-0"
       >
-        <SiDiscord size="16" />
-        <span>Join Discord Server</span>
+        <SiDiscord title="" size="16" />
+        <span><Obfuscate text="Join Discord Server" /></span>
       </Button>
     {/if}
   </Card>
