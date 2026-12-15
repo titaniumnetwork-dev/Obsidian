@@ -70,6 +70,7 @@ delete the other 364 entries from the bucket.
 
 ### 3. Two JSON records
 
+Run these from the repository root (`games/totono/...` paths assume it).
 `catalog.json` is a plain array; append the entry, keeping the file an array.
 `porters.json` is an object keyed by porter UUID. Neither needs the order of
 keys changed:
