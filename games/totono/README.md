@@ -36,33 +36,73 @@ assets (about 317 MB) live in the files bucket, not in this repository.
 Obsidian keeps no game files in git: `/api/catalog` reads `catalog.json`
 from the R2 bucket `files`, and every game is served from
 `/cdn/assets/html/<id>/<assetVer>/`, where `assetVer` is `version ||
-internalVersion` from its catalog entry.
-
-So this port ships in exactly that layout and nothing else:
+internalVersion` from its catalog entry. This entry sets `internalVersion:
+"1"` and no `version`, so the tree lands under `/1/`.
 
     assets/html/5c44ee8e-c8a1-4741-bbe4-69d260cade45/1/index.html
-    assets/html/.../1/app.js
-    assets/html/.../1/style.css
-    assets/html/.../1/story.{ch,en,ja}.json
+    assets/html/.../1/{app.js,style.css,story.ch.json,story.en.json,story.ja.json}
     assets/html/.../1/img/{bg,char,cg}/*.webp
     assets/html/.../1/voice/<...>.ogg
-    assets/html/.../1/bgm/*.ogg
-    assets/html/.../1/se/*.ogg
-    assets/html/.../1/ui/*.webp
-    assets/html/.../1/video/*.mp4
+    assets/html/.../1/{bgm,se}/*.ogg
+    assets/html/.../1/{ui,video}/*
     assets/assets/5c44ee8e-c8a1-4741-bbe4-69d260cade45/cover.webp
+    assets/assets/5c44ee8e-c8a1-4741-bbe4-69d260cade45/hero.webp
     assets/assets/5c44ee8e-c8a1-4741-bbe4-69d260cade45/icon.webp
 
-`tools/package.py` builds that tree from a finished `build/` directory:
+### 1. Stage
+
+`tools/package.py` builds that tree from a finished `build/` directory
+(what the extractor produces; `dist/` is wiped and rebuilt each run):
 
     python3 tools/package.py build dist
-    rclone sync dist/assets files:assets --progress
 
-Then add the game to `catalog.json` and the porter to `porters.json`
-(the entries are in `catalog-entry.json` and `porters-entry.json`).
-The game itself is 7,388 files / 429 MB, so it stays out of the repository;
-what is committed here is the player, the extractor and the docs, which is
-what makes the port reproducible.
+Expect `7,386 files / 423 MB` for the game plus the three sleeve images.
+
+### 2. Upload
+
+Use `copy`, not `sync`: `dist/assets` only holds this title, so a sync would
+delete the other 364 entries from the bucket.
+
+    ID=5c44ee8e-c8a1-4741-bbe4-69d260cade45
+    rclone copy dist/assets/html/$ID/1   files:assets/html/$ID/1   --progress
+    rclone copy dist/assets/assets/$ID   files:assets/assets/$ID   --progress
+    rclone size files:assets/html/$ID/1   # ~423 MiB over 7,386 objects
+
+### 3. Two JSON records
+
+`catalog.json` is a plain array; append the entry, keeping the file an array.
+`porters.json` is an object keyed by porter UUID. Neither needs the order of
+keys changed:
+
+    rclone copyto files:catalog.json /tmp/catalog.json
+    rclone copyto files:porters.json /tmp/porters.json
+    python3 - <<'PY'
+    import json
+    cat = json.load(open('/tmp/catalog.json'))
+    cat += [json.load(open('games/totono/catalog-entry.json'))]
+    json.dump(cat, open('/tmp/catalog.json', 'w'), ensure_ascii=False, indent=2)
+
+    por = json.load(open('/tmp/porters.json'))
+    por.update(json.load(open('games/totono/porters-entry.json')))
+    json.dump(por, open('/tmp/porters.json', 'w'), ensure_ascii=False, indent=2)
+    PY
+    rclone copyto /tmp/catalog.json files:catalog.json
+    rclone copyto /tmp/porters.json files:porters.json
+
+The `porter` UUID in the catalog entry must exist in `porters.json`, or the
+porter page shows a gap; `porters-entry.json` carries the matching record.
+
+### 4. Check it
+
+    curl -sI .../cdn/assets/html/$ID/1/index.html     # 200
+    curl -sI .../cdn/assets/assets/$ID/cover.webp     # 200
+    curl -s  .../api/catalog | grep $ID               # one record
+
+`/api/catalog` is cached at the edge; if the title does not show up right
+away, wait a minute rather than re-uploading.
+
+What is committed here is the player, the extractor, `package.py` and this
+doc — never the 423 MB of assets, which is what makes the port reviewable.
 
 ## Artwork
 
