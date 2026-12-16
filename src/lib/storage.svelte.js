@@ -167,9 +167,6 @@ class StorageManager {
           case "uninstall":
             this.uninstall(msg.ID, false);
             break;
-          case "setActive":
-            this.setActive(msg.ID, false);
-            break;
           case "deleteActive":
             this.quitActive(msg.ID, false);
             break;
@@ -308,12 +305,11 @@ class StorageManager {
     this.selectedVersions = readJSON("selectedVersions", {});
     this.reconcileDownloaded();
 
+    const installed = new Set(this.installed);
     this.catalog = catalogData.filter(
-      (item) => !item.hidden || this.installed.includes(item.id),
+      (item) => !item.hidden || installed.has(item.id),
     );
-    this.library = this.catalog.filter((item) =>
-      this.installed.includes(item.id),
-    );
+    this.refreshLibrary();
 
     this.settings = { ...this.settings, ...readJSON("settings", {}) };
     if (typeof this.settings.customCSS !== "string") {
@@ -348,6 +344,11 @@ class StorageManager {
       const id = currentPath.split("/launch/")[1]?.split("/")[0];
       if (id) this.startPlayTimeTicker(id, Date.now());
     }
+  }
+
+  refreshLibrary() {
+    const installed = new Set(this.installed);
+    this.library = this.catalog.filter((item) => installed.has(item.id));
   }
 
   startPlayTimeTicker(ID, now) {
@@ -502,9 +503,7 @@ class StorageManager {
     if (this.installed.includes(ID)) return;
     this.installed.push(ID);
     localStorage.setItem("installed", JSON.stringify(this.installed));
-    this.library = this.catalog.filter((item) =>
-      this.installed.includes(item.id),
-    );
+    this.refreshLibrary();
     cacheItemArt(ID).finally(() => {
       this.artRevision += 1;
     });
@@ -514,9 +513,7 @@ class StorageManager {
   uninstall(ID, share = true) {
     this.installed = this.installed.filter((item) => item !== ID);
     localStorage.setItem("installed", JSON.stringify(this.installed));
-    this.library = this.catalog.filter((item) =>
-      this.installed.includes(item.id),
-    );
+    this.refreshLibrary();
 
     if (this.keybinds[ID]) {
       delete this.keybinds[ID];
@@ -673,7 +670,7 @@ class StorageManager {
     this.broadcast(share, { type: "removeDownloaded", ID, versionKey });
   }
 
-  setActive(ID, share = false, versionKey = null) {
+  setActive(ID, versionKey = null) {
     const game = this.catalog.find((item) => item.id === ID);
     const versions = game ? getGameVersions(game) : [];
 
@@ -738,7 +735,6 @@ class StorageManager {
 
     this.updatePlayTime(ID, now, now);
     this.startPlayTimeTicker(ID, now);
-    this.broadcast(share, { type: "setActive", ID });
   }
 
   resumeActive(ID, share = false) {
@@ -758,13 +754,15 @@ class StorageManager {
     if (entry) {
       clearInterval(entry.intervalId);
       if (this.settings.launch === "newTab") entry.win?.close();
-      this.updatePlayTime(ID, entry.lastTick, Date.now());
+      const now = Date.now();
+      this.updatePlayTime(ID, entry.lastTick ?? now, now);
       delete this.active[ID];
     }
     this.broadcast(share, { type: "deleteActive", ID });
   }
 
   addHiddenTheme(theme, share = true) {
+    if (this.hiddenThemes.includes(theme)) return;
     this.hiddenThemes.push(theme);
     localStorage.setItem("hiddenThemes", JSON.stringify(this.hiddenThemes));
     this.broadcast(share, { type: "addHiddenTheme", theme });

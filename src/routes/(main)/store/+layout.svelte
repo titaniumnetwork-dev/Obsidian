@@ -1,5 +1,5 @@
 <script>
-  import Ruffle from "#lib/assets/emulation/Ruffle.svelte";
+  import Ruffle from "#lib/assets/emulation/ruffle.svelte";
   import Head from "#lib/components/Head.svelte";
   import {
     ChevronDown,

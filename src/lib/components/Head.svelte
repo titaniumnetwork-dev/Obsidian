@@ -4,21 +4,30 @@
   import { themes } from "#lib/themes";
   import GlobalAds from "./GlobalAds.svelte";
 
-  let { title, forceTitle, icon, ads = true } = $props();
-
-  let favicon = $state("/assets/logo.png");
-  const pageTitle = "Obsidian";
+  let { title, icon, ads = true } = $props();
 
   let isLocalVisible = $state(true);
   let isRemoteVisible = $state(false);
 
+  const pageTitle = $derived(
+    title && title !== "Obsidian" ? `${title} | Obsidian` : "Obsidian",
+  );
+  const favicon = $derived(icon || logo);
+
   const themeData = $derived(
-    themes.filter((theme) => (theme.id ?? theme.name) === storage.theme)[0],
+    themes.find((theme) => (theme.id ?? theme.name) === storage.theme),
   );
 
-  $effect(() => {
-    favicon = icon ? icon : logo;
-  });
+  const themeCustomCSS = $derived(
+    Object.entries(themeData?.css ?? {})
+      .map(
+        ([selector, props]) =>
+          `${selector} {${Object.entries(props)
+            .map(([prop, value]) => `${prop}: ${value};`)
+            .join("")}}`,
+      )
+      .join(" "),
+  );
 
   $effect(() => {
     if (typeof BroadcastChannel === "undefined") return;
@@ -65,28 +74,6 @@
     };
   });
 
-  let themeCustomCSS = $state("");
-
-  function generateProperties(items) {
-    return Object.entries(items)
-      .map((prop) => {
-        return prop[0] + ": " + prop[1] + ";";
-      })
-      .join("");
-  }
-
-  $effect(() => {
-    if (themeData?.css) {
-      themeCustomCSS = Object.entries(themeData.css)
-        .map((item) => {
-          return `${item[0]} {${generateProperties(item[1])}}`;
-        })
-        .join(" ");
-    } else {
-      themeCustomCSS = "";
-    }
-  });
-
   const shouldMask = $derived(
     !storage.settings.autoMask || (!isLocalVisible && !isRemoteVisible),
   );
@@ -99,7 +86,7 @@
   const activeIcon = $derived(
     shouldMask && storage.settings.maskIcon
       ? storage.settings.maskIcon
-      : favicon || "/assets/logo.png",
+      : favicon,
   );
 </script>
 

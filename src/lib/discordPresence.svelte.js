@@ -40,6 +40,16 @@ class DiscordPresenceController {
     this.connected = Boolean(data.connected);
     this.user = data.user ?? null;
     this.hasStoredStatus = true;
+    this.#persist();
+  }
+
+  #markDisconnected() {
+    this.connected = false;
+    this.user = null;
+    this.#persist();
+  }
+
+  #persist() {
     writeStoredStatus({
       configured: this.configured,
       connected: this.connected,
@@ -74,13 +84,7 @@ class DiscordPresenceController {
     try {
       await fetch("/api/discord/logout", { method: "POST" });
     } catch {}
-    this.connected = false;
-    this.user = null;
-    writeStoredStatus({
-      configured: this.configured,
-      connected: false,
-      user: null,
-    });
+    this.#markDisconnected();
   }
 
   async sendPresence(game, startTimestamp) {
@@ -96,17 +100,9 @@ class DiscordPresenceController {
           startTimestamp,
         }),
       });
-      if (res.ok && res.status === 200) {
+      if (res.status === 200) {
         const data = await res.json();
-        if (data?.connected === false) {
-          this.connected = false;
-          this.user = null;
-          writeStoredStatus({
-            configured: this.configured,
-            connected: false,
-            user: null,
-          });
-        }
+        if (data?.connected === false) this.#markDisconnected();
       }
     } catch {}
   }

@@ -7,7 +7,6 @@
     Gamepad,
     Library,
     MessageSquare,
-    Sparkles,
     Store,
   } from "#lib/components/icons";
   import NativeBanner from "#lib/components/NativeBanner.svelte";
@@ -19,33 +18,26 @@
   import { pwa } from "#lib/pwa.svelte";
   import { ROUTES, itemRouteUrl } from "#lib/routes.js";
   import { storage } from "#lib/storage.svelte.js";
+  import { unlockTheme } from "#lib/unlockTheme.js";
   import { goto } from "$app/navigation";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
-  import { toast } from "svelte-sonner";
-  let { data } = $props();
 
   if (storage.settings.libraryMode) {
     goto("/library");
   }
 
-  let featuredData = featured
-    .map((id) => storage.catalog.find((item) => item.id === id))
-    .filter(Boolean);
+  const catalogById = $derived(
+    new Map(storage.catalog.map((item) => [item.id, item])),
+  );
+  const pick = (ids) => ids.map((id) => catalogById.get(id)).filter(Boolean);
 
-  let heroGames = $derived(
-    carousel
-      .map((id) => storage.catalog.find((item) => item.id === id))
-      .filter(Boolean)
-      .slice(0, 6),
+  const featuredData = $derived(pick(featured));
+  const heroGames = $derived(pick(carousel).slice(0, 6));
+  const recentlyAddedData = $derived(
+    storage.catalog.toSorted((a, b) => b.dateAdded - a.dateAdded),
   );
 
-  let recentlyAddedData = $derived(
-    [...storage.catalog].sort((a, b) => {
-      return b.dateAdded - a.dateAdded;
-    }),
-  );
-
-  let clickCount = $state(0);
+  let clickCount = 0;
   let timeoutId;
 
   function handleRapidClick() {
@@ -54,19 +46,7 @@
     clearTimeout(timeoutId);
 
     if (clickCount >= 10) {
-      if (!storage.hiddenThemes.includes("Space")) {
-        storage.addHiddenTheme("Space");
-        storage.updateTheme("Space");
-        toast("Theme Unlocked", {
-          description: "You unlocked the Space theme!",
-          position: "bottom-center",
-          icon: Sparkles,
-          action: {
-            label: "Settings",
-            onClick: () => goto("/settings/appearance"),
-          },
-        });
-      }
+      unlockTheme("Space");
       clickCount = 0;
     } else {
       timeoutId = setTimeout(() => {
@@ -141,14 +121,15 @@
                   item.id,
                   storage.installed.includes(item.id),
                 )}
-                class="aspect-2/3 rounded-lg border border-border overflow-hidden block"
+                aria-label={item.title}
+                class="group/hero aspect-2/3 rounded-lg border border-border overflow-hidden block hover:border-primary transition-colors"
               >
                 <img
                   draggable="false"
                   loading="lazy"
                   alt=""
                   src={"/cdn/assets/assets/" + item.id + "/cover.webp"}
-                  class="w-full h-full object-cover"
+                  class="w-full h-full object-cover transition-transform duration-300 group-hover/hero:scale-105 motion-reduce:transition-none"
                 />
               </a>
             {/each}

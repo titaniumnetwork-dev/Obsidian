@@ -1,9 +1,12 @@
-import { createCacheKeys, getCache } from "#lib/cache.js";
+import {
+  createCacheKeys,
+  getCache,
+  ISOLATION_HEADERS,
+  JSON_CACHE_CONTROL,
+} from "#lib/cache.js";
 import { env, waitUntil } from "cloudflare:workers";
 
 const CACHE_TTL = 300_000;
-const CACHE_CONTROL =
-  "public, max-age=300, s-maxage=300, stale-while-revalidate=86400";
 
 export function createR2JsonLoader({
   cachePath,
@@ -59,10 +62,8 @@ export function createR2JsonLoader({
       if (cache) {
         const headers = new Headers({
           "Content-Type": "application/json",
-          "Cache-Control": CACHE_CONTROL,
-          "Cross-Origin-Opener-Policy": "same-origin",
-          "Cross-Origin-Embedder-Policy": "credentialless",
-          "Cross-Origin-Resource-Policy": "cross-origin",
+          "Cache-Control": JSON_CACHE_CONTROL,
+          ...ISOLATION_HEADERS,
         });
         if (object.httpEtag) headers.set("ETag", object.httpEtag);
 

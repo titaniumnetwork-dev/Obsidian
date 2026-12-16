@@ -1,4 +1,4 @@
-import { createCacheKeys, getCache } from "#lib/cache.js";
+import { createCacheKeys, getCache, ISOLATION_HEADERS } from "#lib/cache.js";
 import { error } from "@sveltejs/kit";
 import { env, waitUntil } from "cloudflare:workers";
 
@@ -9,11 +9,7 @@ const EMBED_CSP =
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data:; " +
   "worker-src 'self' blob:; " +
   "connect-src 'self' blob: data:;";
-const SEC_HEADERS = {
-  "Cross-Origin-Opener-Policy": "same-origin",
-  "Cross-Origin-Embedder-Policy": "credentialless",
-  "Cross-Origin-Resource-Policy": "cross-origin",
-};
+const SEC_HEADERS = ISOLATION_HEADERS;
 
 export function resolveCdnAliasPath(rawPath) {
   const cleaned = (rawPath || "").replace(/^\/+/, "");

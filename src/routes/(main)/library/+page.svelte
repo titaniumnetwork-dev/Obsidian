@@ -2,7 +2,6 @@
   import Cards from "#lib/components/Cards.svelte";
   import Head from "#lib/components/Head.svelte";
   import {
-    ArrowDownUp,
     Check,
     ChevronDown,
     Dice5,
@@ -14,13 +13,15 @@
     X,
   } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
+  import SortMenu from "#lib/components/SortMenu.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
   import { libraryItemUrl } from "#lib/routes.js";
-  import { compareAlphabetical, filterAndRankGames } from "#lib/search.js";
+  import { filterAndRankGames } from "#lib/search.js";
+  import { gameComparator } from "#lib/sorting.js";
   import { storage } from "#lib/storage.svelte.js";
   import { getTagId, resolveTag } from "#lib/tags.js";
   import { removeURLParam, setURLParam } from "#lib/utils.js";
@@ -70,23 +71,9 @@
 
   let allTagsSelected = $derived(tagFilter.length === storage.tags.length);
 
-  function compareLibraryItems(a, b) {
-    if (storage.settings.sortBy === "alphabetical") {
-      return compareAlphabetical(a, b);
-    } else if (storage.settings.sortBy === "alphabetical_reverse") {
-      return (b.title || "").localeCompare(a.title || "");
-    } else if (storage.settings.sortBy === "recent") {
-      const lastPlayedA = Number(storage.playTime[a.id]?.lastPlayed) || 0;
-      const lastPlayedB = Number(storage.playTime[b.id]?.lastPlayed) || 0;
-      return lastPlayedB - lastPlayedA || compareAlphabetical(a, b);
-    } else if (storage.settings.sortBy === "most_played") {
-      const playTimeA = Number(storage.playTime[a.id]?.playTime) || 0;
-      const playTimeB = Number(storage.playTime[b.id]?.playTime) || 0;
-      return playTimeB - playTimeA || compareAlphabetical(a, b);
-    }
-
-    return 0;
-  }
+  const compareLibraryItems = $derived(
+    gameComparator(storage.settings.sortBy, storage.playTime),
+  );
 
   let sortedLibrary = $derived(
     filterAndRankGames(
@@ -118,14 +105,10 @@
     }, 300);
   }
 
-  let sortNode;
   let categoryNode;
   let tagsNode;
 
   function handleClickOutside(event) {
-    if (sortNode && !sortNode.contains(event.target)) {
-      sortNode.removeAttribute("open");
-    }
     if (categoryNode && !categoryNode.contains(event.target)) {
       categoryNode.removeAttribute("open");
     }
@@ -292,83 +275,11 @@
         <Obfuscate text="Emulation" />
       </button>
     </div>
-    <details
-      class="relative bg-input/30 rounded-lg border border-input h-9 shrink-0"
-      bind:this={sortNode}
-    >
-      <summary
-        class="flex gap-1.5 cursor-pointer text-sm justify-between items-center h-full select-none px-2"
-      >
-        <ArrowDownUp size="16" class="shrink-0" />
-        <span class="hidden sm:inline"><Obfuscate text="Sort: " /></span>
-        <span class="truncate max-w-24 sm:max-w-none">
-          <Obfuscate
-            text={storage.settings.sortBy === "alphabetical"
-              ? "Name"
-              : storage.settings.sortBy === "alphabetical_reverse"
-                ? "Name (Z-A)"
-                : storage.settings.sortBy === "recent"
-                  ? "Recently Played"
-                  : storage.settings.sortBy === "most_played"
-                    ? "Most Played"
-                    : ""}
-          />
-        </span>
-        <ChevronDown size="16" class="shrink-0" />
-      </summary>
-      <div
-        class="absolute right-0 min-w-[calc(100%+2px)] w-max mt-2.5 bg-card rounded-lg max-h-60 overflow-y-auto border border-input z-10 flex flex-col p-1"
-      >
-        <button
-          class="rounded-md flex items-center px-2 py-1.5 gap-2 cursor-pointer hover:bg-secondary text-sm transition-colors justify-between"
-          onclick={(e) => {
-            storage.updateSetting("sortBy", "alphabetical");
-            e.currentTarget.closest("details").removeAttribute("open");
-          }}
-        >
-          <span><Obfuscate text="Name" /></span>
-          {#if storage.settings.sortBy === "alphabetical"}
-            <Check size="16" />
-          {/if}
-        </button>
-        <button
-          class="rounded-md flex items-center px-2 py-1.5 gap-2 cursor-pointer hover:bg-secondary text-sm transition-colors justify-between"
-          onclick={(e) => {
-            storage.updateSetting("sortBy", "alphabetical_reverse");
-            e.currentTarget.closest("details").removeAttribute("open");
-          }}
-        >
-          <span><Obfuscate text="Name (Z-A)" /></span>
-          {#if storage.settings.sortBy === "alphabetical_reverse"}
-            <Check size="16" />
-          {/if}
-        </button>
-        <button
-          class="rounded-md flex items-center px-2 py-1.5 gap-2 cursor-pointer hover:bg-secondary text-sm transition-colors justify-between"
-          onclick={(e) => {
-            storage.updateSetting("sortBy", "recent");
-            e.currentTarget.closest("details").removeAttribute("open");
-          }}
-        >
-          <span><Obfuscate text="Recently Played" /></span>
-          {#if storage.settings.sortBy === "recent"}
-            <Check size="16" />
-          {/if}
-        </button>
-        <button
-          class="rounded-md flex items-center px-2 py-1.5 gap-2 cursor-pointer hover:bg-secondary text-sm transition-colors justify-between"
-          onclick={(e) => {
-            storage.updateSetting("sortBy", "most_played");
-            e.currentTarget.closest("details").removeAttribute("open");
-          }}
-        >
-          <span><Obfuscate text="Most Played" /></span>
-          {#if storage.settings.sortBy === "most_played"}
-            <Check size="16" />
-          {/if}
-        </button>
-      </div>
-    </details>
+    <SortMenu
+      compact
+      value={storage.settings.sortBy}
+      onchange={(value) => storage.updateSetting("sortBy", value)}
+    />
   </div>
 </div>
 {#if sortedLibrary.length > 0}

@@ -60,7 +60,6 @@ export const ROUTES = {
   storeFlash: "/store/archive",
   storeRetro: "/store/classic",
   emulation: "/runtimes",
-  runtimes: "/runtimes",
   launchPrefix: "/view",
   emuPrefix: "/run",
   flashPrefix: "/embed",

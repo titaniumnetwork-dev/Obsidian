@@ -100,7 +100,7 @@
     }
 
     closeModal();
-    storage.setActive(targetGame.id, false, ver.key);
+    storage.setActive(targetGame.id, ver.key);
   }
 </script>
 

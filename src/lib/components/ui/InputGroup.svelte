@@ -12,7 +12,7 @@
   } = $props();
 
   const inputGroup = tv({
-    base: "bg-input/30 text-sm transition-colors disabled:opacity-50 border border-input outline-none rounded-lg w-full placeholder:text-muted flex items-center",
+    base: "bg-input/30 text-sm transition-colors disabled:opacity-50 border border-input outline-none focus-within:border-primary rounded-lg w-full placeholder:text-muted flex items-center",
     variants: {
       size: {
         default: "h-9",

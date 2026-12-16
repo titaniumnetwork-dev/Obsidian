@@ -49,10 +49,12 @@
   import {
     ROUTES,
     canonicalPath,
+    itemRouteUrl,
     libraryItemUrl,
     storeItemUrl,
   } from "#lib/routes.js";
   import { filterAndRankGames } from "#lib/search.js";
+  import { gameComparator } from "#lib/sorting.js";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
@@ -149,146 +151,73 @@
     };
   });
 
-  let recentlyPlayed = $derived(
-    [...storage.library]
-      .filter((item) => !storage.active[item.id])
-      .filter((item) => storage.playTime[item.id]?.lastPlayed > 0)
-      .sort((a, b) => {
-        const lastPlayedA = Number(storage.playTime[a.id]?.lastPlayed) || 0;
-        const lastPlayedB = Number(storage.playTime[b.id]?.lastPlayed) || 0;
-        return lastPlayedB - lastPlayedA;
-      })
-      .slice(0, 3),
+  const libraryById = $derived(
+    new Map(storage.library.map((item) => [item.id, item])),
+  );
+  const catalogById = $derived(
+    new Map(storage.catalog.map((item) => [item.id, item])),
+  );
+  const isRunning = (item) => Boolean(storage.active[item.id]);
+  const sortGames = $derived(
+    gameComparator(storage.settings.sidebarSort, storage.playTime),
   );
 
-  let currentlyPlayingDataSearch = $derived(
+  const currentlyPlayingData = $derived(
     Object.keys(storage.active)
       .sort(
         (a, b) =>
           (storage.active[b]?.startTime || 0) -
           (storage.active[a]?.startTime || 0),
       )
-      .map((id) => storage.library.find((item) => item.id === id))
+      .map((id) => catalogById.get(id))
+      .filter(Boolean),
+  );
+  const currentlyPlayingDataSearch = $derived(currentlyPlayingData.slice(0, 3));
+
+  const recentlyPlayed = $derived(
+    storage.library
+      .filter((item) => !isRunning(item))
+      .filter((item) => storage.playTime[item.id]?.lastPlayed > 0)
+      .toSorted(gameComparator("recent", storage.playTime))
       .slice(0, 3),
   );
 
-  let favoritesDataSearch = $derived(
+  const favoritesData = $derived(
     storage.favorites
-      .map((id) => storage.library.find((item) => item.id === id))
-      .filter(Boolean)
-      .filter((item) => !storage.active[item.id])
+      .map((id) => libraryById.get(id))
+      .filter((item) => item && !isRunning(item))
+      .toSorted(sortGames),
+  );
+  const favoritesDataSearch = $derived(
+    storage.favorites
+      .map((id) => libraryById.get(id))
+      .filter((item) => item && !isRunning(item))
       .slice(0, 3),
   );
 
-  let trimmedQuery = $derived(searchQuery.trim().toLowerCase());
+  const trimmedQuery = $derived(searchQuery.trim().toLowerCase());
 
-  let searchingLibrary = $derived(
+  const searchingLibrary = $derived(
     trimmedQuery
       ? filterAndRankGames(storage.library, searchQuery).slice(0, 3)
       : [],
   );
 
-  let searchingStore = $derived(
-    trimmedQuery
-      ? filterAndRankGames(
-          storage.catalog.filter(
-            (item) => !storage.installed.includes(item.id),
-          ),
-          searchQuery,
-        ).slice(0, 3)
-      : [],
-  );
-
-  let filteredLibrary = $derived.by(() => {
-    Object.keys(storage.active);
-
-    return storage.library
-      .filter((item) => {
-        return !storage.favorites.includes(item.id);
-      })
-      .filter((item) => !storage.active[item.id])
-      .sort((a, b) => {
-        const compareAlphabetically = () =>
-          (a.title || "").localeCompare(b.title || "");
-        const compareAlphabeticallyReverse = () =>
-          (b.title || "").localeCompare(a.title || "");
-
-        if (storage.settings.sidebarSort === "alphabetical") {
-          return compareAlphabetically();
-        } else if (storage.settings.sidebarSort === "alphabetical_reverse") {
-          return compareAlphabeticallyReverse();
-        } else if (storage.settings.sidebarSort === "recent") {
-          const lastPlayedA = Number(storage.playTime[a.id]?.lastPlayed) || 0;
-          const lastPlayedB = Number(storage.playTime[b.id]?.lastPlayed) || 0;
-
-          if (lastPlayedA !== lastPlayedB) {
-            return lastPlayedB - lastPlayedA;
-          }
-
-          return compareAlphabetically();
-        } else if (storage.settings.sidebarSort === "most_played") {
-          const playTimeA = Number(storage.playTime[a.id]?.playTime) || 0;
-          const playTimeB = Number(storage.playTime[b.id]?.playTime) || 0;
-
-          if (playTimeA !== playTimeB) {
-            return playTimeB - playTimeA;
-          }
-
-          return compareAlphabetically();
-        }
-
-        return 0;
-      });
+  const searchingStore = $derived.by(() => {
+    if (!trimmedQuery) return [];
+    const installed = new Set(storage.installed);
+    return filterAndRankGames(
+      storage.catalog.filter((item) => !installed.has(item.id)),
+      searchQuery,
+    ).slice(0, 3);
   });
 
-  let currentlyPlayingData = $derived(
-    Object.keys(storage.active)
-      .sort(
-        (a, b) =>
-          (storage.active[b]?.startTime || 0) -
-          (storage.active[a]?.startTime || 0),
-      )
-      .map((id) => storage.library.find((item) => item.id === id)),
-  );
-
-  let favoritesData = $derived(
-    storage.favorites
-      .map((id) => storage.library.find((item) => item.id === id))
-      .filter(Boolean)
-      .filter((item) => !storage.active[item.id])
-      .sort((a, b) => {
-        const compareAlphabetically = () =>
-          (a.title || "").localeCompare(b.title || "");
-        const compareAlphabeticallyReverse = () =>
-          (b.title || "").localeCompare(a.title || "");
-
-        if (storage.settings.sidebarSort === "alphabetical") {
-          return compareAlphabetically();
-        } else if (storage.settings.sidebarSort === "alphabetical_reverse") {
-          return compareAlphabeticallyReverse();
-        } else if (storage.settings.sidebarSort === "recent") {
-          const lastPlayedA = Number(storage.playTime[a.id]?.lastPlayed) || 0;
-          const lastPlayedB = Number(storage.playTime[b.id]?.lastPlayed) || 0;
-
-          if (lastPlayedA !== lastPlayedB) {
-            return lastPlayedB - lastPlayedA;
-          }
-
-          return compareAlphabetically();
-        } else if (storage.settings.sidebarSort === "most_played") {
-          const playTimeA = Number(storage.playTime[a.id]?.playTime) || 0;
-          const playTimeB = Number(storage.playTime[b.id]?.playTime) || 0;
-
-          if (playTimeA !== playTimeB) {
-            return playTimeB - playTimeA;
-          }
-
-          return compareAlphabetically();
-        }
-
-        return 0;
-      }),
-  );
+  const filteredLibrary = $derived.by(() => {
+    const favorites = new Set(storage.favorites);
+    return storage.library
+      .filter((item) => !favorites.has(item.id) && !isRunning(item))
+      .toSorted(sortGames);
+  });
 
   function toggleSidebar() {
     storage.updateSetting(
@@ -445,11 +374,12 @@
                     {#each currentlyPlayingDataSearch as game (game.id)}
                       <CommandItem
                         class="justify-between"
-                        onselect={(e, ctx) =>
-                          ctx.close() &
+                        onselect={(e, ctx) => {
+                          ctx.close();
                           setTimeout(() => {
                             storage.resumeActive(game.id);
-                          }, 200)}
+                          }, 200);
+                        }}
                       >
                         <div class="flex items-center gap-2">
                           <img
@@ -471,8 +401,10 @@
                     {#each recentlyPlayed as game (game.id)}
                       <CommandItem
                         class="justify-between"
-                        onselect={(e, ctx) =>
-                          goto(libraryItemUrl(game.id)) & ctx.close()}
+                        onselect={(e, ctx) => {
+                          goto(libraryItemUrl(game.id));
+                          ctx.close();
+                        }}
                       >
                         <div class="flex items-center gap-2">
                           <img
@@ -501,8 +433,10 @@
                   <CommandGroup heading="Favorites">
                     {#each favoritesDataSearch as game (game.id)}
                       <CommandItem
-                        onselect={(e, ctx) =>
-                          goto(libraryItemUrl(game.id)) & ctx.close()}
+                        onselect={(e, ctx) => {
+                          goto(libraryItemUrl(game.id));
+                          ctx.close();
+                        }}
                       >
                         <img
                           draggable="false"
@@ -527,10 +461,11 @@
                   {#each searchingLibrary as game (game.id)}
                     <CommandItem
                       class="justify-between"
-                      onselect={(e, ctx) =>
-                        goto(libraryItemUrl(game.id)) &
-                        ctx.close() &
-                        (searchQuery = "")}
+                      onselect={(e, ctx) => {
+                        goto(libraryItemUrl(game.id));
+                        ctx.close();
+                        searchQuery = "";
+                      }}
                     >
                       <div class="flex items-center gap-2 min-w-0">
                         <img
@@ -560,10 +495,11 @@
                   {#each searchingStore as game (game.id)}
                     <CommandItem
                       class="justify-between"
-                      onselect={(e, ctx) =>
-                        goto(storeItemUrl(game.id)) &
-                        ctx.close() &
-                        (searchQuery = "")}
+                      onselect={(e, ctx) => {
+                        goto(storeItemUrl(game.id));
+                        ctx.close();
+                        searchQuery = "";
+                      }}
                     >
                       <div class="flex items-center gap-2 min-w-0">
                         <img
@@ -687,7 +623,10 @@
             <ContextMenu>
               <ContextMenuTrigger>
                 <a
-                  href={libraryItemUrl(item.id)}
+                  href={itemRouteUrl(
+                    item.id,
+                    storage.installed.includes(item.id),
+                  )}
                   data-current={page.url.pathname === "/library/" + item.id}
                   class="cursor-pointer group-data-[collapsed=false]:h-12 group-data-[collapsed=true]:h-8 group-data-[collapsed=false]:w-full group-data-[collapsed=true]:w-8 rounded-md text-sm flex items-center justify-between group-data-[collapsed=false]:p-2 gap-2 data-[current=false]:data-[context-menu=true]:bg-secondary data-[current=false]:hover:bg-secondary transition-colors data-[current=true]:bg-secondary whitespace-nowrap group-data-[collapsed=true]:justify-center"
                 >

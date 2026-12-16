@@ -1,3 +1,4 @@
+import { ISOLATION_HEADERS } from "#lib/cache.js";
 import { getMetaDataForRoute } from "#lib/metadata.js";
 import { sequence } from "@sveltejs/kit/hooks";
 import { env, waitUntil } from "cloudflare:workers";
@@ -9,6 +10,20 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+function withHeaders(response, headers) {
+  const apply = (target) => {
+    for (const [name, value] of Object.entries(headers)) {
+      target.headers.set(name, value);
+    }
+    return target;
+  };
+  try {
+    return apply(response);
+  } catch {
+    return apply(new Response(response.body, response));
+  }
 }
 
 async function securityHeaders({ event, resolve }) {
@@ -23,17 +38,7 @@ async function securityHeaders({ event, resolve }) {
     return response;
   }
 
-  let target = response;
-  try {
-    target.headers.set("Cross-Origin-Opener-Policy", "same-origin");
-  } catch {
-    target = new Response(response.body, response);
-    target.headers.set("Cross-Origin-Opener-Policy", "same-origin");
-  }
-
-  target.headers.set("Cross-Origin-Embedder-Policy", "credentialless");
-  target.headers.set("Cross-Origin-Resource-Policy", "cross-origin");
-  return target;
+  return withHeaders(response, ISOLATION_HEADERS);
 }
 
 async function handleSocialBots({ event, resolve }) {

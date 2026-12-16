@@ -1,7 +1,4 @@
-import { Sparkles } from "#lib/components/icons";
-import { goto } from "$app/navigation";
-import { toast } from "svelte-sonner";
-import { storage } from "./storage.svelte";
+import { unlockTheme } from "#lib/unlockTheme.js";
 
 const konamiCode = [
   "arrowup",
@@ -35,19 +32,7 @@ if (typeof window !== "undefined") {
     const isMatch = keyPresses.join(",") === konamiCode.join(",");
 
     if (isMatch) {
-      if (!storage.hiddenThemes.includes("echo")) {
-        storage.addHiddenTheme("echo");
-        storage.updateTheme("echo");
-        toast("Theme Unlocked", {
-          description: "You unlocked the Echo theme!",
-          position: "bottom-center",
-          icon: Sparkles,
-          action: {
-            label: "Settings",
-            onClick: () => goto("/settings/appearance"),
-          },
-        });
-      }
+      unlockTheme("echo", "Echo");
       keyPresses = [];
     }
   });

@@ -39,7 +39,7 @@
   <a
     class={twMerge(button({ variant, size }), className)}
     href={disabled ? undefined : href}
-    {disabled}
+    aria-disabled={disabled || undefined}
     {...restProps}
   >
     {@render children?.()}

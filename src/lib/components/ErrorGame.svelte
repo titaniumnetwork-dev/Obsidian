@@ -1,8 +1,7 @@
 <script>
+  import { unlockTheme } from "#lib/unlockTheme.js";
   import { AppWindow, Snail, Sparkles } from "#lib/components/icons";
   import { storage } from "#lib/storage.svelte";
-  import { goto } from "$app/navigation";
-  import { toast } from "svelte-sonner";
 
   let isPlaying = $state(false);
   let isGameOver = $state(false);
@@ -168,19 +167,7 @@
       if (!event.repeat) {
         jump();
 
-        if (!storage.hiddenThemes.includes("Snail")) {
-          storage.addHiddenTheme("Snail");
-          storage.updateTheme("Snail");
-          toast("Theme Unlocked", {
-            description: "You unlocked the Snail theme!",
-            position: "bottom-center",
-            icon: Sparkles,
-            action: {
-              label: "Settings",
-              onClick: () => goto("/settings/appearance"),
-            },
-          });
-        }
+        unlockTheme("Snail");
       }
     }
   }

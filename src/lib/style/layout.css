@@ -1,8 +1,14 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 
-html[data-theme="Dark"] {
+html {
+  color-scheme: dark;
   --theme-typeset: var(--font-sans);
+  --theme-border: rgb(255 255 255 / 10%);
+  --theme-input: rgb(255 255 255 / 15%);
+}
+
+html[data-theme="Dark"] {
   --theme-background: #0c0c0c;
   --theme-foreground: #f5f5f5;
   --theme-primary-foreground: #141414;
@@ -15,7 +21,7 @@ html[data-theme="Dark"] {
 }
 
 html[data-theme="Light"] {
-  --theme-typeset: var(--font-sans);
+  color-scheme: light;
   --theme-background: #f4f4f5;
   --theme-foreground: #111111;
   --theme-primary-foreground: #fafafa;
@@ -28,7 +34,6 @@ html[data-theme="Light"] {
 }
 
 html[data-theme="Valve"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: #171d25;
   --theme-foreground: #ffffff;
   --theme-primary-foreground: var(--color-neutral-900);
@@ -36,12 +41,9 @@ html[data-theme="Valve"] {
   --theme-primary: #1a9fff;
   --theme-secondary: #2f333b;
   --theme-muted: #9ba3ac;
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Turtle"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: #101114;
   --theme-foreground: var(--color-white);
   --theme-primary-foreground: var(--color-neutral-900);
@@ -49,12 +51,9 @@ html[data-theme="Turtle"] {
   --theme-primary: #028746;
   --theme-secondary: #2d3036;
   --theme-muted: #a7a7a7;
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Nord"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: #2e3440;
   --theme-foreground: #eceff4;
   --theme-primary-foreground: #2e3440;
@@ -62,12 +61,9 @@ html[data-theme="Nord"] {
   --theme-primary: #88c0d0;
   --theme-secondary: #4c566a;
   --theme-muted: #d8dee9;
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Fractal"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: #222;
   --theme-foreground: var(--color-white);
   --theme-primary-foreground: var(--color-white);
@@ -75,12 +71,9 @@ html[data-theme="Fractal"] {
   --theme-primary: #fa15d8cc;
   --theme-secondary: #444;
   --theme-muted: var(--color-neutral-400);
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Molten"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: var(--color-black);
   --theme-foreground: var(--color-neutral-50);
   --theme-primary-foreground: var(--color-black);
@@ -88,12 +81,9 @@ html[data-theme="Molten"] {
   --theme-primary: var(--color-red-400);
   --theme-secondary: var(--color-neutral-800);
   --theme-muted: var(--color-neutral-400);
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Metallic"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: #0c1618;
   --theme-foreground: var(--color-neutral-50);
   --theme-primary-foreground: var(--color-neutral-50);
@@ -101,53 +91,41 @@ html[data-theme="Metallic"] {
   --theme-primary: #297151;
   --theme-secondary: #003843;
   --theme-muted: var(--color-gray-400);
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Catppuccin Mocha"] {
-  --theme-typeset: var(--font-sans);
-  --theme-background: #11111b; /*Curst*/
+  --theme-background: #11111b; /*Crust*/
   --theme-foreground: #cdd6f4; /*Text*/
   --theme-primary-foreground: #181825; /*Mantle*/
   --theme-card: #1e1e2e; /*Base*/
   --theme-primary: #89b4fa; /*Blue*/
   --theme-secondary: #313244; /*Surface 0*/
   --theme-muted: #a6adc8; /*Subtext 0*/
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Catppuccin Macchiato"] {
-  --theme-typeset: var(--font-sans);
-  --theme-background: #181926; /*Curst*/
+  --theme-background: #181926; /*Crust*/
   --theme-foreground: #cad3f5; /*Text*/
   --theme-primary-foreground: #1e2030; /*Mantle*/
   --theme-card: #24273a; /*Base*/
   --theme-primary: #8aadf4; /*Blue*/
   --theme-secondary: #363a4f; /*Surface 0*/
   --theme-muted: #a5adcb; /*Subtext 0*/
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Catppuccin Frappé"] {
-  --theme-typeset: var(--font-sans);
-  --theme-background: #232634; /*Curst*/
+  --theme-background: #232634; /*Crust*/
   --theme-foreground: #c6d0f5; /*Text*/
   --theme-primary-foreground: #292c3c; /*Mantle*/
   --theme-card: #303446; /*Base*/
   --theme-primary: #8caaee; /*Blue*/
   --theme-secondary: #414559; /*Surface 0*/
   --theme-muted: #a5adce; /*Subtext 0*/
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Catppuccin Latte"] {
   color-scheme: light;
-  --theme-typeset: var(--font-sans);
-  --theme-background: #dce0e8; /*Curst*/
+  --theme-background: #dce0e8; /*Crust*/
   --theme-foreground: #4c4f69; /*Text*/
   --theme-primary-foreground: #e6e9ef; /*Mantle*/
   --theme-card: #eff1f5; /*Base*/
@@ -159,7 +137,6 @@ html[data-theme="Catppuccin Latte"] {
 }
 
 html[data-theme="Sunset"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: #2a2024;
   --theme-foreground: #f2e9e4;
   --theme-primary-foreground: white;
@@ -167,12 +144,9 @@ html[data-theme="Sunset"] {
   --theme-primary: #ff7e5f;
   --theme-secondary: #463a41;
   --theme-muted: #d7c6bc;
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Zen"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: #141414;
   --theme-foreground: #e8e3da;
   --theme-primary-foreground: #363636;
@@ -185,7 +159,6 @@ html[data-theme="Zen"] {
 }
 
 html[data-theme="OLED"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: #000000;
   --theme-foreground: #e4e4e6;
   --theme-primary-foreground: #000000;
@@ -198,7 +171,6 @@ html[data-theme="OLED"] {
 }
 
 html[data-theme="Top Hat"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: #0d1116;
   --theme-foreground: white;
   --theme-primary-foreground: white;
@@ -211,7 +183,6 @@ html[data-theme="Top Hat"] {
 }
 
 html[data-theme="echo"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: var(--color-mist-900);
   --theme-foreground: var(--color-mist-50);
   --theme-primary-foreground: var(--color-mist-900);
@@ -219,12 +190,9 @@ html[data-theme="echo"] {
   --theme-primary: #4caf50;
   --theme-secondary: var(--color-mist-700);
   --theme-muted: var(--color-mist-400);
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Truffle"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: #121e1e;
   --theme-foreground: var(--color-neutral-50);
   --theme-primary-foreground: var(--color-neutral-900);
@@ -232,12 +200,9 @@ html[data-theme="Truffle"] {
   --theme-primary: var(--color-white);
   --theme-secondary: #203b3b;
   --theme-muted: #b3b3b3;
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Space"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: var(--color-slate-900);
   --theme-foreground: var(--color-slate-50);
   --theme-primary-foreground: var(--color-slate-50);
@@ -245,13 +210,10 @@ html[data-theme="Space"] {
   --theme-primary: var(--color-blue-700);
   --theme-secondary: var(--color-slate-700);
   --theme-muted: var(--color-slate-400);
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-theme="Snail"] {
   color-scheme: light;
-  --theme-typeset: var(--font-sans);
   --theme-background: #f7f2ee;
   --theme-foreground: #302218;
   --theme-primary-foreground: var(--color-stone-50);
@@ -264,7 +226,6 @@ html[data-theme="Snail"] {
 }
 
 html[data-theme="Lime"] {
-  --theme-typeset: var(--font-sans);
   --theme-background: var(--color-neutral-900);
   --theme-foreground: var(--color-neutral-50);
   --theme-primary-foreground: var(--color-neutral-900);
@@ -272,8 +233,6 @@ html[data-theme="Lime"] {
   --theme-primary: var(--color-lime-200);
   --theme-secondary: var(--color-neutral-700);
   --theme-muted: var(--color-neutral-400);
-  --theme-border: rgb(255 255 255 / 10%);
-  --theme-input: rgb(255 255 255 / 15%);
 }
 
 html[data-rounding="Sharp"] {
@@ -313,49 +272,19 @@ html[data-rounding="Soft"] {
   --radius-4xl: calc(var(--theme-radius) * 2.6);
 }
 
-@utility justify-safe {
-  justify-content: safe center;
-}
-
-@utility scrollbar-none {
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-@utility scrollbar-thin {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--theme-muted) 40%, transparent)
-    transparent;
-  &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  &::-webkit-scrollbar-thumb {
-    background-color: color-mix(in oklab, var(--theme-muted) 35%, transparent);
-    border-radius: var(--theme-radius);
-    border: 2px solid transparent;
-    background-clip: content-box;
-  }
-  &::-webkit-scrollbar-thumb:hover {
-    background-color: color-mix(in oklab, var(--theme-muted) 65%, transparent);
-    border-width: 1px;
-  }
-  &::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-}
-
 html {
   accent-color: var(--theme-primary);
 }
 
 html[data-ws-ready="1"] [data-ws-gate] {
   display: none;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--theme-primary);
+    outline-offset: 2px;
+  }
 }
 
 ::selection {

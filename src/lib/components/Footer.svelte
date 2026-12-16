@@ -1,65 +1,35 @@
 <script>
   import Logo from "#lib/assets/logo.svelte";
-  import { Sparkles } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import { openLink } from "#lib/links";
-  import { storage } from "#lib/storage.svelte";
-  import { goto } from "$app/navigation";
+  import { unlockTheme } from "#lib/unlockTheme.js";
   import {
     SiDiscord,
     SiGithub,
     SiTiktok,
     SiYoutube,
   } from "@icons-pack/svelte-simple-icons";
-  import { toast } from "svelte-sonner";
 
-  function logoPressed() {
-    if (!storage.hiddenThemes.includes("Lime")) {
-      storage.addHiddenTheme("Lime");
-      storage.updateTheme("Lime");
-      toast("Theme Unlocked", {
-        description: "You unlocked the Lime theme!",
-        position: "bottom-center",
-        icon: Sparkles,
-        action: {
-          label: "Settings",
-          onClick: () => goto("/settings/appearance"),
-        },
-      });
-    }
-  }
+  const socials = [
+    { id: "github", label: "GitHub", icon: SiGithub },
+    { id: "discord", label: "Discord", icon: SiDiscord },
+    { id: "youtube", label: "YouTube", icon: SiYoutube },
+    { id: "tiktok", label: "TikTok", icon: SiTiktok },
+  ];
 </script>
 
 {#snippet socialIcons()}
-  <div class="flex items-center gap-5 md:gap-6 md:mx-2">
-    <button
-      type="button"
-      class="text-muted hover:underline cursor-pointer"
-      onclick={() => openLink("github")}
-    >
-      <SiGithub title="" size="16" />
-    </button>
-    <button
-      type="button"
-      class="text-muted hover:underline cursor-pointer"
-      onclick={() => openLink("discord")}
-    >
-      <SiDiscord title="" size="16" />
-    </button>
-    <button
-      type="button"
-      class="text-muted hover:underline cursor-pointer"
-      onclick={() => openLink("youtube")}
-    >
-      <SiYoutube title="" size="16" />
-    </button>
-    <button
-      type="button"
-      class="text-muted hover:underline cursor-pointer"
-      onclick={() => openLink("tiktok")}
-    >
-      <SiTiktok title="" size="16" />
-    </button>
+  <div class="flex items-center gap-1 md:mx-2">
+    {#each socials as social (social.id)}
+      <button
+        type="button"
+        aria-label={social.label}
+        class="size-8 flex items-center justify-center rounded-md text-muted hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
+        onclick={() => openLink(social.id)}
+      >
+        <social.icon title="" size="16" />
+      </button>
+    {/each}
   </div>
 {/snippet}
 
@@ -68,7 +38,7 @@
 >
   <div class="flex items-center justify-between gap-4 shrink-0">
     <div class="flex items-center gap-2 shrink-0">
-      <Logo onpointerdown={logoPressed} class="size-6" />
+      <Logo onpointerdown={() => unlockTheme("Lime")} class="size-6" />
       <p>Obsidian {new Date().getFullYear()}</p>
     </div>
     <div class="md:hidden">
@@ -82,14 +52,21 @@
     >
       <button
         type="button"
-        class="text-muted hover:underline cursor-pointer"
+        class="text-muted hover:text-foreground hover:underline cursor-pointer"
         onclick={() => openLink("email")}
       >
         <Obfuscate text="Contact" />
       </button>
-      <a class="text-muted hover:underline" href="/terms">Terms of Service</a>
-      <a class="text-muted hover:underline" href="/privacy">Privacy Policy</a>
-      <a class="text-muted hover:underline" href="/dmca">DMCA</a>
+      <a class="text-muted hover:text-foreground hover:underline" href="/terms"
+        >Terms of Service</a
+      >
+      <a
+        class="text-muted hover:text-foreground hover:underline"
+        href="/privacy">Privacy Policy</a
+      >
+      <a class="text-muted hover:text-foreground hover:underline" href="/dmca"
+        >DMCA</a
+      >
     </div>
     <div class="hidden md:block">
       {@render socialIcons()}

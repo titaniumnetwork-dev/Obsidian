@@ -1,5 +1,12 @@
 <script>
   import {
+    handleBeforeUnload,
+    handlePanicKey,
+    requestPersistentStorage,
+    toasterOptions,
+    watchActiveWindows,
+  } from "#lib/appShell.js";
+  import {
     fetchClientCatalog,
     fetchClientCollections,
     fetchClientPorters,
@@ -90,16 +97,6 @@
 
   let mountedActive = true;
   let workspaceStarted = false;
-  let panicListenerBound = false;
-
-  const handlePanicKey = (e) => {
-    if (e.code === storage.settings.panicKey) {
-      if (storage.settings.panicURL) {
-        e.preventDefault();
-        window.location.assign(storage.settings.panicURL);
-      }
-    }
-  };
 
   async function initWorkspace() {
     if (workspaceStarted || !mountedActive) return;
@@ -124,17 +121,7 @@
       if (navigator.onLine) {
         discordPresence.refreshStatus();
       }
-      if (!panicListenerBound) {
-        window.addEventListener("keydown", handlePanicKey);
-        panicListenerBound = true;
-      }
-
-      if (
-        navigator.storage?.persist &&
-        !(await navigator.storage.persisted())
-      ) {
-        await navigator.storage.persist();
-      }
+      requestPersistentStorage();
     } catch (err) {
       workspaceStarted = false;
       console.error("Failed to initialize app storage:", err);
@@ -180,61 +167,15 @@
       mountedActive = false;
       storage.registerVersionPicker(null);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      if (panicListenerBound) {
-        window.removeEventListener("keydown", handlePanicKey);
-        panicListenerBound = false;
-      }
     };
   });
 
-  $effect(() => {
-    if (Object.keys(storage.active).length === 0) return;
-
-    const intervalId = setInterval(() => {
-      for (const id in storage.active) {
-        const entry = storage.active[id];
-        const win = entry?.win;
-
-        if (win) {
-          try {
-            if (win.closed || win.location.pathname !== entry.initialPath) {
-              storage.quitActive(id);
-            }
-          } catch {
-            if (win.closed) {
-              storage.quitActive(id);
-            }
-          }
-        }
-      }
-    }, 500);
-
-    return () => clearInterval(intervalId);
-  });
-
-  function beforeUnload(e) {
-    if (storage.settings.closePrevention) {
-      e.preventDefault();
-      e.returnValue = "";
-    }
-  }
+  $effect(watchActiveWindows);
 </script>
 
-<svelte:window onbeforeunload={beforeUnload} />
+<svelte:window onbeforeunload={handleBeforeUnload} onkeydown={handlePanicKey} />
 
-<Toaster
-  toastOptions={{
-    unstyled: true,
-    classes: {
-      toast:
-        "w-max max-w-[calc(100vw-2rem)] text-sm p-4 bg-card flex gap-4 items-center border border-border rounded-xl shadow-md",
-      content: "flex-1 flex flex-col min-w-0",
-      description: "sm:whitespace-nowrap text-muted",
-      actionButton:
-        "h-9 px-2.5 bg-primary text-primary-foreground rounded-md cursor-pointer",
-    },
-  }}
-/>
+<Toaster toastOptions={toasterOptions} />
 
 {#if !gateAccepted}
   <main

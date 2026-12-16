@@ -1,14 +1,10 @@
-import { createCacheKeys, getCache } from "#lib/cache.js";
+import {
+  createCacheKeys,
+  getCache,
+  ISOLATION_HEADERS as SECURITY_HEADERS,
+  JSON_CACHE_CONTROL as CACHE_CONTROL,
+} from "#lib/cache.js";
 import { env, waitUntil } from "cloudflare:workers";
-
-const CACHE_CONTROL =
-  "public, max-age=300, s-maxage=300, stale-while-revalidate=86400";
-
-const SECURITY_HEADERS = {
-  "Cross-Origin-Opener-Policy": "same-origin",
-  "Cross-Origin-Embedder-Policy": "credentialless",
-  "Cross-Origin-Resource-Policy": "cross-origin",
-};
 
 export function createR2JsonHandler({ cachePath, objectKey, missingMessage }) {
   return async function GET({ request, platform }) {

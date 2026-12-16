@@ -1,12 +1,11 @@
 <script>
+  import { unlockTheme } from "#lib/unlockTheme.js";
   import { Key, Sparkles } from "#lib/components/icons";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
   import { storage } from "#lib/storage.svelte";
   import { themes } from "#lib/themes";
-  import { goto } from "$app/navigation";
   import { onMount } from "svelte";
-  import { toast } from "svelte-sonner";
 
   let editor = $state.raw(null);
 
@@ -139,19 +138,7 @@
   });
 
   function unlockTruffle() {
-    if (!storage.hiddenThemes.includes("Truffle")) {
-      storage.addHiddenTheme("Truffle");
-      storage.updateTheme("Truffle");
-      toast("Theme Unlocked", {
-        description: "You unlocked the Truffle theme!",
-        position: "bottom-center",
-        icon: Sparkles,
-        action: {
-          label: "Settings",
-          onClick: () => goto("/settings/appearance"),
-        },
-      });
-    }
+    unlockTheme("Truffle");
   }
 
   const unlockedHiddenThemes = $derived(
