@@ -1,20 +1,26 @@
-<script>
-  import { artFallback } from "#lib/art.js";
-  import { Pause, Play, Star, Trash, X } from "#lib/components/icons";
+<script lang="ts">
+  import { artFallback } from "#lib/art.ts";
+  import { Pause, Play, Star, Trash, X } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import ConfirmDialog from "#lib/components/ui/ConfirmDialog.svelte";
   import ContextMenu from "#lib/components/ui/ContextMenu.svelte";
   import ContextMenuContent from "#lib/components/ui/ContextMenuContent.svelte";
   import ContextMenuItem from "#lib/components/ui/ContextMenuItem.svelte";
   import ContextMenuTrigger from "#lib/components/ui/ContextMenuTrigger.svelte";
-  import { itemRouteUrl, libraryItemUrl } from "#lib/routes.js";
-  import { storage } from "#lib/storage.svelte.js";
+  import { itemRouteUrl, libraryItemUrl } from "#lib/routes.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
 
-  let { title, items, running = false } = $props();
+  import type { CatalogItem } from "#lib/types.ts";
 
-  function remove(id) {
+  let {
+    title,
+    items,
+    running = false,
+  }: { title: string; items: CatalogItem[]; running?: boolean } = $props();
+
+  function remove(id: string) {
     storage.uninstall(id);
 
     if (page.url.pathname === "/library/" + id) {

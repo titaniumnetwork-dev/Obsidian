@@ -1,8 +1,9 @@
-<script>
-  import { ChevronRight } from "#lib/components/icons";
-  import { storage } from "#lib/storage.svelte.js";
+<script lang="ts">
+  import { ChevronRight } from "#lib/components/icons/index.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import Card from "./Card.svelte";
   import Obfuscate from "./Obfuscate.svelte";
+  import type { CatalogItem } from "#lib/types.ts";
   import Button from "./ui/Button.svelte";
 
   let {
@@ -14,9 +15,18 @@
     viewAll,
     newBadge = false,
     cols = $bindable(5),
+  }: {
+    data: CatalogItem[];
+    link?: string;
+    buttons?: "default" | "store";
+    title?: string;
+    row?: boolean | number;
+    viewAll?: string;
+    newBadge?: boolean;
+    cols?: number;
   } = $props();
 
-  let gridNode = $state(null);
+  let gridNode = $state<HTMLDivElement | null>(null);
   let gridWidth = $state(0);
 
   const rowCount = $derived(

@@ -1,9 +1,10 @@
-<script>
+<script lang="ts">
   import Card from "#lib/components/Card.svelte";
-  import { ChevronRight } from "#lib/components/icons";
+  import { ChevronRight } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
-  import { storage } from "#lib/storage.svelte.js";
+  import { storage } from "#lib/storage.svelte.ts";
+  import type { CatalogItem } from "#lib/types.ts";
   import SectionHeader from "./SectionHeader.svelte";
 
   let {
@@ -13,6 +14,13 @@
     href,
     linkText = "See all",
     newCount = 0,
+  }: {
+    title: string;
+    subtitle?: string;
+    items: CatalogItem[];
+    href?: string;
+    linkText?: string;
+    newCount?: number;
   } = $props();
 </script>
 

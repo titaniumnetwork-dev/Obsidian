@@ -1,10 +1,10 @@
-<script>
+<script lang="ts">
   import logo from "#lib/assets/logo.svg";
-  import { isMainDomain, siteDescription } from "#lib/site.js";
-  import { storage } from "#lib/storage.svelte";
+  import { isMainDomain, siteDescription } from "#lib/site.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import { browser } from "$app/env";
   import { page } from "$app/state";
-  import { themes } from "#lib/themes";
+  import { themes } from "#lib/themes.ts";
   import GlobalAds from "./GlobalAds.svelte";
 
   let {
@@ -14,6 +14,13 @@
     description,
     canonicalPath,
     ads = true,
+  }: {
+    title?: string;
+    seoTitle?: string;
+    icon?: string;
+    description?: string;
+    canonicalPath?: string;
+    ads?: boolean;
   } = $props();
 
   const indexable = $derived(isMainDomain(page.url.hostname));
@@ -51,7 +58,7 @@
     if (typeof BroadcastChannel === "undefined") return;
 
     const channel = new BroadcastChannel("visibility");
-    let hideTimeout;
+    let hideTimeout: ReturnType<typeof setTimeout> | undefined;
 
     const updateVisibility = () => {
       isLocalVisible = !document.hidden;

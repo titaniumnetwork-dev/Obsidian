@@ -1,6 +1,8 @@
-<script>
-  import { Check } from "#lib/components/icons";
-  import { twMerge } from "tailwind-merge";
+<script lang="ts">
+  import { Check } from "#lib/components/icons/index.ts";
+  import type { Snippet } from "svelte";
+  import type { HTMLButtonAttributes } from "svelte/elements";
+  import { cn } from "tailwind-variants";
 
   let {
     label,
@@ -9,13 +11,18 @@
     preview,
     class: className,
     ...restProps
+  }: HTMLButtonAttributes & {
+    label: Snippet;
+    badge?: Snippet;
+    active?: boolean;
+    preview: Snippet;
   } = $props();
 </script>
 
 <button
   type="button"
   aria-pressed={active}
-  class={twMerge(
+  class={cn(
     "group/tile flex flex-col gap-2 p-1.5 rounded-xl border border-input bg-input/30 text-left cursor-pointer transition-colors hover:not-selected:bg-secondary selected:bg-secondary",
     className,
   )}

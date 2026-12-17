@@ -1,10 +1,11 @@
-<script>
+<script lang="ts">
   import Logo from "#lib/assets/logo.svelte";
-  import { Dice5, Sidebar } from "#lib/components/icons";
-  import { gameComparator } from "#lib/sorting.js";
-  import { storage } from "#lib/storage.svelte.js";
-  import { libraryItemUrl } from "#lib/routes.js";
-  import { revealNextAtTop, takeRevealAtTop } from "#lib/sidebarReveal.js";
+  import { Dice5, Sidebar } from "#lib/components/icons/index.ts";
+  import { isDefined } from "#lib/guards.ts";
+  import { gameComparator } from "#lib/sorting.ts";
+  import { storage } from "#lib/storage.svelte.ts";
+  import { libraryItemUrl } from "#lib/routes.ts";
+  import { revealNextAtTop, takeRevealAtTop } from "#lib/sidebarReveal.ts";
   import { afterNavigate, goto } from "$app/navigation";
   import { page } from "$app/state";
   import { untrack } from "svelte";
@@ -12,6 +13,7 @@
   import SidebarNav from "./sidebar/SidebarNav.svelte";
   import SidebarSearch from "./sidebar/SidebarSearch.svelte";
   import Button from "./ui/Button.svelte";
+  import type { CatalogItem } from "#lib/types.ts";
 
   const libraryById = $derived(
     new Map(storage.library.map((item) => [item.id, item])),
@@ -19,7 +21,7 @@
   const catalogById = $derived(
     new Map(storage.catalog.map((item) => [item.id, item])),
   );
-  const isRunning = (item) => Boolean(storage.active[item.id]);
+  const isRunning = (item: CatalogItem) => Boolean(storage.active[item.id]);
   const sortGames = $derived(
     gameComparator(storage.settings.sidebarSort, storage.playTime),
   );
@@ -32,13 +34,14 @@
           (storage.active[a]?.startTime || 0),
       )
       .map((id) => catalogById.get(id))
-      .filter(Boolean),
+      .filter(isDefined),
   );
 
   const favoritesData = $derived(
     storage.favorites
       .map((id) => libraryById.get(id))
-      .filter((item) => item && !isRunning(item))
+      .filter(isDefined)
+      .filter((item) => !isRunning(item))
       .toSorted(sortGames),
   );
 
@@ -56,7 +59,7 @@
     );
   }
 
-  function openRandom(e) {
+  function openRandom(e: MouseEvent & { currentTarget: HTMLElement }) {
     const choices = storage.library.filter(
       (item) => libraryItemUrl(item.id) !== page.url.pathname,
     );
@@ -73,7 +76,7 @@
     }, 300);
   }
 
-  let sidebarScrollEl;
+  let sidebarScrollEl: HTMLElement | undefined;
 
   let lastSort = untrack(() => storage.settings.sidebarSort);
   $effect(() => {
@@ -88,12 +91,13 @@
     requestAnimationFrame(() => {
       const el = sidebarScrollEl?.querySelector('[data-current="true"]');
       if (!el) return;
-      const box = sidebarScrollEl.getBoundingClientRect();
+      const scroller = sidebarScrollEl!;
+      const box = scroller.getBoundingClientRect();
       const rect = el.getBoundingClientRect();
       const visible = rect.top >= box.top && rect.bottom <= box.bottom;
       if (visible && !revealAtTop) return;
-      sidebarScrollEl.scrollTo({
-        top: sidebarScrollEl.scrollTop + rect.top - box.top,
+      scroller.scrollTo({
+        top: scroller.scrollTop + rect.top - box.top,
         behavior: "smooth",
       });
     });

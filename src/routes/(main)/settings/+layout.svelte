@@ -1,8 +1,8 @@
-<script>
+<script lang="ts">
   import Button from "#lib/components/ui/Button.svelte";
   import Head from "#lib/components/Head.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
-  import { settingsTabs } from "#lib/settingsTabs.js";
+  import { settingsTabs } from "#lib/settingsTabs.ts";
   import { page } from "$app/state";
 
   let { children } = $props();

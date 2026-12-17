@@ -1,5 +1,5 @@
-<script>
-  import { artFallback } from "#lib/art.js";
+<script lang="ts">
+  import { artFallback } from "#lib/art.ts";
   import Logo from "#lib/assets/logo.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -11,20 +11,21 @@
     Pause,
     Play,
     Store,
-  } from "#lib/components/icons";
+  } from "#lib/components/icons/index.ts";
   import NativeBanner from "#lib/components/NativeBanner.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
   import Pill from "#lib/components/ui/Pill.svelte";
-  import { dailyPick, lastPlayedItem } from "#lib/discover.js";
-  import { carousel, featured } from "#lib/featured.js";
-  import { openLink } from "#lib/links.js";
-  import { pwa } from "#lib/pwa.svelte";
-  import { ROUTES, itemRouteUrl, libraryItemUrl } from "#lib/routes.js";
-  import { storage } from "#lib/storage.svelte.js";
-  import { useToday } from "#lib/today.svelte.js";
-  import { unlockTheme } from "#lib/unlockTheme.js";
+  import { dailyPick, lastPlayedItem } from "#lib/discover.ts";
+  import { carousel, featured } from "#lib/featured.ts";
+  import { openLink } from "#lib/links.ts";
+  import { pwa } from "#lib/pwa.svelte.ts";
+  import { ROUTES, itemRouteUrl, libraryItemUrl } from "#lib/routes.ts";
+  import { storage } from "#lib/storage.svelte.ts";
+  import { useToday } from "#lib/today.svelte.ts";
+  import { unlockTheme } from "#lib/unlockTheme.ts";
+  import { isDefined } from "#lib/guards.ts";
   import { goto } from "$app/navigation";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
 
@@ -35,7 +36,8 @@
   const catalogById = $derived(
     new Map(storage.catalog.map((item) => [item.id, item])),
   );
-  const pick = (ids) => ids.map((id) => catalogById.get(id)).filter(Boolean);
+  const pick = (ids: string[]) =>
+    ids.map((id) => catalogById.get(id)).filter(isDefined);
 
   const featuredData = $derived(pick(featured));
   const heroGames = $derived(pick(carousel).slice(0, 6));
@@ -59,6 +61,7 @@
   );
 
   function resume() {
+    if (!lastPlayed) return;
     if (running) storage.resumeActive(lastPlayed.id);
     else storage.setActive(lastPlayed.id);
   }
@@ -68,7 +71,7 @@
   );
 
   let clickCount = 0;
-  let timeoutId;
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
   function handleRapidClick() {
     clickCount++;
@@ -338,7 +341,7 @@
         onclick={() => openLink("discord")}
         class="w-full sm:w-auto sm:ml-auto justify-center shrink-0"
       >
-        <SiDiscord title="" size="16" />
+        <SiDiscord title="" size={16} />
         <span><Obfuscate text="Join Discord Server" /></span>
       </Button>
     {/if}

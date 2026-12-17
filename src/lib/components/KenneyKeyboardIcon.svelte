@@ -1,7 +1,8 @@
-<script>
+<script lang="ts">
   import { onMount } from "svelte";
 
-  let { key = "Escape", size = "w-6 h-6" } = $props();
+  let { key = "Escape", size = "w-6 h-6" }: { key?: string; size?: string } =
+    $props();
   let isMac = $state(false);
 
   onMount(() => {
@@ -9,7 +10,7 @@
   });
 
   let imagePath = $derived.by(() => {
-    const maps = {
+    const maps: Record<string, string> = {
       " ": "space",
       Space: "space",
       ArrowUp: "arrow_up",

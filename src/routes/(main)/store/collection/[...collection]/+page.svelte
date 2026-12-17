@@ -1,19 +1,20 @@
-<script>
+<script lang="ts">
   import NoResults from "#lib/components/ui/NoResults.svelte";
   import Cards from "#lib/components/Cards.svelte";
-  import { filterAndRankGames } from "#lib/search.js";
-  import { storage } from "#lib/storage.svelte";
-  import { getContext } from "svelte";
+  import { filterAndRankGames } from "#lib/search.ts";
+  import { storage } from "#lib/storage.svelte.ts";
+  import { isDefined } from "#lib/guards.ts";
+  import { getStoreSearch } from "#lib/storeSearch.ts";
 
   let { data } = $props();
 
-  let searchQuery = getContext("searchQuery");
+  const searchQuery = getStoreSearch();
 
   let sortedLibrary = $derived(
     filterAndRankGames(
       (storage.collections[data.collection]?.items || [])
         .map((itemId) => storage.catalog.find((item) => item.id === itemId))
-        .filter(Boolean),
+        .filter(isDefined),
       searchQuery(),
     ),
   );

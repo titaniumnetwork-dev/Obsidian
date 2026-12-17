@@ -1,12 +1,22 @@
-<script>
+<script lang="ts">
   import Obfuscate from "#lib/components/Obfuscate.svelte";
-  import { tagUrl } from "#lib/routes.js";
+  import { tagUrl } from "#lib/routes.ts";
   import SectionHeader from "./SectionHeader.svelte";
 
-  let { genres, catalog } = $props();
+  import type { Icon } from "#lib/components/icons/index.ts";
+  import type { CatalogItem } from "#lib/types.ts";
+
+  interface Genre {
+    tag: string;
+    title: string;
+    icon: Icon;
+  }
+
+  let { genres, catalog }: { genres: Genre[]; catalog: CatalogItem[] } =
+    $props();
 
   let counts = $derived.by(() => {
-    const map = new Map();
+    const map = new Map<string, number>();
     for (const item of catalog) {
       for (const tag of item.tags) map.set(tag, (map.get(tag) ?? 0) + 1);
     }

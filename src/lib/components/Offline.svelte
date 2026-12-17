@@ -1,18 +1,24 @@
-<script>
-  import { WifiOff } from "#lib/components/icons";
-  import { twMerge } from "tailwind-merge";
+<script lang="ts">
+  import { WifiOff } from "#lib/components/icons/index.ts";
+  import type { Snippet } from "svelte";
   import Obfuscate from "./Obfuscate.svelte";
+  import { cn } from "tailwind-variants";
 
   let {
     class: className,
     title = "You're offline",
     description = "Check your internet connection and try again.",
     children,
+  }: {
+    class?: string;
+    title?: string;
+    description?: string;
+    children?: Snippet;
   } = $props();
 </script>
 
 <div
-  class={twMerge(
+  class={cn(
     "flex flex-col gap-4 h-full w-full justify-center items-center px-4 py-8",
     className,
   )}

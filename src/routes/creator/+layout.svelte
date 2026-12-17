@@ -1,15 +1,15 @@
-<script>
+<script lang="ts">
   import {
     handleBeforeUnload,
     handlePanicKey,
     requestPersistentStorage,
     toasterOptions,
     watchActiveWindows,
-  } from "#lib/appShell.js";
-  import { fetchClientCatalog } from "#lib/clientCatalog.js";
-  import "#lib/consoleMessage.js";
-  import "#lib/konami.svelte.js";
-  import { storage } from "#lib/storage.svelte";
+  } from "#lib/appShell.ts";
+  import { fetchClientCatalog } from "#lib/clientCatalog.ts";
+  import "#lib/consoleMessage.ts";
+  import "#lib/konami.svelte.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import "#lib/style/layout.css";
   import { onMount } from "svelte";
   import { Toaster } from "svelte-sonner";

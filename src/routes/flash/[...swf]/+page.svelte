@@ -1,59 +1,17 @@
-<script>
+<script lang="ts">
   import "#lib/style/layout.css";
-  import { onMount } from "svelte";
+  import { mountRuffle } from "#lib/ruffle.ts";
 
   let { data } = $props();
 
-  let container;
-  let player;
+  let container: HTMLDivElement;
 
-  onMount(() => {
-    window.RufflePlayer = window.RufflePlayer || {};
-    window.RufflePlayer.config = {
-      publicPath: "/rt/r/",
-      autoplay: "on",
-      splashScreen: false,
-      unmuteOverlay: "hidden",
-      letterbox: "on",
-      contextMenu: "off",
-    };
-
-    function initPlayer() {
-      const ruffle = window.RufflePlayer.newest();
-      player = ruffle.createPlayer();
-      container.appendChild(player);
-      player.load(window.location.origin + "/" + data.swf);
-    }
-
-    $effect(() => {
-      if (window.RufflePlayer?.newest) {
-        initPlayer();
-      } else {
-        let script = document.querySelector('script[src="/rt/r/ruffle.js"]');
-        if (!script) {
-          script = document.createElement("script");
-          script.src = "/rt/r/ruffle.js";
-          document.head.appendChild(script);
-        }
-        script.addEventListener("load", initPlayer);
-      }
-
-      return () => {
-        if (container && player) {
-          container.removeChild(player);
-          player = null;
-        }
-
-        const script = document.querySelector('script[src="/rt/r/ruffle.js"]');
-        if (script) {
-          script.removeEventListener("load", initPlayer);
-        }
-      };
-    });
-  });
+  $effect(() =>
+    mountRuffle(container, window.location.origin + "/" + data.swf),
+  );
 </script>
 
 <div
   bind:this={container}
-  class="w-full h-full bg-black flex items-center justify-center [&_ruffle-player]:w-full [&_ruffle-player]:h-full"
+  class="flex h-full w-full items-center justify-center bg-black [&_ruffle-player]:h-full [&_ruffle-player]:w-full"
 ></div>

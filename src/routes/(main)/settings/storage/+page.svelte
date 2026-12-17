@@ -1,18 +1,20 @@
-<script>
+<script lang="ts">
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
-  import { checkArtCacheReady } from "#lib/artCache.js";
+  import { checkArtCacheReady } from "#lib/artCache.ts";
   import BackupCard from "#lib/components/settings/BackupCard.svelte";
   import DownloadsCard, {
     totalDownloadedBytes,
   } from "#lib/components/settings/DownloadsCard.svelte";
-  import StorageUsage from "#lib/components/settings/StorageUsage.svelte";
+  import StorageUsage, {
+    type UsageItem,
+  } from "#lib/components/settings/StorageUsage.svelte";
   import {
     normalize,
     querySiteStatus,
     readOfflineStatus,
     writeOfflineStatus,
-  } from "#lib/offlineStatus.js";
-  import { storage } from "#lib/storage.svelte";
+  } from "#lib/offlineStatus.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import { onMount } from "svelte";
 
   let online = $state(true);
@@ -108,7 +110,7 @@
     ).length,
   );
 
-  const usageItems = $derived([
+  const usageItems: UsageItem[] = $derived([
     {
       label: "Downloads",
       bytes: totalDownloadedBytes(storage.downloaded),

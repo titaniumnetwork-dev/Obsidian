@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Logo from "#lib/assets/logo.svelte";
   import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -8,9 +8,9 @@
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
   import SettingRow from "#lib/components/ui/SettingRow.svelte";
   import Switch from "#lib/components/ui/Switch.svelte";
-  import { storage } from "#lib/storage.svelte";
+  import { storage } from "#lib/storage.svelte.ts";
 
-  function setMask(title, icon) {
+  function setMask(title: string, icon: string) {
     storage.updateSetting("maskTitle", title);
     storage.updateSetting("maskIcon", icon);
   }
@@ -45,7 +45,7 @@
 
   let binding = $state(false);
 
-  function handleKeydown(e) {
+  function handleKeydown(e: KeyboardEvent) {
     if (!binding) return;
 
     e.preventDefault();
@@ -78,7 +78,7 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-{#snippet tabPreview(icon, title)}
+{#snippet tabPreview(icon: string | null | undefined, title: string)}
   <div class="size-full bg-background flex items-end px-2" aria-hidden="true">
     <div
       class="w-full h-9 rounded-t-lg bg-card border border-b-0 border-border px-2 flex items-center gap-1.5 min-w-0"
@@ -137,12 +137,14 @@
       <div class="w-full md:max-w-md flex flex-col sm:flex-row gap-2">
         <Input
           value={storage.settings.maskTitle}
-          oninput={(e) => storage.updateSetting("maskTitle", e.target.value)}
+          oninput={(e) =>
+            storage.updateSetting("maskTitle", e.currentTarget.value)}
           placeholder="Title"
         />
         <Input
           value={storage.settings.maskIcon}
-          oninput={(e) => storage.updateSetting("maskIcon", e.target.value)}
+          oninput={(e) =>
+            storage.updateSetting("maskIcon", e.currentTarget.value)}
           placeholder="Icon"
         />
       </div>
@@ -155,7 +157,8 @@
       <Switch
         aria-label="Auto Mask"
         checked={storage.settings.autoMask}
-        onchange={(e) => storage.updateSetting("autoMask", e.target.checked)}
+        onchange={(e) =>
+          storage.updateSetting("autoMask", e.currentTarget.checked)}
         disabled={!storage.settings.maskTitle && !storage.settings.maskIcon}
       />
     </SettingRow>
@@ -187,7 +190,8 @@
         <Input
           class="min-w-0 flex-1"
           value={storage.settings.panicURL}
-          oninput={(e) => storage.updateSetting("panicURL", e.target.value)}
+          oninput={(e) =>
+            storage.updateSetting("panicURL", e.currentTarget.value)}
           placeholder="URL"
         />
       </div>
@@ -201,7 +205,7 @@
         aria-label="Close Prevention"
         checked={storage.settings.closePrevention}
         onchange={(e) =>
-          storage.updateSetting("closePrevention", e.target.checked)}
+          storage.updateSetting("closePrevention", e.currentTarget.checked)}
       />
     </SettingRow>
     <SettingRow id="setting-about-blank-cloak" layout="inline">

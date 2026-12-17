@@ -1,18 +1,19 @@
-<script>
-  import { artFallback } from "#lib/art.js";
-  import { Check, Play, X } from "#lib/components/icons";
+<script lang="ts">
+  import { artFallback } from "#lib/art.ts";
+  import { Check, Play, X } from "#lib/components/icons/index.ts";
   import Button from "#lib/components/ui/Button.svelte";
   import Checkbox from "#lib/components/ui/Checkbox.svelte";
   import Pill from "#lib/components/ui/Pill.svelte";
-  import { storage } from "#lib/storage.svelte.js";
-  import { getGameVersions, resolveGameVersion } from "#lib/versions.js";
+  import { storage } from "#lib/storage.svelte.ts";
+  import type { CatalogItem, GameVersion } from "#lib/types.ts";
+  import { getGameVersions, resolveGameVersion } from "#lib/versions.ts";
   import Obfuscate from "./Obfuscate.svelte";
 
-  let { game = $bindable(null) } = $props();
+  let { game = $bindable(null) }: { game?: CatalogItem | null } = $props();
 
-  let dialogElement = $state(null);
-  let renderedGame = $state(null);
-  let closeClearTimer = null;
+  let dialogElement = $state<HTMLDialogElement | null>(null);
+  let renderedGame = $state<CatalogItem | null>(null);
+  let closeClearTimer: ReturnType<typeof setTimeout> | null = null;
   let online = $state(typeof window !== "undefined" ? navigator.onLine : true);
   let rememberChoice = $state(
     typeof window !== "undefined"
@@ -20,7 +21,7 @@
       : true,
   );
 
-  let selectedKey = $state(null);
+  let selectedKey = $state<string | null>(null);
 
   const versions = $derived(renderedGame ? getGameVersions(renderedGame) : []);
   const downloadedMap = $derived(
@@ -30,14 +31,15 @@
     versions.find((ver) => ver.key === selectedKey) ?? null,
   );
 
-  function isAvailable(ver) {
+  function isAvailable(ver: GameVersion) {
     return online || Boolean(downloadedMap[ver.key]);
   }
 
-  function initialKey(target) {
+  function initialKey(target: CatalogItem) {
     const list = getGameVersions(target);
     const downloaded = storage.downloaded[target.id] || {};
-    const usable = (ver) => ver && (online || downloaded[ver.key]);
+    const usable = (ver: GameVersion | null): ver is GameVersion =>
+      Boolean(ver && (online || downloaded[ver.key]));
     const preferred = resolveGameVersion(
       target,
       storage.selectedVersions[target.id],
@@ -106,13 +108,13 @@
     }, 220);
   }
 
-  function handleTransitionEnd(e) {
+  function handleTransitionEnd(e: TransitionEvent) {
     if (e.target !== dialogElement || dialogElement?.open || game) return;
     clearCloseTimer();
     renderedGame = null;
   }
 
-  function handleDialogClick(e) {
+  function handleDialogClick(e: MouseEvent) {
     if (!dialogElement || e.target !== dialogElement) return;
     const rect = dialogElement.getBoundingClientRect();
     const isOutside =
@@ -126,7 +128,7 @@
     }
   }
 
-  function selectVersion(ver) {
+  function selectVersion(ver: GameVersion) {
     const targetGame = renderedGame || game;
     if (!targetGame) return;
 
@@ -237,7 +239,7 @@
       </Checkbox>
       <Button
         disabled={!selectedVersion || !isAvailable(selectedVersion)}
-        onclick={() => selectVersion(selectedVersion)}
+        onclick={() => selectedVersion && selectVersion(selectedVersion)}
         class="shrink-0 px-4 justify-center"
       >
         <Play size="16" />

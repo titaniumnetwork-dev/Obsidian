@@ -1,14 +1,16 @@
-<script>
+<script lang="ts">
   import Pill from "#lib/components/ui/Pill.svelte";
-  import { ART_PLACEHOLDER } from "#lib/art.js";
+  import { ART_PLACEHOLDER } from "#lib/art.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
-  import { dailyPick } from "#lib/discover.js";
-  import { storeItemUrl, tagUrl } from "#lib/routes.js";
-  import { useToday } from "#lib/today.svelte.js";
+  import { dailyPick } from "#lib/discover.ts";
+  import { storeItemUrl, tagUrl } from "#lib/routes.ts";
+  import { useToday } from "#lib/today.svelte.ts";
   import StoreActions from "./StoreActions.svelte";
   import SectionHeader from "./SectionHeader.svelte";
 
-  let { catalog } = $props();
+  import type { CatalogItem } from "#lib/types.ts";
+
+  let { catalog }: { catalog: CatalogItem[] } = $props();
 
   const today = useToday();
 

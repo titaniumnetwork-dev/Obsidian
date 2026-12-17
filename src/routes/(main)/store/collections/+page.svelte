@@ -1,22 +1,22 @@
-<script>
+<script lang="ts">
   import CollectionCard from "#lib/components/store/CollectionCard.svelte";
   import SectionHeader from "#lib/components/store/SectionHeader.svelte";
   import NoResults from "#lib/components/ui/NoResults.svelte";
-  import { resolveCollections } from "#lib/discover.js";
-  import { compareAlphabetical, filterAndRankGames } from "#lib/search.js";
-  import { storage } from "#lib/storage.svelte.js";
-  import { getContext } from "svelte";
+  import { resolveCollections } from "#lib/discover.ts";
+  import { compareAlphabetical, filterAndRankGames } from "#lib/search.ts";
+  import { storage } from "#lib/storage.svelte.ts";
+  import { getStoreSearch } from "#lib/storeSearch.ts";
 
-  let searchQuery = getContext("searchQuery");
+  const searchQuery = getStoreSearch();
 
   let catalogById = $derived(
     new Map(storage.catalog.map((item) => [item.id, item])),
   );
 
   let collections = $derived(
-    resolveCollections(storage.collections, catalogById)
-      .filter((collection) => collection.items.length > 0)
-      .map((collection) => ({ ...collection, tags: [] })),
+    resolveCollections(storage.collections, catalogById).filter(
+      (collection) => collection.items.length > 0,
+    ),
   );
 
   let results = $derived(

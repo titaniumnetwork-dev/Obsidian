@@ -1,5 +1,11 @@
-<script>
-  let { size = 24, class: className = "", ...rest } = $props();
+<script lang="ts">
+  import type { SVGAttributes } from "svelte/elements";
+
+  let {
+    size = 24,
+    class: className = "",
+    ...rest
+  }: SVGAttributes<SVGSVGElement> & { size?: number | string } = $props();
 </script>
 
 <svg

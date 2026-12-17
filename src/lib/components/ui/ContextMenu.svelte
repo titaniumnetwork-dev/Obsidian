@@ -1,18 +1,19 @@
-<script module>
-  const activeMenus = new Set();
+<script lang="ts" module>
+  const activeMenus = new Set<() => void>();
 </script>
 
-<script>
-  import { setContext } from "svelte";
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import { setContextMenu, type ContextMenuContext } from "./context.ts";
 
-  let { children } = $props();
+  let { children }: { children?: Snippet } = $props();
 
   let isOpen = $state(false);
   let x = $state(0);
   let y = $state(0);
-  let activeTrigger = $state(null);
+  let activeTrigger = $state<HTMLElement | null>(null);
 
-  const ctx = {
+  const ctx: ContextMenuContext = {
     get isOpen() {
       return isOpen;
     },
@@ -32,7 +33,7 @@
 
       if (activeTrigger) activeTrigger.removeAttribute("data-context-menu");
 
-      activeTrigger = e.currentTarget;
+      activeTrigger = e.currentTarget as HTMLElement | null;
       if (activeTrigger)
         activeTrigger.setAttribute("data-context-menu", "true");
 
@@ -56,7 +57,7 @@
     },
   };
 
-  setContext("ContextMenu", ctx);
+  setContextMenu(ctx);
 </script>
 
 {@render children?.()}

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import MenuItem from "#lib/components/ui/MenuItem.svelte";
   import Ruffle from "#lib/assets/emulation/ruffle.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -10,23 +10,24 @@
     Store,
     Tag,
     X,
-  } from "#lib/components/icons";
+  } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Offline from "#lib/components/Offline.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
-  import { ROUTES, canonicalPath, tagUrl } from "#lib/routes.js";
-  import { storage } from "#lib/storage.svelte.js";
-  import { getTagId, tags } from "#lib/tags.js";
-  import { removeURLParam, setURLParam } from "#lib/utils.js";
+  import { ROUTES, canonicalPath, tagUrl } from "#lib/routes.ts";
+  import { storage } from "#lib/storage.svelte.ts";
+  import { getTagId, tags } from "#lib/tags.ts";
+  import { removeURLParam, setURLParam } from "#lib/utils.ts";
   import { page } from "$app/state";
-  import { onMount, setContext } from "svelte";
+  import { setStoreSearch } from "#lib/storeSearch.ts";
+  import { onMount } from "svelte";
 
   let { data, children } = $props();
 
-  let tagsMenu = $state();
+  let tagsMenu = $state<HTMLElement>();
   let isTagsOpen = $state(false);
 
   let searchQuery = $state(page.data.search || "");
@@ -51,7 +52,7 @@
     return "Search store";
   });
 
-  setContext("searchQuery", () => searchQuery);
+  setStoreSearch(() => searchQuery);
 
   let online = $state(true);
 
@@ -74,8 +75,8 @@
       </InputGroupAddon>
       <InputGroupInput
         oninput={(e) =>
-          e.target.value
-            ? setURLParam("search", e.target.value)
+          e.currentTarget.value
+            ? setURLParam("search", e.currentTarget.value)
             : removeURLParam("search")}
         bind:value={searchQuery}
         placeholder={searchPlaceholder}
@@ -156,7 +157,7 @@
       >
         {#each tags as tag}
           <MenuItem
-            onclick={() => tagsMenu.hidePopover()}
+            onclick={() => tagsMenu?.hidePopover()}
             href={tagUrl(tag)}
             data-active={tag === currentTag}
           >

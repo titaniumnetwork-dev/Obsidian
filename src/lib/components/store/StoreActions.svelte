@@ -1,12 +1,15 @@
-<script>
-  import { Check, Eye, Plus } from "#lib/components/icons";
+<script lang="ts">
+  import { Check, Eye, Plus } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
-  import { libraryItemUrl, storeItemUrl } from "#lib/routes.js";
-  import { storage } from "#lib/storage.svelte.js";
+  import { libraryItemUrl, storeItemUrl } from "#lib/routes.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import { goto } from "$app/navigation";
 
-  let { item, class: className = "" } = $props();
+  import type { CatalogItem } from "#lib/types.ts";
+
+  let { item, class: className = "" }: { item: CatalogItem; class?: string } =
+    $props();
 </script>
 
 <div class={"flex gap-2 " + className}>

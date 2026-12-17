@@ -1,8 +1,13 @@
-<script>
-  import { twMerge } from "tailwind-merge";
-  import { tv } from "tailwind-variants";
+<script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
+  import { cn, tv } from "tailwind-variants";
 
-  let { class: className, size, children, ...restProps } = $props();
+  let {
+    class: className,
+    size,
+    children,
+    ...restProps
+  }: HTMLAttributes<HTMLDivElement> & { size?: "default" | "sm" } = $props();
 
   const card = tv({
     base: "flex flex-col rounded-xl border border-border text-sm bg-card",
@@ -18,6 +23,6 @@
   });
 </script>
 
-<div class={twMerge(card({ size }), className)} {...restProps}>
+<div class={cn(card({ size }), className)} {...restProps}>
   {@render children?.()}
 </div>

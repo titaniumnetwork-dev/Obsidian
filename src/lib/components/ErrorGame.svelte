@@ -1,5 +1,5 @@
-<script>
-  import { unlockTheme } from "#lib/unlockTheme.js";
+<script lang="ts">
+  import { unlockTheme } from "#lib/unlockTheme.ts";
   import { onMount } from "svelte";
 
   const HEIGHT = 216;
@@ -15,6 +15,24 @@
   const MAX_SPEED = 13;
   const STEP = 1000 / 60;
 
+  interface Obstacle {
+    x: number;
+    w: number;
+    h: number;
+    dots: number;
+  }
+
+  interface Pebble {
+    x: number;
+    y: number;
+    w: number;
+  }
+
+  type Colors = Record<
+    "fg" | "muted" | "primary" | "border" | "input" | "card",
+    string
+  >;
+
   const SNAIL_PATHS = [
     "M2 13a6 6 0 1 0 12 0 4 4 0 1 0-8 0 2 2 0 0 0 4 0",
     "M2 21h12c4.4 0 8-3.6 8-8V7a2 2 0 1 0-4 0v6",
@@ -22,8 +40,8 @@
     "M22 3 20.9 5.2",
   ];
 
-  let canvas = $state();
-  let wrapper = $state();
+  let canvas = $state<HTMLCanvasElement>();
+  let wrapper = $state<HTMLDivElement>();
   let phase = $state("idle");
   let milestone = $state(false);
   let score = $state(0);
@@ -31,9 +49,9 @@
   let newBest = $state(false);
 
   let width = 384;
-  let ctx;
-  let snailPaths = [];
-  let colors = {};
+  let ctx: CanvasRenderingContext2D;
+  let snailPaths: Path2D[] = [];
+  let colors = {} as Colors;
   let frame = 0;
   let accumulator = 0;
   let lastTime = 0;
@@ -52,9 +70,9 @@
   let shake = 0;
   let flash = 0;
   let nextGap = 0;
-  let obstacles = [];
-  let trail = [];
-  let pebbles = [];
+  let obstacles: Obstacle[] = [];
+  let trail: { x: number; life: number }[] = [];
+  let pebbles: Pebble[] = [];
 
   const reducedMotion =
     typeof matchMedia !== "undefined" &&
@@ -62,7 +80,7 @@
 
   function readColors() {
     const style = getComputedStyle(document.documentElement);
-    const get = (name) => style.getPropertyValue(name).trim();
+    const get = (name: string) => style.getPropertyValue(name).trim();
     colors = {
       fg: get("--theme-foreground"),
       muted: get("--theme-muted"),
@@ -242,12 +260,12 @@
     }
   }
 
-  function roundRect(x, yy, w, h, r) {
+  function roundRect(x: number, yy: number, w: number, h: number, r: number) {
     ctx.beginPath();
     ctx.roundRect(x, yy, w, h, r);
   }
 
-  function drawWindow(o, shift) {
+  function drawWindow(o: Obstacle, shift: number) {
     const top = GROUND - o.h;
     const x = o.x + shift;
     ctx.lineWidth = 2;
@@ -277,7 +295,7 @@
     ctx.stroke();
   }
 
-  function drawSnail(drawY) {
+  function drawSnail(drawY: number) {
     const scale = SNAIL_SIZE / 24;
     const crawl =
       phase === "playing" && grounded && !reducedMotion
@@ -350,7 +368,7 @@
     ctx.restore();
   }
 
-  function loop(time) {
+  function loop(time: number) {
     if (!lastTime) lastTime = time;
     accumulator += Math.min(100, time - lastTime);
     lastTime = time;
@@ -364,11 +382,11 @@
     raf = requestAnimationFrame(loop);
   }
 
-  let raf;
+  let raf = 0;
 
   const JUMP_KEYS = ["Space", "ArrowUp", "KeyW"];
 
-  function handleKeydown(event) {
+  function handleKeydown(event: KeyboardEvent) {
     if (!JUMP_KEYS.includes(event.code)) return;
     const target = event.target;
     if (target instanceof HTMLElement && target.closest("input, textarea"))
@@ -377,7 +395,7 @@
     if (!event.repeat) press();
   }
 
-  function handleKeyup(event) {
+  function handleKeyup(event: KeyboardEvent) {
     if (JUMP_KEYS.includes(event.code)) release();
   }
 
@@ -387,7 +405,8 @@
   }
 
   onMount(() => {
-    ctx = canvas.getContext("2d");
+    if (!canvas || !wrapper) return;
+    ctx = canvas.getContext("2d")!;
     snailPaths = SNAIL_PATHS.map((d) => new Path2D(d));
     try {
       best = parseInt(localStorage.getItem("snailHighScore") ?? "0", 10) || 0;

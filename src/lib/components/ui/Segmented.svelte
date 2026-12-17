@@ -1,13 +1,30 @@
-<script>
-  import { twMerge } from "tailwind-merge";
+<script lang="ts" generics="T extends string">
+  import type { HTMLAttributes } from "svelte/elements";
   import Button from "./Button.svelte";
+  import { cn } from "tailwind-variants";
 
-  let { options, value, onchange, class: className, ...restProps } = $props();
+  interface Option {
+    value: T;
+    label?: string;
+    disabled?: boolean;
+  }
+
+  let {
+    options,
+    value,
+    onchange,
+    class: className,
+    ...restProps
+  }: Omit<HTMLAttributes<HTMLDivElement>, "onchange"> & {
+    options: Option[];
+    value: T;
+    onchange?: (value: T) => void;
+  } = $props();
 </script>
 
 <div
   role="group"
-  class={twMerge("flex flex-wrap gap-1.5", className)}
+  class={cn("flex flex-wrap gap-1.5", className)}
   {...restProps}
 >
   {#each options as option (option.value)}

@@ -1,9 +1,9 @@
-<script>
+<script lang="ts">
   import Button from "#lib/components/ui/Button.svelte";
   import Logo from "#lib/assets/logo.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
-  import { openLink } from "#lib/links";
-  import { unlockTheme } from "#lib/unlockTheme.js";
+  import { openLink, type LinkId } from "#lib/links.ts";
+  import { unlockTheme } from "#lib/unlockTheme.ts";
   import {
     SiDiscord,
     SiGithub,
@@ -11,7 +11,7 @@
     SiYoutube,
   } from "@icons-pack/svelte-simple-icons";
 
-  const socials = [
+  const socials: { id: LinkId; label: string; icon: typeof SiGithub }[] = [
     { id: "github", label: "GitHub", icon: SiGithub },
     { id: "discord", label: "Discord", icon: SiDiscord },
     { id: "youtube", label: "YouTube", icon: SiYoutube },
@@ -29,7 +29,7 @@
         class="text-muted hover:text-foreground"
         onclick={() => openLink(social.id)}
       >
-        <social.icon title="" size="16" />
+        <social.icon title="" size={16} />
       </Button>
     {/each}
   </div>

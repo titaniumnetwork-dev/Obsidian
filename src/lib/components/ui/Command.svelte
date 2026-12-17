@@ -1,9 +1,14 @@
-<script>
-  import { setContext } from "svelte";
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import {
+    setCommand,
+    type CommandContext,
+    type CommandItemHandle,
+  } from "./context.ts";
 
-  let { children } = $props();
-  let dialogElement = $state(null);
-  let registeredItems = [];
+  let { children }: { children?: Snippet } = $props();
+  let dialogElement = $state<HTMLDialogElement | null>(null);
+  let registeredItems: CommandItemHandle[] = [];
   let selectedIndex = $state(0);
 
   function updateHighlight() {
@@ -36,7 +41,7 @@
     updateHighlight();
   }
 
-  const api = {
+  const api: CommandContext = {
     get dialogElement() {
       return dialogElement;
     },
@@ -87,7 +92,7 @@
     },
   };
 
-  setContext("Command", api);
+  setCommand(api);
 
   export function toggle() {
     if (dialogElement?.open) api.close();

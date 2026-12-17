@@ -1,8 +1,8 @@
-<script>
-  import { storage } from "#lib/storage.svelte.js";
-  import { shouldShowAds } from "#lib/ads.js";
+<script lang="ts">
+  import { storage } from "#lib/storage.svelte.ts";
+  import { shouldShowAds } from "#lib/ads.ts";
 
-  let adWrapper = $state(null);
+  let adWrapper = $state<HTMLDivElement | null>(null);
 
   const scriptSrc = import.meta.env.PUBLIC_ADSTERRA_NATIVE_SRC?.trim();
   const containerId =

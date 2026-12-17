@@ -1,14 +1,14 @@
-<script>
+<script lang="ts">
   import NoResults from "#lib/components/ui/NoResults.svelte";
   import Cards from "#lib/components/Cards.svelte";
-  import { emulators } from "#lib/emulators";
-  import { filterAndRankGames } from "#lib/search.js";
-  import { storage } from "#lib/storage.svelte";
-  import { getContext } from "svelte";
+  import { emulators } from "#lib/emulators.ts";
+  import { filterAndRankGames } from "#lib/search.ts";
+  import { storage } from "#lib/storage.svelte.ts";
+  import { getStoreSearch } from "#lib/storeSearch.ts";
 
   let { data } = $props();
 
-  let searchQuery = getContext("searchQuery");
+  const searchQuery = getStoreSearch();
 
   let sortedLibrary = $derived(
     filterAndRankGames(

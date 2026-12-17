@@ -1,13 +1,26 @@
-<script>
+<script lang="ts">
+  import type { GamepadAxis } from "#lib/types.ts";
+
+  interface ControllerMap {
+    folder: string;
+    prefix: string;
+    btns: Record<number, string>;
+  }
+
   let {
     button = null,
     axis = null,
     type = "xbox",
     size = "w-6 h-6",
+  }: {
+    button?: number | null;
+    axis?: GamepadAxis | null;
+    type?: string;
+    size?: string;
   } = $props();
 
   let imagePath = $derived.by(() => {
-    const maps = {
+    const maps: Record<string, ControllerMap> = {
       xbox: {
         folder: "Xbox Series",
         prefix: "xbox",

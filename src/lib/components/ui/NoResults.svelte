@@ -1,7 +1,8 @@
-<script>
-  import { SearchX } from "#lib/components/icons";
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import { SearchX } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
-  import { openLink } from "#lib/links.js";
+  import { openLink } from "#lib/links.ts";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
   import Button from "./Button.svelte";
 
@@ -10,6 +11,11 @@
     description,
     discord = false,
     action,
+  }: {
+    title?: string;
+    description?: string;
+    discord?: boolean;
+    action?: Snippet;
   } = $props();
 </script>
 
@@ -29,7 +35,7 @@
   </div>
   {#if discord}
     <Button onclick={() => openLink("discord")}>
-      <SiDiscord title="" size="16" />
+      <SiDiscord title="" size={16} />
       <span><Obfuscate text="Join Discord Server" /></span>
     </Button>
   {/if}

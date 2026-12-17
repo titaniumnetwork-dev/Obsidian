@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Segmented from "#lib/components/ui/Segmented.svelte";
   import Pill from "#lib/components/ui/Pill.svelte";
   import Logo from "#lib/assets/logo.svelte";
@@ -17,13 +17,14 @@
     Tag,
     Upload,
     User,
-  } from "#lib/components/icons";
+  } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Input from "#lib/components/ui/Input.svelte";
   import Textarea from "#lib/components/ui/Textarea.svelte";
-  import { emulators } from "#lib/emulators";
-  import { storage } from "#lib/storage.svelte";
+  import { emulators } from "#lib/emulators.ts";
+  import { storage } from "#lib/storage.svelte.ts";
+  import type { CatalogItem, GameType } from "#lib/types.ts";
 
   let title = $state("");
   let developer = $state("");
@@ -31,18 +32,20 @@
   let id = $state(crypto.randomUUID());
   let dateAdded = $state(Date.now());
   let version = $state("");
-  let tags = $state([]);
+  let tags = $state<string[]>([]);
   let hero = $state("");
   let cover = $state("");
   let icon = $state("");
-  let type = $state("HTML");
+  let type = $state<GameType>("HTML");
   let emulator = $state("");
   let path = $state("/index.html");
   let rom = $state("");
 
-  async function formatImage(file, sizeWidth, sizeHeight) {
-    if (!file) return null;
-
+  async function formatImage(
+    file: File,
+    sizeWidth: number,
+    sizeHeight: number,
+  ) {
     const img = new Image();
     img.src = URL.createObjectURL(file);
     await new Promise((r) => (img.onload = r));
@@ -57,9 +60,9 @@
     const x = (sizeWidth - scaledW) / 2;
     const y = (sizeHeight - scaledH) / 2;
 
-    canvas.getContext("2d").drawImage(img, x, y, scaledW, scaledH);
+    canvas.getContext("2d")?.drawImage(img, x, y, scaledW, scaledH);
 
-    return new Promise((resolve) => {
+    return new Promise<Blob | null>((resolve) => {
       canvas.toBlob((blob) => {
         URL.revokeObjectURL(img.src);
         resolve(blob);
@@ -80,6 +83,7 @@
     const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
     const folder = zip.folder(id);
+    if (!folder) return;
 
     const promises = images.map(async (image) => {
       const response = await fetch(image.url);
@@ -103,10 +107,11 @@
     URL.revokeObjectURL(zipUrl);
   }
 
-  let tagsNode = $state();
-  let emulatorNode = $state();
+  let tagsNode = $state<HTMLDetailsElement>();
+  let emulatorNode = $state<HTMLDetailsElement>();
 
-  function handleClickOutside(event) {
+  function handleClickOutside(event: MouseEvent) {
+    if (!(event.target instanceof Node)) return;
     if (tagsNode && !tagsNode.contains(event.target)) {
       tagsNode.removeAttribute("open");
     }
@@ -116,7 +121,7 @@
   }
 
   let generateData = $derived.by(() => {
-    let data = {
+    let data: Partial<CatalogItem> = {
       id,
       dateAdded,
       type,
@@ -254,7 +259,7 @@
                   value={tag}
                   checked={tags.includes(tag)}
                   onchange={(e) => {
-                    const isChecked = e.target.checked;
+                    const isChecked = e.currentTarget.checked;
 
                     const newTags = isChecked
                       ? [...tags, tag]
@@ -340,7 +345,10 @@
         <Button
           variant="outline"
           class="w-full justify-center"
-          onclick={(e) => e.target.nextElementSibling.click()}
+          onclick={(e) =>
+            (
+              e.currentTarget.nextElementSibling as HTMLInputElement | null
+            )?.click()}
         >
           <Upload class="pointer-events-none" size="16" />
           <span class="pointer-events-none">Upload Hero</span>
@@ -350,7 +358,7 @@
           type="file"
           accept="image/*"
           onchange={async (e) => {
-            const file = e.target.files[0];
+            const file = e.currentTarget.files?.[0];
             if (file) {
               const heroImage = await formatImage(file, 1400, 448);
               if (heroImage) {
@@ -364,7 +372,10 @@
         <Button
           variant="outline"
           class="w-full justify-center"
-          onclick={(e) => e.target.nextElementSibling.click()}
+          onclick={(e) =>
+            (
+              e.currentTarget.nextElementSibling as HTMLInputElement | null
+            )?.click()}
         >
           <Upload class="pointer-events-none" size="16" />
           <span class="pointer-events-none">Upload Cover</span>
@@ -374,7 +385,7 @@
           type="file"
           accept="image/*"
           onchange={async (e) => {
-            const file = e.target.files[0];
+            const file = e.currentTarget.files?.[0];
             if (file) {
               const coverImage = await formatImage(file, 432, 648);
               if (coverImage) {
@@ -388,7 +399,10 @@
         <Button
           variant="outline"
           class="w-full justify-center"
-          onclick={(e) => e.target.nextElementSibling.click()}
+          onclick={(e) =>
+            (
+              e.currentTarget.nextElementSibling as HTMLInputElement | null
+            )?.click()}
         >
           <Upload class="pointer-events-none" size="16" />
           <span class="pointer-events-none">Upload Icon</span>
@@ -398,7 +412,7 @@
           type="file"
           accept="image/*"
           onchange={async (e) => {
-            const file = e.target.files[0];
+            const file = e.currentTarget.files?.[0];
             if (file) {
               const iconImage = await formatImage(file, 80, 80);
               if (iconImage) {
@@ -439,7 +453,6 @@
           <div class="flex gap-2 items-center overflow-hidden">
             <div
               class="[background:var(--icon)center/cover_padding-box,var(--color-secondary)] size-8 rounded-sm shrink-0"
-              alt="Icon"
               style={"--icon: url('" + icon + "')"}
             ></div>
             <span class="overflow-hidden text-ellipsis">
@@ -452,7 +465,6 @@
         >
           <div class="h-full w-full rounded-lg border border-input">
             <div
-              alt="Cover"
               class="[background:var(--cover)center/cover_padding-box,var(--color-card)] w-full h-full object-cover object-center rounded-lg"
               style={"--cover: url('" + cover + "')"}
             ></div>

@@ -1,6 +1,6 @@
-<script>
-  import { twMerge } from "tailwind-merge";
-  import { tv } from "tailwind-variants";
+<script lang="ts">
+  import type { HTMLTextareaAttributes } from "svelte/elements";
+  import { cn, tv } from "tailwind-variants";
 
   let {
     class: className,
@@ -8,7 +8,7 @@
     disabled,
     value = $bindable(""),
     ...restProps
-  } = $props();
+  }: HTMLTextareaAttributes & { width?: "default" | "fixed" } = $props();
 
   const textarea = tv({
     base: "bg-input/30 text-sm transition-colors disabled:opacity-50 border border-input outline-none focus-visible:border-muted/40 focus-visible:bg-input/45 rounded-lg w-full placeholder:text-muted py-2 px-2.5 shrink-0 min-h-16 field-sizing-content resize-none",
@@ -27,6 +27,6 @@
 <textarea
   bind:value
   spellcheck="false"
-  class={twMerge(textarea({ width }), className)}
+  class={cn(textarea({ width }), className)}
   {disabled}
   {...restProps}></textarea>

@@ -1,13 +1,18 @@
-<script>
-  import { backupParts, exportBackup, importBackup } from "#lib/backup.js";
-  import { Download, Upload } from "#lib/components/icons";
+<script lang="ts">
+  import {
+    backupParts,
+    exportBackup,
+    importBackup,
+    type BackupPart,
+  } from "#lib/backup.ts";
+  import { Download, Upload } from "#lib/components/icons/index.ts";
   import Button from "#lib/components/ui/Button.svelte";
   import Checkbox from "#lib/components/ui/Checkbox.svelte";
 
   let selected = $state(backupParts.map((part) => part.id));
-  let input;
+  let input: HTMLInputElement | undefined;
 
-  function toggle(id, checked) {
+  function toggle(id: BackupPart, checked: boolean) {
     selected = checked
       ? backupParts
           .map((part) => part.id)
@@ -31,7 +36,7 @@
         variant="outline"
         class="justify-center"
         disabled={selected.length === 0}
-        onclick={() => input.click()}
+        onclick={() => input?.click()}
       >
         <Upload size="16" />
         <span>Import</span>
@@ -51,7 +56,7 @@
     {#each backupParts as part (part.id)}
       <Checkbox
         checked={selected.includes(part.id)}
-        onchange={(e) => toggle(part.id, e.target.checked)}
+        onchange={(e) => toggle(part.id, e.currentTarget.checked)}
         class="items-start gap-3 rounded-lg border border-border px-3 py-2.5 [&>span:first-child]:mt-0.5"
       >
         <span class="flex flex-col">
@@ -68,8 +73,8 @@
     type="file"
     accept=".tar.gz"
     onchange={(e) => {
-      const file = e.target.files[0];
-      e.target.value = "";
+      const file = e.currentTarget.files?.[0];
+      e.currentTarget.value = "";
       if (file) importBackup(file, selected);
     }}
   />

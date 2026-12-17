@@ -1,67 +1,36 @@
-<script>
+<script lang="ts">
   import "#lib/style/layout.css";
+  import { mountRuffle } from "#lib/ruffle.ts";
   import { onMount } from "svelte";
 
-  let { data } = $props();
-
-  let container;
-  let player;
+  let container: HTMLDivElement;
 
   onMount(() => {
-    window.RufflePlayer = window.RufflePlayer || {};
-    window.RufflePlayer.config = {
-      publicPath: "/rt/r/",
-      autoplay: "on",
-      splashScreen: false,
-      unmuteOverlay: "hidden",
-      letterbox: "on",
-      contextMenu: "off",
+    let unmount: (() => void) | undefined;
+    let objectUrl: string | undefined;
+
+    function cleanup() {
+      unmount?.();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      unmount = objectUrl = undefined;
+    }
+
+    function handleMessage(e: MessageEvent) {
+      if (e.data?.type !== "run") return;
+      cleanup();
+      objectUrl = URL.createObjectURL(e.data.file);
+      unmount = mountRuffle(container, objectUrl);
+    }
+
+    window.addEventListener("message", handleMessage);
+    return () => {
+      window.removeEventListener("message", handleMessage);
+      cleanup();
     };
-
-    function initPlayer(file) {
-      const ruffle = window.RufflePlayer.newest();
-      player = ruffle.createPlayer();
-      container.appendChild(player);
-      const fileURL = URL.createObjectURL(file);
-      player.load(fileURL);
-    }
-
-    function run(file) {
-      if (window.RufflePlayer?.newest) {
-        initPlayer(file);
-      } else {
-        let script = document.querySelector('script[src="/rt/r/ruffle.js"]');
-        if (!script) {
-          script = document.createElement("script");
-          script.src = "/rt/r/ruffle.js";
-          document.head.appendChild(script);
-        }
-        script.addEventListener("load", () => initPlayer(file));
-      }
-
-      return () => {
-        if (container && player) {
-          container.removeChild(player);
-          player = null;
-        }
-
-        const script = document.querySelector('script[src="/rt/r/ruffle.js"]');
-        if (script) {
-          script.removeEventListener("load", () => initPlayer(file));
-        }
-      };
-    }
-
-    window.addEventListener("message", function (e) {
-      if (e.data && e.data.type === "run") {
-        const file = e.data.file;
-        run(file);
-      }
-    });
   });
 </script>
 
 <div
   bind:this={container}
-  class="w-full h-full bg-black flex items-center justify-center [&_ruffle-player]:w-full [&_ruffle-player]:h-full"
+  class="flex h-full w-full items-center justify-center bg-black [&_ruffle-player]:h-full [&_ruffle-player]:w-full"
 ></div>

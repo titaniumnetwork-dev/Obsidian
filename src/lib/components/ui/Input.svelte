@@ -1,6 +1,6 @@
-<script>
-  import { twMerge } from "tailwind-merge";
-  import { tv } from "tailwind-variants";
+<script lang="ts">
+  import type { HTMLInputAttributes } from "svelte/elements";
+  import { cn, tv } from "tailwind-variants";
 
   let {
     class: className,
@@ -9,6 +9,9 @@
     value = $bindable(""),
     disabled,
     ...restProps
+  }: Omit<HTMLInputAttributes, "size" | "width"> & {
+    size?: "default" | "sm";
+    width?: "default" | "fixed";
   } = $props();
 
   const input = tv({
@@ -32,7 +35,7 @@
 
 <input
   bind:value
-  class={twMerge(input({ size, width }), className)}
+  class={cn(input({ size, width }), className)}
   {disabled}
   {...restProps}
 />

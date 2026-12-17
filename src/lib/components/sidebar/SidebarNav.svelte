@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import {
     ChevronRight,
     Gamepad,
@@ -6,11 +6,11 @@
     LayoutGrid,
     Settings,
     Store,
-  } from "#lib/components/icons";
+  } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
-  import { ROUTES, canonicalPath } from "#lib/routes.js";
-  import { settingsTabs } from "#lib/settingsTabs.js";
-  import { storage } from "#lib/storage.svelte.js";
+  import { ROUTES, canonicalPath } from "#lib/routes.ts";
+  import { settingsTabs } from "#lib/settingsTabs.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import { page } from "$app/state";
 
   const tabs = [

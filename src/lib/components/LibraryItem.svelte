@@ -1,7 +1,7 @@
-<script>
+<script lang="ts">
   import Pill from "#lib/components/ui/Pill.svelte";
   import MenuItem from "#lib/components/ui/MenuItem.svelte";
-  import { ART_PLACEHOLDER } from "#lib/art.js";
+  import { ART_PLACEHOLDER } from "#lib/art.ts";
   import {
     ChartPie,
     Check,
@@ -22,57 +22,57 @@
     Trash,
     User,
     X,
-  } from "#lib/components/icons";
-  import { emulators } from "#lib/emulators";
+  } from "#lib/components/icons/index.ts";
+  import { emulators } from "#lib/emulators.ts";
   import {
     formatBytes,
     formatLastPlayed,
     formatPlaytime,
-  } from "#lib/formatUtils";
-  import { gameDownload } from "#lib/gameDownload.svelte.js";
-  import { libraryItemUrl, storeItemUrl, tagUrl } from "#lib/routes.js";
-  import { storage } from "#lib/storage.svelte.js";
-  import { resolveCollections } from "#lib/discover.js";
+  } from "#lib/formatUtils.ts";
+  import { gameDownload } from "#lib/gameDownload.svelte.ts";
+  import { libraryItemUrl, storeItemUrl, tagUrl } from "#lib/routes.ts";
+  import { storage } from "#lib/storage.svelte.ts";
+  import { resolveCollections } from "#lib/discover.ts";
   import CollectionCard from "./store/CollectionCard.svelte";
-  import { getTagId } from "#lib/tags.js";
-  import { findGameVersion, getGameVersions } from "#lib/versions.js";
+  import { getTagId } from "#lib/tags.ts";
+  import { findGameVersion, getGameVersions } from "#lib/versions.ts";
   import { goto } from "$app/navigation";
   import Obfuscate from "./Obfuscate.svelte";
   import ConfirmDialog from "./ui/ConfirmDialog.svelte";
   import Button from "./ui/Button.svelte";
 
-  let { data } = $props();
+  import type { CatalogItem } from "#lib/types.ts";
 
-  let optionsMenu = $state();
+  let { game }: { game: CatalogItem } = $props();
+
+  let optionsMenu = $state<HTMLElement>();
 
   function removeFromLibrary() {
-    storage.uninstall(data.currentData.id);
-    optionsMenu.hidePopover();
+    storage.uninstall(game.id);
+    optionsMenu?.hidePopover();
     goto("/library");
   }
-  let versionsMenu = $state();
+  let versionsMenu = $state<HTMLElement>();
   let isCreditsOpen = $state(false);
   let isVersionsOpen = $state(false);
   let online = $state(
     typeof navigator !== "undefined" ? navigator.onLine : true,
   );
 
-  const isInstalled = $derived(storage.installed.includes(data.currentData.id));
-  const gameVersions = $derived(getGameVersions(data.currentData));
-  const savedVersionKey = $derived(
-    storage.selectedVersions[data.currentData.id] || null,
-  );
+  const isInstalled = $derived(storage.installed.includes(game.id));
+  const gameVersions = $derived(getGameVersions(game));
+  const savedVersionKey = $derived(storage.selectedVersions[game.id] || null);
   const savedVersion = $derived(
-    savedVersionKey ? findGameVersion(data.currentData, savedVersionKey) : null,
+    savedVersionKey ? findGameVersion(game, savedVersionKey) : null,
   );
 
-  const downloadedMap = $derived(storage.downloaded[data.currentData.id] || {});
+  const downloadedMap = $derived(storage.downloaded[game.id] || {});
   const downloadedEntries = $derived(Object.values(downloadedMap));
   const hasAnyDownloaded = $derived(downloadedEntries.length > 0);
   const singleDownloadedVersion = $derived(
     downloadedEntries.length === 1
       ? findGameVersion(
-          data.currentData,
+          game,
           downloadedEntries[0].versionKey || downloadedEntries[0].version,
         )
       : null,
@@ -89,9 +89,9 @@
   const activeDownload = $derived(
     gameVersions.length > 0
       ? effectiveVersion
-        ? gameDownload.getActive(data.currentData.id, effectiveVersion.key)
+        ? gameDownload.getActive(game.id, effectiveVersion.key)
         : null
-      : gameDownload.getActive(data.currentData.id),
+      : gameDownload.getActive(game.id),
   );
   const downloadedMeta = $derived(
     gameVersions.length > 0
@@ -106,10 +106,10 @@
   const isCurrentVersionDownloaded = $derived(Boolean(downloadedMeta));
   const downloadNeedsUpdate = $derived(
     savedVersion
-      ? gameDownload.needsUpdate(data.currentData, savedVersion.key)
+      ? gameDownload.needsUpdate(game, savedVersion.key)
       : gameVersions.length > 0
         ? false
-        : gameDownload.needsUpdate(data.currentData),
+        : gameDownload.needsUpdate(game),
   );
   const downloadProgress = $derived(
     activeDownload
@@ -135,8 +135,7 @@
 
   const currentCollection = $derived(
     resolveCollections(storage.collections || {}, catalogById).find(
-      (collection) =>
-        collection.items.some((item) => item.id === data.currentData.id),
+      (collection) => collection.items.some((item) => item.id === game.id),
     ),
   );
 
@@ -144,7 +143,7 @@
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   const porterName = $derived.by(() => {
-    const raw = data.currentData.porter;
+    const raw = game.porter;
     if (!raw) return null;
     const entry = storage.porters?.[raw];
     if (entry?.name) return entry.name;
@@ -153,10 +152,10 @@
 </script>
 
 {#snippet tagPills()}
-  {#each data.currentData.tags as tag}
+  {#each game.tags as tag}
     <Pill
       onclick={() => {
-        if (storage.installed.includes(data.currentData.id)) {
+        if (storage.installed.includes(game.id)) {
           goto("/library?tags=" + JSON.stringify([getTagId(tag)]));
         } else {
           goto(tagUrl(tag));
@@ -173,7 +172,7 @@
 <div class="p-4 flex flex-col gap-5 md:gap-4 item">
   <div class="w-full md:h-112 flex flex-col gap-4 md:justify-between md:p-4">
     <div
-      style={`--hero: url('/cdn/assets/assets/${data.currentData.id}/hero.webp'); --art: url("${ART_PLACEHOLDER}")`}
+      style={`--hero: url('/cdn/assets/assets/${game.id}/hero.webp'); --art: url("${ART_PLACEHOLDER}")`}
       class="pointer-events-none relative -z-10 -mx-4 -mt-[calc(1rem+var(--spacing-safe-top))] h-[calc(56.25vw+var(--spacing-safe-top))] md:m-0 md:absolute md:left-[calc(var(--sb)-4rem)] md:right-0 md:top-0 md:h-124 [background:linear-gradient(to_bottom,var(--hero-veil)_0%,var(--theme-background)_100%),var(--hero)_center/cover,var(--art),var(--color-secondary)] md:mask-[linear-gradient(to_right,transparent,rgb(0_0_0/0.15)_4rem,rgb(0_0_0/0.5)_8rem,rgb(0_0_0/0.85)_12rem,black_16rem)]"
     ></div>
     <div
@@ -187,17 +186,17 @@
       <h1
         class="text-3xl sm:text-5xl md:text-6xl font-bold md:w-2/3 wrap-break-word"
       >
-        <Obfuscate text={data.currentData.title} />
+        <Obfuscate text={game.title} />
       </h1>
       <div
         class="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-2 w-full"
       >
         <div class="flex items-center gap-2 w-full sm:w-auto">
-          {#if storage.installed.includes(data.currentData.id)}
-            {#if storage.active[data.currentData.id]}
+          {#if storage.installed.includes(game.id)}
+            {#if storage.active[game.id]}
               <Button
                 disabled={playDisabled}
-                onclick={() => storage.resumeActive(data.currentData.id)}
+                onclick={() => storage.resumeActive(game.id)}
                 class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
               >
                 <Pause size="20" />
@@ -207,7 +206,7 @@
                 variant="outline"
                 size="icon"
                 aria-label="Close"
-                onclick={() => storage.quitActive(data.currentData.id)}
+                onclick={() => storage.quitActive(game.id)}
                 class="rounded-full shrink-0"
               >
                 <X size="16" />
@@ -215,12 +214,12 @@
             {:else}
               <Button
                 disabled={playDisabled}
-                onclick={() => storage.setActive(data.currentData.id)}
+                onclick={() => storage.setActive(game.id)}
                 class="flex-1 sm:flex-none {needsVersionChoice
                   ? 'sm:min-w-42 sm:w-auto px-4'
                   : 'sm:w-42'} justify-center rounded-full"
               >
-                {#if data.currentData.id === "db2fd199-a687-4055-818b-6aac58f4f070"}
+                {#if game.id === "db2fd199-a687-4055-818b-6aac58f4f070"}
                   <Cookie size="20" />
                 {:else}
                   <Play size="20" />
@@ -244,10 +243,7 @@
                   type="button"
                   disabled={activeDownload.canceling}
                   onclick={() =>
-                    gameDownload.cancelDownload(
-                      data.currentData.id,
-                      effectiveVersion?.key,
-                    )}
+                    gameDownload.cancelDownload(game.id, effectiveVersion?.key)}
                   aria-label="Cancel download"
                   class="size-6 rounded-full flex items-center justify-center hover:bg-secondary cursor-pointer disabled:opacity-50 disabled:cursor-default transition-colors shrink-0"
                 >
@@ -259,10 +255,7 @@
                 <Button
                   variant="outline"
                   onclick={() =>
-                    gameDownload.downloadGame(
-                      data.currentData,
-                      savedVersion?.key,
-                    )}
+                    gameDownload.downloadGame(game, savedVersion?.key)}
                   class="rounded-full shrink-0"
                 >
                   <RotateCw size="16" />
@@ -277,7 +270,7 @@
                     <Obfuscate text="Downloaded" />
                   </span>
                   <span class="text-xs text-muted">
-                    <Obfuscate text={formatBytes(downloadedMeta.size)} />
+                    <Obfuscate text={formatBytes(downloadedMeta?.size ?? 0)} />
                   </span>
                 </div>
               {/if}
@@ -287,10 +280,7 @@
                 size="icon"
                 aria-label="Download"
                 onclick={() =>
-                  gameDownload.downloadGame(
-                    data.currentData,
-                    savedVersion?.key,
-                  )}
+                  gameDownload.downloadGame(game, savedVersion?.key)}
                 class="rounded-full shrink-0"
               >
                 <Download size="16" />
@@ -302,8 +292,8 @@
               aria-label="Share"
               onclick={async () =>
                 await navigator.share({
-                  title: data.currentData.title,
-                  url: storeItemUrl(data.currentData.id),
+                  title: game.title,
+                  url: storeItemUrl(game.id),
                 })}
               class="rounded-full shrink-0"
             >
@@ -325,11 +315,11 @@
               class="[&:popover-open]:flex flex-col bg-card rounded-lg text-foreground [position-anchor:--options-button]
               [position-area:top_span-left] sm:[position-area:top_span-right] border border-input p-1 mb-2.5 min-w-36"
             >
-              {#if storage.favorites.includes(data.currentData.id)}
+              {#if storage.favorites.includes(game.id)}
                 <MenuItem
                   onclick={() => {
-                    storage.removeFavorite(data.currentData.id);
-                    optionsMenu.hidePopover();
+                    storage.removeFavorite(game.id);
+                    optionsMenu?.hidePopover();
                   }}
                 >
                   <Star size="16" variant="solid" />
@@ -338,8 +328,8 @@
               {:else}
                 <MenuItem
                   onclick={() => {
-                    storage.addFavorite(data.currentData.id);
-                    optionsMenu.hidePopover();
+                    storage.addFavorite(game.id);
+                    optionsMenu?.hidePopover();
                   }}
                 >
                   <Star size="16" />
@@ -350,10 +340,10 @@
                 <MenuItem
                   onclick={() => {
                     gameDownload.removeDownload(
-                      data.currentData.id,
+                      game.id,
                       gameVersions.length > 0 ? effectiveVersion?.key : null,
                     );
-                    optionsMenu.hidePopover();
+                    optionsMenu?.hidePopover();
                   }}
                 >
                   <Trash size="16" />
@@ -362,8 +352,8 @@
               {:else if hasAnyDownloaded}
                 <MenuItem
                   onclick={() => {
-                    gameDownload.removeDownload(data.currentData.id);
-                    optionsMenu.hidePopover();
+                    gameDownload.removeDownload(game.id);
+                    optionsMenu?.hidePopover();
                   }}
                 >
                   <Trash size="16" />
@@ -387,8 +377,8 @@
           {:else}
             <Button
               onclick={() => {
-                storage.install(data.currentData.id);
-                goto(libraryItemUrl(data.currentData.id));
+                storage.install(game.id);
+                goto(libraryItemUrl(game.id));
               }}
               class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
             >
@@ -407,10 +397,8 @@
             <Clock size="16" />
             <span>
               <Obfuscate
-                text={storage.playTime[data.currentData.id]?.lastPlayed
-                  ? formatLastPlayed(
-                      storage.playTime[data.currentData.id]?.lastPlayed,
-                    )
+                text={storage.playTime[game.id]?.lastPlayed
+                  ? formatLastPlayed(storage.playTime[game.id]?.lastPlayed)
                   : "Never Played"}
               />
             </span>
@@ -422,10 +410,8 @@
             <ChartPie size="16" />
             <span>
               <Obfuscate
-                text={storage.playTime[data.currentData.id]?.playTime
-                  ? formatPlaytime(
-                      storage.playTime[data.currentData.id]?.playTime,
-                    )
+                text={storage.playTime[game.id]?.playTime
+                  ? formatPlaytime(storage.playTime[game.id]?.playTime)
                   : "No Playtime"}
               />
             </span>
@@ -437,7 +423,7 @@
             class="[anchor-name:--credits-button] h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap shrink-0 transition-colors data-[active=true]:bg-secondary data-[active=true]:hover:bg-secondary"
           >
             <User size="16" />
-            <span><Obfuscate text={data.currentData.developer} /></span>
+            <span><Obfuscate text={game.developer} /></span>
             <ChevronDown
               size="14"
               class="text-muted transition-transform {isCreditsOpen
@@ -457,7 +443,7 @@
                 <Obfuscate text="Developer" />
               </span>
               <span class="text-sm font-medium">
-                <Obfuscate text={data.currentData.developer} />
+                <Obfuscate text={game.developer} />
               </span>
             </div>
             {#if porterName}
@@ -509,7 +495,7 @@
                   <MenuItem
                     disabled={Boolean(isOfflineLocked)}
                     onclick={() => {
-                      storage.setGameVersion(data.currentData.id, ver.key);
+                      storage.setGameVersion(game.id, ver.key);
                       versionsMenu?.hidePopover();
                     }}
                     class="justify-between gap-3 disabled:opacity-50 disabled:cursor-default disabled:hover:bg-transparent"
@@ -565,16 +551,16 @@
                 {/if}
               {/each}
             </div>
-          {:else if data.currentData.version}
+          {:else if game.version}
             <Button
               variant="outline"
               class="h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap cursor-default shrink-0"
             >
               <Tag size="16" />
-              <span><Obfuscate text={data.currentData.version} /></span>
+              <span><Obfuscate text={game.version} /></span>
             </Button>
           {/if}
-          {#if data.currentData.emulator}
+          {#if game.emulator}
             <Button
               variant="outline"
               class="h-8 px-2.5 text-xs md:h-9 md:text-sm whitespace-nowrap cursor-default shrink-0"
@@ -582,9 +568,8 @@
               <Gamepad size="16" />
               <span>
                 <Obfuscate
-                  text={emulators.filter(
-                    (emu) => emu.id === data.currentData.emulator,
-                  )[0].title}
+                  text={emulators.filter((emu) => emu.id === game.emulator)[0]
+                    .title}
                 />
               </span>
             </Button>
@@ -595,10 +580,10 @@
   </div>
   <div class="w-full md:w-2/3 md:ml-4">
     <p class="text-sm sm:text-base leading-relaxed">
-      <Obfuscate text={data.currentData.description} />
+      <Obfuscate text={game.description} />
     </p>
   </div>
-  {#if data.currentData.tags?.length > 0}
+  {#if game.tags?.length > 0}
     <div class="flex md:hidden flex-wrap gap-2">
       {@render tagPills()}
     </div>

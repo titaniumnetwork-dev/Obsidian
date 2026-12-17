@@ -1,10 +1,15 @@
-<script>
-  import { artFallback } from "#lib/art.js";
-  import { ChevronRight } from "#lib/components/icons";
+<script lang="ts">
+  import { artFallback } from "#lib/art.ts";
+  import { ChevronRight } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
-  import { collectionUrl } from "#lib/routes.js";
+  import { collectionUrl } from "#lib/routes.ts";
 
-  let { collection, class: className = "" } = $props();
+  import type { ResolvedCollection } from "#lib/types.ts";
+
+  let {
+    collection,
+    class: className = "",
+  }: { collection: ResolvedCollection; class?: string } = $props();
 
   const covers = $derived(collection.items.slice(0, 3));
   const coverStep = $derived(covers.length === 2 ? 42 : 22);

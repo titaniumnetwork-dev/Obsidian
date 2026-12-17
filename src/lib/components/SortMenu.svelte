@@ -1,6 +1,11 @@
-<script>
-  import { ArrowDownUp, ChevronDown } from "#lib/components/icons";
-  import { SORT_OPTIONS, sortLabel } from "#lib/sorting.js";
+<script lang="ts">
+  import { ArrowDownUp, ChevronDown } from "#lib/components/icons/index.ts";
+  import {
+    SORT_OPTIONS,
+    sortLabel,
+    type SortMode,
+    type SortOption,
+  } from "#lib/sorting.ts";
   import Obfuscate from "./Obfuscate.svelte";
   import Dropdown from "./ui/Dropdown.svelte";
   import DropdownItem from "./ui/DropdownItem.svelte";
@@ -12,6 +17,13 @@
     align = "end",
     compact = false,
     menuClass,
+  }: {
+    value: string;
+    onchange: (value: SortMode) => void;
+    options?: SortOption[];
+    align?: "start" | "end";
+    compact?: boolean;
+    menuClass?: string;
   } = $props();
 </script>
 

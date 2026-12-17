@@ -1,6 +1,7 @@
-<script>
-  import { twMerge } from "tailwind-merge";
-  import { tv } from "tailwind-variants";
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
+  import { cn, tv } from "tailwind-variants";
 
   let {
     href,
@@ -9,6 +10,11 @@
     children,
     class: className,
     ...restProps
+  }: Omit<HTMLAttributes<HTMLElement>, "onclick"> & {
+    href?: string;
+    onclick?: (event: MouseEvent) => void;
+    size?: "default" | "sm";
+    children: Snippet;
   } = $props();
 
   const pill = tv({
@@ -26,7 +32,7 @@
   });
 
   const classes = $derived(
-    twMerge(pill({ size, interactive: Boolean(href || onclick) }), className),
+    cn(pill({ size, interactive: Boolean(href || onclick) }), className),
   );
 </script>
 

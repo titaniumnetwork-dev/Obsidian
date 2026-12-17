@@ -1,6 +1,6 @@
-<script>
-  import { storage } from "#lib/storage.svelte.js";
-  import { shouldShowAds } from "#lib/ads.js";
+<script lang="ts">
+  import { storage } from "#lib/storage.svelte.ts";
+  import { shouldShowAds } from "#lib/ads.ts";
   import { onMount } from "svelte";
 
   let mounted = $state(false);
@@ -18,11 +18,11 @@
 <svelte:head>
   {#if active}
     {#if socialBarSrc}
-      <script data-cfasync="false" async src={socialBarSrc}></script>
+      <script lang="ts" data-cfasync="false" async src={socialBarSrc}></script>
     {/if}
 
     {#if popunderSrc}
-      <script data-cfasync="false" async src={popunderSrc}></script>
+      <script lang="ts" data-cfasync="false" async src={popunderSrc}></script>
     {/if}
   {/if}
 </svelte:head>

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import NoResults from "#lib/components/ui/NoResults.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -10,7 +10,7 @@
     Store,
     Tag,
     X,
-  } from "#lib/components/icons";
+  } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import SortMenu from "#lib/components/SortMenu.svelte";
   import Checkbox from "#lib/components/ui/Checkbox.svelte";
@@ -20,32 +20,44 @@
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
-  import { libraryItemUrl } from "#lib/routes.js";
-  import { filterAndRankGames } from "#lib/search.js";
-  import { gameComparator } from "#lib/sorting.js";
-  import { storage } from "#lib/storage.svelte.js";
-  import { getTagId, resolveTag } from "#lib/tags.js";
-  import { revealNextAtTop } from "#lib/sidebarReveal.js";
-  import { removeURLParam, setURLParam } from "#lib/utils.js";
+  import { libraryItemUrl } from "#lib/routes.ts";
+  import { filterAndRankGames } from "#lib/search.ts";
+  import { gameComparator } from "#lib/sorting.ts";
+  import { storage } from "#lib/storage.svelte.ts";
+  import { getTagId, resolveTag } from "#lib/tags.ts";
+  import { revealNextAtTop } from "#lib/sidebarReveal.ts";
+  import { removeURLParam, setURLParam } from "#lib/utils.ts";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
+  import { untrack } from "svelte";
+  import type { GameType } from "#lib/types.ts";
 
   let { data } = $props();
 
-  const TAB_TO_CATEGORY = { "0": "HTML", "1": "Flash", "2": "Emulation" };
-  let searchQuery = $state(page.data.search || "");
-  let sortCategory = $state("all");
+  const initial = untrack(() => data);
+
+  const TAB_TO_CATEGORY: Record<string, GameType> = {
+    "0": "HTML",
+    "1": "Flash",
+    "2": "Emulation",
+  };
+  let searchQuery = $state(initial.search || "");
+  let sortCategory = $state<GameType | "all">("all");
   let tagFilter = $state(storage.tags);
 
-  if (page.data.tab && TAB_TO_CATEGORY[page.data.tab]) {
-    sortCategory = TAB_TO_CATEGORY[page.data.tab];
-  } else if (page.data.category) {
-    if (["all", "Flash", "HTML", "Emulation"].includes(page.data.category)) {
-      sortCategory = page.data.category;
+  if (initial.tab && TAB_TO_CATEGORY[initial.tab]) {
+    sortCategory = TAB_TO_CATEGORY[initial.tab];
+  } else if (initial.category) {
+    const category = initial.category as GameType | "all";
+    if ((["all", "Flash", "HTML", "Emulation"] as const).includes(category)) {
+      sortCategory = category;
     }
   }
 
-  function selectCategoryTab(category, tabCode) {
+  function selectCategoryTab(
+    category: GameType | "all",
+    tabCode: string | null,
+  ) {
     sortCategory = category;
     const url = new URL(page.url.href);
     url.searchParams.delete("category");
@@ -54,12 +66,12 @@
     } else {
       url.searchParams.delete("tab");
     }
-    goto(url, { replaceState: true, keepFocus: true, noScroll: true });
+    goto(url, { replace: true, reset: false });
   }
 
-  if (page.data.tags) {
+  if (initial.tags) {
     try {
-      let tagData = JSON.parse(page.data.tags);
+      let tagData = JSON.parse(initial.tags);
       if (Array.isArray(tagData)) {
         tagData = tagData
           .map((tag) => resolveTag(tag))
@@ -105,12 +117,13 @@
       : sortedLibrary,
   );
 
-  function pickRandom(e) {
+  function pickRandom(e: MouseEvent & { currentTarget: HTMLElement }) {
     if (sortedLibrary.length === 0) return;
 
-    e.target.children[0].classList.add("animate-shake");
+    const icon = e.currentTarget.children[0];
+    icon.classList.add("animate-shake");
     setTimeout(() => {
-      e.target.children[0].classList.remove("animate-shake");
+      icon.classList.remove("animate-shake");
       revealNextAtTop();
       goto(
         libraryItemUrl(
@@ -120,7 +133,11 @@
     }, 300);
   }
 
-  const categoryTabs = [
+  const categoryTabs: {
+    value: GameType | "all";
+    param: string | null;
+    label: string;
+  }[] = [
     { value: "all", param: null, label: "All" },
     { value: "HTML", param: "0", label: "HTML" },
     { value: "Flash", param: "1", label: "Flash" },
@@ -140,8 +157,8 @@
       </InputGroupAddon>
       <InputGroupInput
         oninput={(e) =>
-          e.target.value
-            ? setURLParam("search", e.target.value)
+          e.currentTarget.value
+            ? setURLParam("search", e.currentTarget.value)
             : removeURLParam("search")}
         bind:value={searchQuery}
         placeholder="Search library"
@@ -184,7 +201,7 @@
         <Checkbox
           checked={allTagsSelected}
           onchange={(e) => {
-            tagFilter = e.target.checked ? [...storage.tags] : [];
+            tagFilter = e.currentTarget.checked ? [...storage.tags] : [];
             removeURLParam("tags");
           }}
         >
@@ -194,7 +211,7 @@
           <Checkbox
             checked={tagFilter.includes(tag)}
             onchange={(e) => {
-              tagFilter = e.target.checked
+              tagFilter = e.currentTarget.checked
                 ? [...tagFilter, tag]
                 : tagFilter.filter((t) => t !== tag);
               setURLParam("tags", JSON.stringify(tagFilter.map(getTagId)));

@@ -1,0 +1,19 @@
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "types": ["./.cloudflare/types/index.d.ts", "$app/types"]
+  },
+  "include": [
+    "src",
+    "vite.config.ts",
+    "cloudflare.config.ts",
+    "build-ruffle.ts",
+    "build-emulatorjs.ts"
+  ],
+  "exclude": ["src/service-worker"]
+}

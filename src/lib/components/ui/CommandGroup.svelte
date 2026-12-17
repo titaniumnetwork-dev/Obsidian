@@ -1,5 +1,12 @@
-<script>
-  let { class: className, heading, children, ...restProps } = $props();
+<script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
+
+  let {
+    class: className,
+    heading,
+    children,
+    ...restProps
+  }: HTMLAttributes<HTMLDivElement> & { heading?: string } = $props();
 </script>
 
 <div class={className} {...restProps}>

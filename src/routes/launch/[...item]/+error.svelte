@@ -1,11 +1,11 @@
-<script>
+<script lang="ts">
   import ErrorGame from "#lib/components/ErrorGame.svelte";
   import Head from "#lib/components/Head.svelte";
-  import { ArrowLeft, Home } from "#lib/components/icons";
+  import { ArrowLeft, Home } from "#lib/components/icons/index.ts";
   import MobileBottomBar from "#lib/components/MobileBottomBar.svelte";
   import Sidebar from "#lib/components/Sidebar.svelte";
   import Button from "#lib/components/ui/Button.svelte";
-  import { storage } from "#lib/storage.svelte";
+  import { storage } from "#lib/storage.svelte.ts";
   import { page } from "$app/state";
 </script>
 

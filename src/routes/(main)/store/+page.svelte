@@ -1,9 +1,9 @@
-<script module>
+<script lang="ts" module>
   let savedRows = 2;
   let savedSort = "alphabetical";
 </script>
 
-<script>
+<script lang="ts">
   import NoResults from "#lib/components/ui/NoResults.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import {
@@ -20,7 +20,7 @@
     Puzzle,
     Shield,
     Sword,
-  } from "#lib/components/icons";
+  } from "#lib/components/icons/index.ts";
   import NativeBanner from "#lib/components/NativeBanner.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import SortMenu from "#lib/components/SortMenu.svelte";
@@ -38,21 +38,22 @@
     resolveCollections,
     similarTo,
     storeCollections,
-  } from "#lib/discover.js";
+  } from "#lib/discover.ts";
   import {
     carousel,
     collections as pinnedCollections,
     featured,
     popular,
-  } from "#lib/featured.js";
-  import { storeItemUrl, tagUrl } from "#lib/routes.js";
-  import { filterAndRankGames } from "#lib/search.js";
-  import { gameComparator, STORE_SORT_OPTIONS } from "#lib/sorting.js";
-  import { storage } from "#lib/storage.svelte.js";
+  } from "#lib/featured.ts";
+  import { storeItemUrl, tagUrl } from "#lib/routes.ts";
+  import { filterAndRankGames } from "#lib/search.ts";
+  import { gameComparator, STORE_SORT_OPTIONS } from "#lib/sorting.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import { goto } from "$app/navigation";
-  import { getContext } from "svelte";
+  import { isDefined } from "#lib/guards.ts";
+  import { getStoreSearch } from "#lib/storeSearch.ts";
 
-  let searchQuery = getContext("searchQuery");
+  const searchQuery = getStoreSearch();
 
   const GENRES = [
     { tag: "Action", title: "Action", icon: Sword },
@@ -79,8 +80,8 @@
     new Map(storage.catalog.map((item) => [item.id, item])),
   );
 
-  const resolveIds = (ids) =>
-    ids.map((id) => catalogById.get(id)).filter(Boolean);
+  const resolveIds = (ids: string[]) =>
+    ids.map((id) => catalogById.get(id)).filter(isDefined);
 
   let carouselData = $derived(resolveIds(carousel));
 
@@ -113,7 +114,7 @@
     storeCollections(allCollections, pinnedCollections, storage.installed),
   );
 
-  const pickRandom = (e) => {
+  const pickRandom = (e: MouseEvent & { currentTarget: HTMLElement }) => {
     if (storage.catalog.length === 0) return;
 
     e.currentTarget.children[0].classList.add("animate-shake");
@@ -144,7 +145,7 @@
   const rowsPerBatch = 2;
   let rowsToShow = $state(savedRows);
   let cols = $state(5);
-  let sentinelNode = $state(null);
+  let sentinelNode = $state<HTMLDivElement | null>(null);
 
   $effect(() => {
     savedRows = rowsToShow;

@@ -1,16 +1,16 @@
-<script>
+<script lang="ts">
   import NoResults from "#lib/components/ui/NoResults.svelte";
   import Head from "#lib/components/Head.svelte";
-  import { Search, X } from "#lib/components/icons";
+  import { Search, X } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
-  import { companies, emulators } from "#lib/emulators";
-  import { emuItemUrl } from "#lib/routes.js";
-  import { filterAndRankEmulators } from "#lib/search.js";
-  import { removeURLParam, setURLParam } from "#lib/utils";
+  import { companies, emulators } from "#lib/emulators.ts";
+  import { emuItemUrl } from "#lib/routes.ts";
+  import { filterAndRankEmulators } from "#lib/search.ts";
+  import { removeURLParam, setURLParam } from "#lib/utils.ts";
   import { page } from "$app/state";
 
   let searchQuery = $state(page.data.search || "");
@@ -43,8 +43,8 @@
     </InputGroupAddon>
     <InputGroupInput
       oninput={(e) =>
-        e.target.value
-          ? setURLParam("search", e.target.value)
+        e.currentTarget.value
+          ? setURLParam("search", e.currentTarget.value)
           : removeURLParam("search")}
       bind:value={searchQuery}
       placeholder="Search emulators"

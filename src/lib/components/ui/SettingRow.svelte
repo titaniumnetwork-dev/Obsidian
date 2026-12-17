@@ -1,5 +1,7 @@
-<script>
-  import { twMerge } from "tailwind-merge";
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
+  import { cn } from "tailwind-variants";
 
   let {
     title,
@@ -9,12 +11,18 @@
     layout = "row",
     class: className,
     ...restProps
+  }: Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
+    title: Snippet;
+    description?: Snippet;
+    actions?: Snippet;
+    children?: Snippet;
+    layout?: "row" | "inline" | "wide" | "stacked";
   } = $props();
 </script>
 
 <div
   data-layout={layout}
-  class={twMerge(
+  class={cn(
     "group/row p-4 flex flex-col gap-3 first:rounded-t-xl last:rounded-b-xl data-[flash=true]:animate-setting-flash data-[layout=inline]:flex-row data-[layout=inline]:items-center data-[layout=inline]:justify-between data-[layout=inline]:gap-4 data-[layout=row]:md:flex-row data-[layout=row]:md:items-center data-[layout=row]:md:justify-between data-[layout=row]:md:gap-8 data-[layout=wide]:md:flex-row data-[layout=wide]:md:items-start data-[layout=wide]:md:justify-between data-[layout=wide]:md:gap-8",
     className,
   )}

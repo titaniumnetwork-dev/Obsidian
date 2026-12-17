@@ -1,4 +1,22 @@
-<script>
+<script lang="ts" module>
+  import type { SVGAttributes } from "svelte/elements";
+
+  export interface IconSet {
+    o20: string;
+    o16?: string;
+    s20?: string;
+    s16?: string;
+  }
+
+  export interface IconProps extends SVGAttributes<SVGSVGElement> {
+    size?: number | string;
+    variant?: "outline" | "solid";
+    active?: boolean;
+    label?: string;
+  }
+</script>
+
+<script lang="ts">
   const uid = $props.id();
 
   let {
@@ -9,7 +27,7 @@
     label = undefined,
     class: className = "",
     ...rest
-  } = $props();
+  }: IconProps & { icon: IconSet } = $props();
 
   const numericSize = $derived(Number(size) || 20);
   const isSmall = $derived(numericSize <= 17);
@@ -22,7 +40,7 @@
         : 1.75,
   );
 
-  function extractInner(svg, prefix) {
+  function extractInner(svg: string | undefined, prefix: string) {
     if (!svg) return "";
     const start = svg.indexOf(">");
     const end = svg.lastIndexOf("</svg>");

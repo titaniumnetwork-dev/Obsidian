@@ -1,12 +1,17 @@
-<script>
+<script lang="ts">
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import SortMenu from "#lib/components/SortMenu.svelte";
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
   import SettingRow from "#lib/components/ui/SettingRow.svelte";
   import Switch from "#lib/components/ui/Switch.svelte";
-  import { storage } from "#lib/storage.svelte.js";
+  import { storage } from "#lib/storage.svelte.ts";
 
-  const toolbarButtons = [
+  const toolbarButtons: {
+    key:
+      "sidebarCollapseButton" | "sidebarSearchButton" | "sidebarRandomButton";
+    title: string;
+    description: string;
+  }[] = [
     {
       key: "sidebarCollapseButton",
       title: "Collapse Button",
@@ -36,7 +41,7 @@
         aria-label="Collapsed Sidebar"
         checked={storage.settings.sidebarCollapsed}
         onchange={(e) =>
-          storage.updateSetting("sidebarCollapsed", e.target.checked)}
+          storage.updateSetting("sidebarCollapsed", e.currentTarget.checked)}
       />
     </SettingRow>
     <SettingRow id="setting-sidebar-sort">
@@ -62,7 +67,8 @@
         <Switch
           aria-label={button.title}
           checked={storage.settings[button.key]}
-          onchange={(e) => storage.updateSetting(button.key, e.target.checked)}
+          onchange={(e) =>
+            storage.updateSetting(button.key, e.currentTarget.checked)}
         />
       </SettingRow>
     {/each}

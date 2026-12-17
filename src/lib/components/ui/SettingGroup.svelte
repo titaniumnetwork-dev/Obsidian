@@ -1,7 +1,19 @@
-<script>
-  import { twMerge } from "tailwind-merge";
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
+  import { cn } from "tailwind-variants";
 
-  let { title, action, children, class: className, ...restProps } = $props();
+  let {
+    title,
+    action,
+    children,
+    class: className,
+    ...restProps
+  }: Omit<HTMLAttributes<HTMLElement>, "title"> & {
+    title?: string;
+    action?: Snippet;
+    children: Snippet;
+  } = $props();
 </script>
 
 <section class="flex flex-col gap-2.5" {...restProps}>
@@ -18,7 +30,7 @@
     </div>
   {/if}
   <div
-    class={twMerge(
+    class={cn(
       "flex flex-col rounded-xl border border-border bg-card text-sm divide-y divide-border",
       className,
     )}

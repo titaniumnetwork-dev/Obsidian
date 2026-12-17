@@ -1,17 +1,18 @@
-<script>
-  import { Check } from "#lib/components/icons";
-  import { twMerge } from "tailwind-merge";
+<script lang="ts">
+  import type { HTMLInputAttributes } from "svelte/elements";
+  import { Check } from "#lib/components/icons/index.ts";
+  import { cn } from "tailwind-variants";
 
   let {
     class: className,
     checked = $bindable(false),
     children,
     ...restProps
-  } = $props();
+  }: HTMLInputAttributes = $props();
 </script>
 
 <label
-  class={twMerge(
+  class={cn(
     "flex items-center gap-2 px-2 py-1.5 rounded-md text-sm cursor-pointer transition-colors hover:bg-secondary select-none",
     className,
   )}

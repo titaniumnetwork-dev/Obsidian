@@ -1,11 +1,13 @@
-<script>
-  import { ChevronRight } from "#lib/components/icons";
+<script lang="ts">
+  import { ChevronRight } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import CollectionCard from "./CollectionCard.svelte";
   import SectionHeader from "./SectionHeader.svelte";
 
-  let { collections } = $props();
+  import type { ResolvedCollection } from "#lib/types.ts";
+
+  let { collections }: { collections: ResolvedCollection[] } = $props();
 </script>
 
 {#if collections.length > 0}

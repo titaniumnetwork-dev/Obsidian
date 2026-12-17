@@ -1,6 +1,10 @@
-<script>
-  import { twMerge } from "tailwind-merge";
-  import { tv } from "tailwind-variants";
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type {
+    HTMLAnchorAttributes,
+    HTMLButtonAttributes,
+  } from "svelte/elements";
+  import { cn, tv, type VariantProps } from "tailwind-variants";
 
   let {
     class: className,
@@ -10,7 +14,7 @@
     disabled,
     children,
     ...restProps
-  } = $props();
+  }: ButtonProps = $props();
 
   const button = tv({
     base: "rounded-lg flex gap-1.5 items-center cursor-pointer text-sm transition-colors disabled:opacity-50 disabled:cursor-default",
@@ -37,11 +41,19 @@
       size: "default",
     },
   });
+
+  type ButtonVariants = VariantProps<typeof button>;
+
+  type ButtonProps = ButtonVariants &
+    HTMLButtonAttributes &
+    HTMLAnchorAttributes & {
+      children?: Snippet;
+    };
 </script>
 
 {#if href}
   <a
-    class={twMerge(button({ variant, size }), className)}
+    class={cn(button({ variant, size }), className)}
     href={disabled ? undefined : href}
     aria-disabled={disabled || undefined}
     {...restProps}
@@ -50,7 +62,7 @@
   </a>
 {:else}
   <button
-    class={twMerge(button({ variant, size }), className)}
+    class={cn(button({ variant, size }), className)}
     {disabled}
     {...restProps}
   >

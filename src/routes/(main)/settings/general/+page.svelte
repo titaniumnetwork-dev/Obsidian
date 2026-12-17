@@ -1,8 +1,8 @@
-<script>
-  import { artFallback } from "#lib/art.js";
-  import { isAdDomain } from "#lib/ads.js";
-  import { aspects } from "#lib/aspects";
-  import { ExternalLink, Gamepad } from "#lib/components/icons";
+<script lang="ts">
+  import { artFallback } from "#lib/art.ts";
+  import { isAdDomain } from "#lib/ads.ts";
+  import { aspects } from "#lib/aspects.ts";
+  import { ExternalLink, Gamepad } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import ShortcutKeys from "#lib/components/ShortcutKeys.svelte";
   import Button from "#lib/components/ui/Button.svelte";
@@ -11,12 +11,12 @@
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
   import SettingRow from "#lib/components/ui/SettingRow.svelte";
   import Switch from "#lib/components/ui/Switch.svelte";
-  import { discordPresence } from "#lib/discordPresence.svelte.js";
+  import { discordPresence } from "#lib/discordPresence.svelte.ts";
   import {
     DEFAULT_OVERLAY_SHORTCUT,
     shortcutFromEvent,
-  } from "#lib/shortcut.js";
-  import { storage } from "#lib/storage.svelte.js";
+  } from "#lib/shortcut.ts";
+  import { storage, type Settings } from "#lib/storage.svelte.ts";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
   import { untrack } from "svelte";
 
@@ -56,7 +56,7 @@
     ...aspects.map((aspect) => ({ value: aspect.value, label: aspect.name })),
   ];
 
-  const overlayOptions = [
+  const overlayOptions: { value: Settings["overlay"]; label: string }[] = [
     { value: "default", label: "Default" },
     { value: "compact", label: "Compact" },
     { value: "overlay", label: "Overlay" },
@@ -64,7 +64,7 @@
 
   let bindingShortcut = $state(false);
 
-  function handleShortcutKeydown(e) {
+  function handleShortcutKeydown(e: KeyboardEvent) {
     if (!bindingShortcut) return;
     e.preventDefault();
     e.stopPropagation();
@@ -79,19 +79,19 @@
     bindingShortcut = false;
   }
 
-  const launchOptions = [
+  const launchOptions: { value: Settings["launch"]; label: string }[] = [
     { value: "newTab", label: "New Tab" },
     { value: "currentTab", label: "Current Tab" },
   ];
 
-  function updateAdsToggle(e) {
-    storage.updateSetting("ads", e.target.checked);
+  function updateAdsToggle(e: Event & { currentTarget: HTMLInputElement }) {
+    storage.updateSetting("ads", e.currentTarget.checked);
 
     window.location.reload();
   }
 </script>
 
-{#snippet controlsPreview(value)}
+{#snippet controlsPreview(value: string)}
   <div class="relative size-full bg-background" aria-hidden="true">
     {#if value === "default"}
       <div class="h-3 bg-card border-b border-input"></div>
@@ -126,7 +126,8 @@
       <Switch
         aria-label="Library Mode"
         checked={storage.settings.libraryMode}
-        onchange={(e) => storage.updateSetting("libraryMode", e.target.checked)}
+        onchange={(e) =>
+          storage.updateSetting("libraryMode", e.currentTarget.checked)}
       />
     </SettingRow>
     <SettingRow id="setting-keep-screen-awake" layout="inline">
@@ -137,7 +138,8 @@
       <Switch
         aria-label="Keep Screen Awake"
         checked={storage.settings.keepAwake}
-        onchange={(e) => storage.updateSetting("keepAwake", e.target.checked)}
+        onchange={(e) =>
+          storage.updateSetting("keepAwake", e.currentTarget.checked)}
       />
     </SettingRow>
     <SettingRow id="setting-launch-mode">
@@ -235,7 +237,10 @@
                 disabled={!online}
                 class={!online ? "disabled:opacity-100" : ""}
                 onchange={(e) =>
-                  storage.updateSetting("discordPresence", e.target.checked)}
+                  storage.updateSetting(
+                    "discordPresence",
+                    e.currentTarget.checked,
+                  )}
               />
             {:else}
               <Button
@@ -244,7 +249,7 @@
                 disabled={!online}
                 class="shrink-0 {!online ? 'disabled:opacity-100' : ''}"
               >
-                <SiDiscord size="16" />
+                <SiDiscord size={16} />
                 <span>Connect Discord</span>
               </Button>
             {/if}

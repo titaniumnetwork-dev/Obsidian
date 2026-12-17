@@ -1,5 +1,5 @@
-<script>
-  import { artFallback } from "#lib/art.js";
+<script lang="ts">
+  import { artFallback } from "#lib/art.ts";
   import {
     Calculator,
     Check,
@@ -8,7 +8,7 @@
     Pause,
     Search,
     Settings,
-  } from "#lib/components/icons";
+  } from "#lib/components/icons/index.ts";
   import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
@@ -20,30 +20,40 @@
   import CommandItem from "#lib/components/ui/CommandItem.svelte";
   import CommandList from "#lib/components/ui/CommandList.svelte";
   import CommandTrigger from "#lib/components/ui/CommandTrigger.svelte";
-  import { formatLastPlayed } from "#lib/formatUtils";
+  import { formatLastPlayed } from "#lib/formatUtils.ts";
   import {
     evaluateQuery,
     getCachedEvaluate,
     getEvaluate,
-  } from "#lib/mathQuery.js";
-  import { libraryItemUrl, storeItemUrl } from "#lib/routes.js";
-  import { filterAndRankGames } from "#lib/search.js";
-  import { searchSettings } from "#lib/settingsSearch.js";
-  import { gameComparator } from "#lib/sorting.js";
-  import { storage } from "#lib/storage.svelte.js";
+  } from "#lib/mathQuery.ts";
+  import { libraryItemUrl, storeItemUrl } from "#lib/routes.ts";
+  import { filterAndRankGames } from "#lib/search.ts";
+  import { searchSettings } from "#lib/settingsSearch.ts";
+  import { gameComparator } from "#lib/sorting.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import { goto } from "$app/navigation";
+  import { isDefined } from "#lib/guards.ts";
+  import type { CatalogItem } from "#lib/types.ts";
   import { onMount } from "svelte";
 
-  let { online, currentlyPlaying, showButton = true } = $props();
+  let {
+    online,
+    currentlyPlaying,
+    showButton = true,
+  }: {
+    online: boolean;
+    currentlyPlaying: CatalogItem[];
+    showButton?: boolean;
+  } = $props();
 
-  let command;
+  let command: Command | undefined;
   let isMac = $state(false);
 
   onMount(() => {
     isMac = /Mac|iPod|iPhone|iPad/.test(navigator.userAgent);
   });
 
-  function handleShortcut(e) {
+  function handleShortcut(e: KeyboardEvent) {
     if (e.key.toLowerCase() !== "k" || !(isMac ? e.metaKey : e.ctrlKey)) return;
     if (!window.matchMedia("(min-width: 48rem)").matches) return;
     e.preventDefault();
@@ -51,7 +61,7 @@
   }
 
   let searchQuery = $state("");
-  let mathResult = $state(null);
+  let mathResult = $state<string | null>(null);
 
   $effect(() => {
     const rawQuery = searchQuery;
@@ -87,14 +97,14 @@
   const libraryById = $derived(
     new Map(storage.library.map((item) => [item.id, item])),
   );
-  const isRunning = (item) => Boolean(storage.active[item.id]);
+  const isRunning = (item: CatalogItem) => Boolean(storage.active[item.id]);
 
   const currentlyPlayingDataSearch = $derived(currentlyPlaying.slice(0, 3));
 
   const recentlyPlayed = $derived(
     storage.library
       .filter((item) => !isRunning(item))
-      .filter((item) => storage.playTime[item.id]?.lastPlayed > 0)
+      .filter((item) => (storage.playTime[item.id]?.lastPlayed ?? 0) > 0)
       .toSorted(gameComparator("recent", storage.playTime))
       .slice(0, 3),
   );
@@ -102,7 +112,8 @@
   const favoritesDataSearch = $derived(
     storage.favorites
       .map((id) => libraryById.get(id))
-      .filter((item) => item && !isRunning(item))
+      .filter(isDefined)
+      .filter((item) => !isRunning(item))
       .slice(0, 3),
   );
 
@@ -136,9 +147,10 @@
   );
 
   let copied = $state(false);
-  let timeoutId = null;
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
   function handleCopy() {
+    if (!mathResult) return;
     navigator.clipboard.writeText(mathResult);
     copied = true;
 
@@ -150,7 +162,7 @@
   }
 </script>
 
-{#snippet gameIcon(id)}
+{#snippet gameIcon(id: string)}
   <img
     {@attach artFallback}
     draggable="false"
@@ -179,7 +191,9 @@
   <CommandContent>
     <CommandInput
       bind:value={searchQuery}
-      placeholder={online ? "Search library or store" : "Search library"}
+      placeholder={online
+        ? "Search library, store, settings, and math"
+        : "Search library, settings, and math"}
     >
       {#snippet hint()}
         <KenneyKeyboardIcon

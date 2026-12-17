@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import Pill from "#lib/components/ui/Pill.svelte";
-  import { artFallback } from "#lib/art.js";
+  import { artFallback } from "#lib/art.ts";
   import {
     Check,
     Pause,
@@ -9,9 +9,9 @@
     Star,
     Trash,
     X,
-  } from "#lib/components/icons";
-  import { libraryItemUrl } from "#lib/routes.js";
-  import { storage } from "#lib/storage.svelte";
+  } from "#lib/components/icons/index.ts";
+  import { libraryItemUrl } from "#lib/routes.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import { goto } from "$app/navigation";
   import Obfuscate from "./Obfuscate.svelte";
   import ConfirmDialog from "./ui/ConfirmDialog.svelte";
@@ -20,7 +20,19 @@
   import ContextMenuItem from "./ui/ContextMenuItem.svelte";
   import ContextMenuTrigger from "./ui/ContextMenuTrigger.svelte";
 
-  let { data, buttons, link, newBadge } = $props();
+  import type { CatalogItem } from "#lib/types.ts";
+
+  let {
+    data,
+    buttons,
+    link,
+    newBadge = false,
+  }: {
+    data: CatalogItem;
+    buttons?: "default" | "store";
+    link: string;
+    newBadge?: boolean;
+  } = $props();
 
   let storeLink = $derived(
     (link === "/library/"

@@ -1,8 +1,18 @@
-<script>
-  import { Check, LoaderCircle } from "#lib/components/icons";
-  import { formatBytes } from "#lib/formatUtils";
+<script lang="ts" module>
+  export interface UsageItem {
+    label: string;
+    bytes: number;
+    note: string;
+    hidden?: boolean;
+    state?: "busy" | "ready" | "pending";
+  }
+</script>
 
-  let { items } = $props();
+<script lang="ts">
+  import { Check, LoaderCircle } from "#lib/components/icons/index.ts";
+  import { formatBytes } from "#lib/formatUtils.ts";
+
+  let { items }: { items: UsageItem[] } = $props();
 
   const total = $derived(
     items.reduce((sum, item) => sum + (item.bytes || 0), 0),
@@ -10,7 +20,7 @@
 
   const shades = ["bg-primary", "bg-primary/55", "bg-primary/25"];
 
-  function share(bytes) {
+  function share(bytes: number) {
     if (!total || !bytes) return 0;
     return Math.max(2, (bytes / total) * 100);
   }

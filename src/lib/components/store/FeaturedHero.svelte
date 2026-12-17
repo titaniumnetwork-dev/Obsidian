@@ -1,18 +1,20 @@
-<script>
+<script lang="ts">
   import Pill from "#lib/components/ui/Pill.svelte";
-  import { ART_PLACEHOLDER, artFallback } from "#lib/art.js";
+  import { ART_PLACEHOLDER, artFallback } from "#lib/art.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
-  import { tagUrl } from "#lib/routes.js";
+  import { tagUrl } from "#lib/routes.ts";
   import StoreActions from "./StoreActions.svelte";
 
-  let { items } = $props();
+  import type { CatalogItem } from "#lib/types.ts";
+
+  let { items }: { items: CatalogItem[] } = $props();
 
   let index = $state(0);
   let paused = $state(false);
 
   let current = $derived(items[Math.min(index, items.length - 1)]);
 
-  const heroStyle = (id) =>
+  const heroStyle = (id: string) =>
     `--hero: url('/cdn/assets/assets/${id}/hero.webp'); --art: url("${ART_PLACEHOLDER}")`;
 
   $effect(() => {

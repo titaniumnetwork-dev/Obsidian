@@ -1,6 +1,8 @@
-<script>
-  import { Search, X } from "#lib/components/icons";
-  import { getContext, tick } from "svelte";
+<script lang="ts">
+  import { Search, X } from "#lib/components/icons/index.ts";
+  import { tick, type Snippet } from "svelte";
+  import type { HTMLInputAttributes } from "svelte/elements";
+  import { getCommand } from "./context.ts";
   import InputGroup from "./InputGroup.svelte";
   import InputGroupAddon from "./InputGroupAddon.svelte";
   import InputGroupInput from "./InputGroupInput.svelte";
@@ -11,10 +13,10 @@
     placeholder,
     hint,
     ...restProps
-  } = $props();
-  const ctx = getContext("Command");
+  }: HTMLInputAttributes & { hint?: Snippet } = $props();
+  const ctx = getCommand();
 
-  function handleKeydown(e) {
+  function handleKeydown(e: KeyboardEvent) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
       ctx.updateSelection((ctx.selectedIndex ?? 0) + 1);

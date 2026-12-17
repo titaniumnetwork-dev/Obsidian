@@ -1,15 +1,26 @@
-<script>
-  import { unlockTheme } from "#lib/unlockTheme.js";
-  import { Key, Moon, Sparkles, Sun } from "#lib/components/icons";
+<script lang="ts">
+  import { unlockTheme } from "#lib/unlockTheme.ts";
+  import { Key, Moon, Sparkles, Sun } from "#lib/components/icons/index.ts";
   import ChoiceTile from "#lib/components/ui/ChoiceTile.svelte";
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
   import SettingRow from "#lib/components/ui/SettingRow.svelte";
   import Switch from "#lib/components/ui/Switch.svelte";
-  import { storage } from "#lib/storage.svelte";
-  import { themes } from "#lib/themes";
+  import { storage } from "#lib/storage.svelte.ts";
+  import { themes, type Theme } from "#lib/themes.ts";
+  import type { ComponentProps } from "svelte";
   import { onMount } from "svelte";
+  import type CodeMirror from "svelte-codemirror-editor";
 
-  let editor = $state.raw(null);
+  type CodeMirrorProps = ComponentProps<typeof CodeMirror>;
+
+  interface CssEditor {
+    Component: typeof CodeMirror;
+    theme: CodeMirrorProps["theme"];
+    extensions: CodeMirrorProps["extensions"];
+    lang: CodeMirrorProps["lang"];
+  }
+
+  let editor = $state.raw<CssEditor | null>(null);
 
   onMount(() => {
     let active = true;
@@ -158,7 +169,7 @@
   );
 </script>
 
-{#snippet themeGrid(list)}
+{#snippet themeGrid(list: Theme[])}
   <div
     class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2"
   >
@@ -213,7 +224,7 @@
   </div>
 {/snippet}
 
-{#snippet cardPreview(value)}
+{#snippet cardPreview(value: string)}
   <div class="size-full bg-background flex items-center justify-center">
     {#if value === "compact"}
       <div class="size-9 rounded-md bg-input/40 border border-input"></div>
@@ -312,7 +323,10 @@
         aria-label="Favorites on Top"
         checked={storage.settings.libraryFavoritesFirst}
         onchange={(e) =>
-          storage.updateSetting("libraryFavoritesFirst", e.target.checked)}
+          storage.updateSetting(
+            "libraryFavoritesFirst",
+            e.currentTarget.checked,
+          )}
       />
     </SettingRow>
   </SettingGroup>
@@ -329,7 +343,8 @@
             theme={editor.theme}
             extensions={editor.extensions}
             lineWrapping={true}
-            onchange={(value) => storage.updateSetting("customCSS", value)}
+            onchange={(value: string) =>
+              storage.updateSetting("customCSS", value)}
             value={storage.settings.customCSS}
             lang={editor.lang}
           />

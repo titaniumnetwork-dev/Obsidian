@@ -1,5 +1,29 @@
-<script module>
-  export function totalDownloadedBytes(downloaded) {
+<script lang="ts" module>
+  import type {
+    CatalogItem,
+    DownloadedVersions,
+    DownloadMeta,
+  } from "#lib/types.ts";
+  import type { DownloadTask } from "#lib/gameDownload.svelte.ts";
+
+  export interface DownloadItem {
+    key: string;
+    versionKey: string;
+    active?: DownloadTask;
+    meta?: DownloadMeta;
+  }
+
+  interface DownloadGroup {
+    id: string;
+    game: CatalogItem | null;
+    items: DownloadItem[];
+    totalSize: number;
+    latestAt: number;
+  }
+
+  export function totalDownloadedBytes(
+    downloaded: Record<string, DownloadedVersions>,
+  ) {
     return Object.values(downloaded).reduce(
       (sum, versions) =>
         sum +
@@ -12,20 +36,26 @@
   }
 </script>
 
-<script>
-  import { artFallback } from "#lib/art.js";
-  import { Download, Gamepad, RotateCw, Trash, X } from "#lib/components/icons";
+<script lang="ts">
+  import { artFallback } from "#lib/art.ts";
+  import {
+    Download,
+    Gamepad,
+    RotateCw,
+    Trash,
+    X,
+  } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import ConfirmDialog from "#lib/components/ui/ConfirmDialog.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
-  import { formatBytes } from "#lib/formatUtils";
-  import { gameDownload } from "#lib/gameDownload.svelte.js";
-  import { libraryItemUrl } from "#lib/routes.js";
-  import { storage } from "#lib/storage.svelte";
-  import { findGameVersion } from "#lib/versions.js";
+  import { formatBytes } from "#lib/formatUtils.ts";
+  import { gameDownload } from "#lib/gameDownload.svelte.ts";
+  import { libraryItemUrl } from "#lib/routes.ts";
+  import { storage } from "#lib/storage.svelte.ts";
+  import { findGameVersion } from "#lib/versions.ts";
 
-  let { online, id } = $props();
+  let { online, id }: { online: boolean; id?: string } = $props();
 
   let clearingDownloads = $state(false);
 
@@ -44,8 +74,8 @@
   );
 
   const groups = $derived.by(() => {
-    const byId = new Map();
-    const groupFor = (id) => {
+    const byId = new Map<string, DownloadGroup>();
+    const groupFor = (id: string) => {
       if (!byId.has(id)) {
         byId.set(id, {
           id,
@@ -55,7 +85,7 @@
           latestAt: 0,
         });
       }
-      return byId.get(id);
+      return byId.get(id)!;
     };
 
     for (const entry of activeEntries) {
@@ -74,7 +104,7 @@
         const group = groupFor(id);
         group.items.push({
           key: versionKey,
-          versionKey: meta?.versionKey || versionKey || meta?.version,
+          versionKey: meta?.versionKey || versionKey,
           meta,
         });
         group.totalSize += Number(meta?.size) || 0;
@@ -93,7 +123,7 @@
     return [...byId.values()].sort((a, b) => b.latestAt - a.latestAt);
   });
 
-  function progressPercent(active) {
+  function progressPercent(active: DownloadTask) {
     if (active.totalBytes > 0) {
       return Math.min(
         100,
@@ -105,7 +135,7 @@
       : 0;
   }
 
-  function getProgressLabel(active) {
+  function getProgressLabel(active: DownloadTask) {
     if (active.status === "preparing") return "Preparing...";
     if (active.downloadingRuntime) return "Downloading runtime...";
     const pct = progressPercent(active);
@@ -129,7 +159,7 @@
   }
 </script>
 
-{#snippet gameThumb(id, game)}
+{#snippet gameThumb(id: string, game: CatalogItem | null)}
   {#if game}
     <img
       {@attach artFallback}
@@ -146,13 +176,17 @@
   {/if}
 {/snippet}
 
-{#snippet gameName(id, game)}
+{#snippet gameName(id: string, game: CatalogItem | null)}
   <a href={libraryItemUrl(id)} class="font-medium truncate block">
     <Obfuscate text={game?.title || id} />
   </a>
 {/snippet}
 
-{#snippet downloadActions(id, game, downloadedKey)}
+{#snippet downloadActions(
+  id: string,
+  game: CatalogItem | null,
+  downloadedKey: string,
+)}
   {@const hasUpdate = game && gameDownload.needsUpdate(game, downloadedKey)}
   <div class="flex items-center gap-1.5 shrink-0">
     {#if hasUpdate && online}
@@ -177,7 +211,12 @@
   </div>
 {/snippet}
 
-{#snippet itemDetails(id, game, item, withName)}
+{#snippet itemDetails(
+  id: string,
+  game: CatalogItem | null,
+  item: DownloadItem,
+  withName: boolean,
+)}
   {@const version =
     game && item.versionKey ? findGameVersion(game, item.versionKey) : null}
   {@const versionLabel = game?.versions
@@ -208,7 +247,7 @@
       {@render gameName(id, game)}
       <p class="text-xs text-muted truncate tabular-nums">
         {formatBytes(
-          item.meta.size,
+          item.meta?.size ?? 0,
         )}{#if versionLabel}{` - ${versionLabel}`}{/if}
       </p>
     </div>
@@ -216,13 +255,13 @@
     <div class="min-w-0">
       <p class="truncate">{versionLabel || item.versionKey}</p>
       <p class="text-xs text-muted tabular-nums">
-        {formatBytes(item.meta.size)}
+        {formatBytes(item.meta?.size ?? 0)}
       </p>
     </div>
   {/if}
 {/snippet}
 
-{#snippet itemActions(id, game, item)}
+{#snippet itemActions(id: string, game: CatalogItem | null, item: DownloadItem)}
   {#if item.active}
     <Button
       variant="outline"

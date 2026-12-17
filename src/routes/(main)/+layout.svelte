@@ -1,30 +1,31 @@
-<script>
+<script lang="ts">
   import {
     handleBeforeUnload,
     handlePanicKey,
     requestPersistentStorage,
     toasterOptions,
     watchActiveWindows,
-  } from "#lib/appShell.js";
+  } from "#lib/appShell.ts";
   import {
     fetchClientCatalog,
     fetchClientCollections,
     fetchClientPorters,
-  } from "#lib/clientCatalog.js";
+  } from "#lib/clientCatalog.ts";
   import Footer from "#lib/components/Footer.svelte";
   import MobileBottomBar from "#lib/components/MobileBottomBar.svelte";
   import Sidebar from "#lib/components/Sidebar.svelte";
   import VersionSelectModal from "#lib/components/VersionSelectModal.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
-  import "#lib/consoleMessage.js";
-  import { discordPresence } from "#lib/discordPresence.svelte.js";
-  import "#lib/konami.svelte.js";
-  import { storage } from "#lib/storage.svelte";
+  import "#lib/consoleMessage.ts";
+  import { discordPresence } from "#lib/discordPresence.svelte.ts";
+  import "#lib/konami.svelte.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import "#lib/style/layout.css";
-  import { useWakeLock } from "#lib/wakeLock.svelte.js";
+  import { useWakeLock } from "#lib/wakeLock.svelte.ts";
   import { afterNavigate, beforeNavigate } from "$app/navigation";
   import { page } from "$app/state";
+  import type { CatalogItem } from "#lib/types.ts";
   import { onMount, untrack } from "svelte";
   import { Toaster } from "svelte-sonner";
 
@@ -41,8 +42,8 @@
     }
   });
 
-  let scrollContainer = $state(null);
-  let versionModalGame = $state(null);
+  let scrollContainer = $state<HTMLDivElement | null>(null);
+  let versionModalGame = $state<CatalogItem | null>(null);
   function hasAcceptedGate() {
     if (typeof window === "undefined") return false;
     try {
@@ -55,11 +56,11 @@
   let mounted = $state(false);
   let gateManualAccept = $state(hasAcceptedGate());
   let gateAccepted = $derived(!data.gateEnabled || gateManualAccept);
-  const scrollPositions = new Map();
+  const scrollPositions = new Map<string, number>();
 
-  const scrollKey = (url) => url.pathname + url.search;
+  const scrollKey = (url: URL) => url.pathname + url.search;
 
-  function scrollToTop(behavior) {
+  function scrollToTop(behavior: ScrollBehavior) {
     scrollContainer?.scrollTo({ top: 0, behavior });
   }
 
@@ -69,30 +70,32 @@
     }
   });
 
-  function revealSetting(id, attempt = 0) {
+  function revealSetting(id: string, attempt = 0) {
     requestAnimationFrame(() => {
       const el = document.getElementById(id);
-      if (!el || !scrollContainer) {
+      const container = scrollContainer;
+      if (!el || !container) {
         if (attempt < 20) setTimeout(() => revealSetting(id, attempt + 1), 50);
         return;
       }
 
       const targetTop = () => {
-        const box = scrollContainer.getBoundingClientRect();
+        const box = container.getBoundingClientRect();
         const rect = el.getBoundingClientRect();
         const offset =
           16 +
-          (document.querySelector("[data-settings-tabs]")?.offsetHeight ?? 0);
-        const top = scrollContainer.scrollTop + rect.top - box.top - offset;
-        const max = scrollContainer.scrollHeight - scrollContainer.clientHeight;
+          (document.querySelector<HTMLElement>("[data-settings-tabs]")
+            ?.offsetHeight ?? 0);
+        const top = container.scrollTop + rect.top - box.top - offset;
+        const max = container.scrollHeight - container.clientHeight;
         return Math.round(Math.max(0, Math.min(max, top)));
       };
 
-      scrollContainer.scrollTo({ top: targetTop(), behavior: "smooth" });
+      container.scrollTo({ top: targetTop(), behavior: "smooth" });
       setTimeout(() => {
         const top = targetTop();
-        if (Math.abs(scrollContainer.scrollTop - top) > 2) {
-          scrollContainer.scrollTo({ top, behavior: "smooth" });
+        if (Math.abs(container.scrollTop - top) > 2) {
+          container.scrollTo({ top, behavior: "smooth" });
         }
       }, 700);
 

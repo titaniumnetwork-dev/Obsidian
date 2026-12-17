@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import MenuItem from "#lib/components/ui/MenuItem.svelte";
-  import { artFallback } from "#lib/art.js";
+  import { artFallback } from "#lib/art.ts";
   import Head from "#lib/components/Head.svelte";
   import {
     Check,
@@ -22,31 +22,45 @@
     Trash,
     Video,
     X,
-  } from "#lib/components/icons";
+  } from "#lib/components/icons/index.ts";
   import KenneyGamepadIcon from "#lib/components/KenneyGamepadIcon.svelte";
   import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Offline from "#lib/components/Offline.svelte";
   import ShortcutKeys from "#lib/components/ShortcutKeys.svelte";
   import Button from "#lib/components/ui/Button.svelte";
-  import { discordPresence } from "#lib/discordPresence.svelte.js";
-  import { emulators } from "#lib/emulators.js";
-  import { pauseGame, prepareFrame } from "#lib/gamePause.js";
+  import { discordPresence } from "#lib/discordPresence.svelte.ts";
+  import { emulators } from "#lib/emulators.ts";
+  import { pauseGame, prepareFrame } from "#lib/gamePause.ts";
   import {
     emuPlayerUrl,
     flashPlayerUrl,
     libraryItemUrl,
     storeItemUrl,
-  } from "#lib/routes.js";
-  import { storage } from "#lib/storage.svelte.js";
-  import { matchesShortcut } from "#lib/shortcut.js";
-  import { resolveGameVersion } from "#lib/versions.js";
+  } from "#lib/routes.ts";
+  import { storage, type BindType } from "#lib/storage.svelte.ts";
+  import { matchesShortcut, type Shortcut } from "#lib/shortcut.ts";
+  import type { GamepadTrigger } from "#lib/types.ts";
+  import { resolveGameVersion } from "#lib/versions.ts";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { onMount, untrack } from "svelte";
   import { fade } from "svelte/transition";
 
   let { data } = $props();
+
+  type BindTarget = Exclude<BindType, "all">;
+
+  interface BindingModal {
+    type: BindTarget;
+    step: "trigger" | "target";
+    id?: string;
+    from?: string;
+    to?: string;
+    toKeyCode?: number;
+    toKey?: string;
+    trigger?: GamepadTrigger;
+  }
 
   const game = $derived(data.currentData);
   const aspectRatio = $derived(storage.settings.aspect || "h-full w-full");
@@ -85,14 +99,14 @@
     ["crt-geom.glslp", "CRT TV"],
   ];
 
-  let frame = $state(null);
+  let frame = $state<HTMLIFrameElement | null>(null);
   let activeControllerType = $state("xbox");
   let isGamepadConnected = $state(false);
 
-  let keybindsMenu = $state();
-  let emulationMenu = $state();
-  let shadersMenu = $state();
-  let recordingMenu = $state();
+  let keybindsMenu = $state<HTMLDivElement>();
+  let emulationMenu = $state<HTMLDivElement>();
+  let shadersMenu = $state<HTMLDivElement>();
+  let recordingMenu = $state<HTMLDivElement>();
 
   let isKeybindsOpen = $state(false);
   let isEmulationOpen = $state(false);
@@ -100,14 +114,14 @@
   let isRecordingOpen = $state(false);
   let shader = $state("disabled");
 
-  let controlsTab = $state("keyboard");
-  let bindingModal = $state(null);
+  let controlsTab = $state<BindTarget>("keyboard");
+  let bindingModal = $state<BindingModal | null>(null);
 
   const overlayMode = $derived(storage.settings.overlay === "overlay");
   const canQuit = window.opener || storage.settings.launch === "currentTab";
   let overlayOpen = $state(false);
-  let overlayPanel = $state();
-  let resumeGame = null;
+  let overlayPanel = $state<HTMLDivElement>();
+  let resumeGame: (() => void) | null = null;
   let sessionSeconds = $state(0);
 
   const sessionLabel = $derived.by(() => {
@@ -150,7 +164,7 @@
   const overlayPopover =
     "group-data-[overlay-style=overlay]:[position-area:top_span-right] sm:group-data-[overlay-style=overlay]:[position-area:left_span-bottom] group-data-[overlay-style=overlay]:mt-0 max-sm:group-data-[overlay-style=overlay]:mb-2.5 sm:group-data-[overlay-style=overlay]:mr-6";
 
-  const MODIFIER_KEYS = [
+  const MODIFIER_KEYS: [keyof Shortcut, string, number, string][] = [
     ["shift", "ShiftLeft", 16, "Shift"],
     ["ctrl", "ControlLeft", 17, "Control"],
     ["alt", "AltLeft", 18, "Alt"],
@@ -211,7 +225,6 @@
   }
 
   const urlVersion = $derived(page.url.searchParams.get("version"));
-  const gameType = $derived(activeVersion?.type || game?.type);
 
   const activeVersion = $derived.by(() => {
     if (!game) return null;
@@ -234,6 +247,8 @@
     );
   });
 
+  const gameType = $derived(activeVersion?.type || game?.type);
+
   let framePath = $derived.by(() => {
     if (!game || !activeVersion) return "";
     const { id } = game;
@@ -244,6 +259,7 @@
       return flashPlayerUrl(`/cdn/m/f/${id}/${ver}/${id}.bin`);
     if (type === "Emulation") {
       const core = emulators.find((emu) => emu.id === emulator)?.core;
+      if (!core) return "";
       return emuPlayerUrl(core, `/cdn/m/e/${id}/${ver}${rom}`);
     }
     return "";
@@ -283,18 +299,33 @@
     controlsTab === "keyboard" ? keybinds : gamepadBinds,
   );
 
-  function startBinding(modal) {
+  function blurActive() {
+    if (document.activeElement instanceof HTMLElement)
+      document.activeElement.blur();
+  }
+
+  function startBinding(modal: BindingModal) {
     bindingModal = modal;
-    document.activeElement?.blur();
+    blurActive();
     keybindsMenu?.focus();
   }
 
-  function handleKeydown(e) {
-    if (!bindingModal) return;
+  function removeBind(bindId: string) {
+    if (!game) return;
+    if (controlsTab === "keyboard") storage.removeKeybind(game.id, bindId);
+    else storage.removeGamepadBind(game.id, bindId);
+  }
+
+  function clearBinds() {
+    if (game) storage.clearGameKeybinds(game.id, controlsTab);
+  }
+
+  function handleKeydown(e: KeyboardEvent) {
+    if (!bindingModal || !game) return;
 
     e.preventDefault();
     e.stopPropagation();
-    document.activeElement?.blur();
+    blurActive();
 
     if (e.code === "Escape") {
       bindingModal = null;
@@ -305,8 +336,8 @@
       bindingModal;
 
     if (type === "keyboard" && step === "trigger") {
-      if (id) {
-        storage.setKeybind(game.id, e.code, to, toKeyCode, toKey, id);
+      if (id && to) {
+        storage.setKeybind(game.id, e.code, to, toKeyCode ?? 0, toKey, id);
         bindingModal = null;
       } else {
         bindingModal.from = e.code;
@@ -314,15 +345,15 @@
       }
     } else if (step === "target") {
       bindingModal = null;
-      if (type === "keyboard") {
+      if (type === "keyboard" && from) {
         storage.setKeybind(game.id, from, e.code, e.keyCode, e.key, id);
-      } else {
+      } else if (type === "controller" && trigger) {
         storage.setGamepadBind(game.id, trigger, e.code, e.keyCode, e.key, id);
       }
     }
   }
 
-  function handleGameKey(e) {
+  function handleGameKey(e: KeyboardEvent) {
     if (!e.isTrusted) return;
     if (bindingModal) {
       if (e.type === "keydown") handleKeydown(e);
@@ -357,7 +388,12 @@
     }
   }
 
-  function dispatchGameEvent(type, code, keyCode = 0, keyName = "") {
+  function dispatchGameEvent(
+    type: string,
+    code: string,
+    keyCode = 0,
+    keyName = "",
+  ) {
     const doc = frame?.contentWindow?.document;
     if (!doc) return;
 
@@ -386,11 +422,11 @@
   }
 
   const DEADZONE = 0.4;
-  let previousTriggerState = {};
-  let previousGamepadButtons = {};
-  let previousGamepadAxes = {};
+  const previousTriggerState: Record<string, boolean> = {};
+  const previousGamepadButtons: Record<number, boolean[]> = {};
+  const previousGamepadAxes: Record<number, number[]> = {};
 
-  function isTriggerActive(gp, trigger) {
+  function isTriggerActive(gp: Gamepad, trigger: GamepadTrigger | undefined) {
     if (!trigger) return false;
     if (trigger.buttons) {
       return trigger.buttons.some((b) => gp.buttons?.[b]?.pressed);
@@ -427,7 +463,7 @@
   }
 
   $effect(() => {
-    let rafId;
+    let rafId: number;
 
     function poll() {
       const gamepads = navigator.getGamepads?.() ?? [];
@@ -457,7 +493,7 @@
           bindingModal?.type === "controller" &&
           bindingModal.step === "trigger"
         ) {
-          let detected = null;
+          let detected: GamepadTrigger | null = null;
 
           const btnIdx = gp.buttons?.findIndex(
             (btn, b) => btn?.pressed && !prevBtns[b],
@@ -476,8 +512,8 @@
           }
 
           if (detected) {
-            if (bindingModal.id) {
-              const { id, to, toKeyCode, toKey } = bindingModal;
+            if (bindingModal.id && bindingModal.to && game) {
+              const { id, to, toKeyCode = 0, toKey } = bindingModal;
               previousTriggerState[id] = true;
               bindingModal = null;
               storage.setGamepadBind(
@@ -553,28 +589,30 @@
         win.focus();
       });
 
-      for (const type of ["keydown", "keyup"]) {
+      for (const type of ["keydown", "keyup"] as const) {
         win.addEventListener(type, handleGameKey, true);
       }
     } catch {}
   }
 
-  let mediaRecorder = $state(null);
-  let videoBlob = $state(null);
-  let recordedChunks = [];
+  let mediaRecorder = $state<MediaRecorder | null>(null);
+  let videoBlob = $state<Blob | null>(null);
+  let recordedChunks: Blob[] = [];
   let fileExtension = $state("webm");
 
   function generateFilename() {
-    const fmt = new Intl.DateTimeFormat("en-US", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    })
-      .formatToParts(new Date())
-      .reduce((acc, { type, value }) => ({ ...acc, [type]: value }), {});
+    const fmt = Object.fromEntries(
+      new Intl.DateTimeFormat("en-US", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      })
+        .formatToParts(new Date())
+        .map(({ type, value }) => [type, value]),
+    );
 
     return `Screen Recording ${fmt.year}-${fmt.month}-${fmt.day} at ${fmt.hour}-${fmt.minute} ${fmt.dayPeriod}`;
   }
@@ -596,8 +634,8 @@
       });
 
       const [videoTrack] = stream.getVideoTracks();
-      if ("RestrictionTarget" in window && videoTrack?.restrictTo) {
-        const target = await RestrictionTarget.fromElement(frame);
+      if (window.RestrictionTarget && videoTrack?.restrictTo && frame) {
+        const target = await window.RestrictionTarget.fromElement(frame);
         await videoTrack.restrictTo(target);
       }
 
@@ -630,11 +668,12 @@
   }
 
   async function downloadVideo() {
-    if (!videoBlob) return;
+    const blob = videoBlob;
+    if (!blob) return;
     const filename = `${generateFilename()}.${fileExtension}`;
 
     const fallbackDownload = () => {
-      const url = URL.createObjectURL(videoBlob);
+      const url = URL.createObjectURL(blob);
       const a = Object.assign(document.createElement("a"), {
         style: "display:none",
         href: url,
@@ -648,7 +687,7 @@
       }, 100);
     };
 
-    if ("showSaveFilePicker" in window) {
+    if (window.showSaveFilePicker) {
       try {
         const mimeKey = fileExtension === "mp4" ? "video/mp4" : "video/webm";
         const handle = await window.showSaveFilePicker({
@@ -657,10 +696,11 @@
           types: [{ accept: { [mimeKey]: [`.${fileExtension}`] } }],
         });
         const writable = await handle.createWritable();
-        await writable.write(videoBlob);
+        await writable.write(blob);
         await writable.close();
       } catch (err) {
-        if (err.name !== "AbortError") fallbackDownload();
+        if (!(err instanceof DOMException && err.name === "AbortError"))
+          fallbackDownload();
       }
     } else {
       fallbackDownload();
@@ -671,6 +711,7 @@
     const emu = frame?.contentWindow?.EJS_emulator;
     if (!emu) return;
     emu.storage.states.get(`${emu.getBaseFileName()}.state`).then((state) => {
+      if (!state) return;
       emu.gameManager.loadState(state);
       emu.displayMessage(emu.localization("Save loaded"));
     });
@@ -691,17 +732,17 @@
     emu?.changeSettingOption("shader", newShader);
     shader = newShader;
     if (emu?.paused) {
-      emu.play();
-      requestAnimationFrame(() => requestAnimationFrame(() => emu.pause()));
+      emu.play?.();
+      requestAnimationFrame(() => requestAnimationFrame(() => emu.pause?.()));
     }
   }
 
   function quitCurrent() {
     if (game) {
       storage.quitActive(game.id);
-      window.location = libraryItemUrl(game.id);
+      window.location.href = libraryItemUrl(game.id);
     } else {
-      window.location = "/library";
+      window.location.href = "/library";
     }
   }
 
@@ -837,7 +878,7 @@
   });
 </script>
 
-{#snippet gamepadIcons(trigger)}
+{#snippet gamepadIcons(trigger: GamepadTrigger | undefined)}
   {#if trigger?.buttons}
     {#each trigger.buttons as btn}
       <KenneyGamepadIcon button={btn} type={activeControllerType} />
@@ -982,7 +1023,7 @@
       >
         <MenuItem
           onclick={() => {
-            emulationMenu.hidePopover();
+            emulationMenu?.hidePopover();
             emulationSave();
           }}
         >
@@ -991,7 +1032,7 @@
         </MenuItem>
         <MenuItem
           onclick={() => {
-            emulationMenu.hidePopover();
+            emulationMenu?.hidePopover();
             emulationLoadSave();
           }}
         >
@@ -1183,7 +1224,7 @@
                       })}
                     class="flex items-center justify-center p-0.5 rounded-md cursor-pointer outline-none bg-card border border-input hover:bg-secondary transition-colors"
                   >
-                    {#if controlsTab === "keyboard"}
+                    {#if "from" in bind}
                       <KenneyKeyboardIcon key={bind.from} />
                     {:else}
                       {@render gamepadIcons(bind.trigger)}
@@ -1206,10 +1247,7 @@
                   variant="outline"
                   size="icon-sm"
                   class="shrink-0"
-                  onclick={() =>
-                    controlsTab === "keyboard"
-                      ? storage.removeKeybind(game.id, bind.id)
-                      : storage.removeGamepadBind(game.id, bind.id)}
+                  onclick={() => removeBind(bind.id)}
                   aria-label="Remove entry"
                 >
                   <Trash size="14" />
@@ -1229,10 +1267,7 @@
             <span><Obfuscate text="Add Keybind" /></span>
           </Button>
           {#if activeBinds.length > 0}
-            <Button
-              variant="outline"
-              onclick={() => storage.clearGameKeybinds(game.id, controlsTab)}
-            >
+            <Button variant="outline" onclick={clearBinds}>
               <span><Obfuscate text="Clear" /></span>
             </Button>
           {/if}
@@ -1284,7 +1319,7 @@
       {#if videoBlob}
         <MenuItem
           onclick={() => {
-            recordingMenu.hidePopover();
+            recordingMenu?.hidePopover();
             downloadVideo();
           }}
         >
@@ -1293,14 +1328,14 @@
         </MenuItem>
       {/if}
       {#if mediaRecorder}
-        <MenuItem onclick={() => mediaRecorder.stop()}>
+        <MenuItem onclick={() => mediaRecorder?.stop()}>
           <X size="16" />
           <span><Obfuscate text="Stop Recording" /></span>
         </MenuItem>
       {:else}
         <MenuItem
           onclick={() => {
-            recordingMenu.hidePopover();
+            recordingMenu?.hidePopover();
             startRecording();
           }}
         >

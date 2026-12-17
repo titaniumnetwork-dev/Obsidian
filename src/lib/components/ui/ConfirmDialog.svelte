@@ -1,12 +1,25 @@
-<script>
+<script lang="ts">
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import AlertDialog from "./AlertDialog.svelte";
   import AlertDialogClose from "./AlertDialogClose.svelte";
   import AlertDialogContent from "./AlertDialogContent.svelte";
   import AlertDialogTrigger from "./AlertDialogTrigger.svelte";
+  import type { Snippet } from "svelte";
   import Button from "./Button.svelte";
 
-  let { title, description, confirmLabel, onconfirm, trigger } = $props();
+  let {
+    title,
+    description,
+    confirmLabel,
+    onconfirm,
+    trigger,
+  }: {
+    title: string;
+    description?: string;
+    confirmLabel: string;
+    onconfirm: () => void;
+    trigger: Snippet;
+  } = $props();
 </script>
 
 <AlertDialog>

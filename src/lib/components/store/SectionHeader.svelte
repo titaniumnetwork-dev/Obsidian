@@ -1,7 +1,13 @@
-<script>
+<script lang="ts">
   import Obfuscate from "#lib/components/Obfuscate.svelte";
 
-  let { title, subtitle, children } = $props();
+  import type { Snippet } from "svelte";
+
+  let {
+    title,
+    subtitle,
+    children,
+  }: { title: string; subtitle?: string; children?: Snippet } = $props();
 </script>
 
 <div class="flex items-center justify-between gap-3 px-4 min-h-9">

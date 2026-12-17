@@ -1,17 +1,26 @@
-<script>
+<script lang="ts">
   import {
     Gamepad,
     Home,
     LayoutGrid,
     Settings,
     Store,
-  } from "#lib/components/icons";
-  import { ROUTES, canonicalPath } from "#lib/routes.js";
-  import { storage } from "#lib/storage.svelte.js";
+    type Icon,
+  } from "#lib/components/icons/index.ts";
+  import { ROUTES, canonicalPath } from "#lib/routes.ts";
+  import { storage } from "#lib/storage.svelte.ts";
   import { page } from "$app/state";
   import Obfuscate from "./Obfuscate.svelte";
 
-  const tabs = [
+  interface Tab {
+    name: string;
+    href: string;
+    canonical: string;
+    prefix?: string;
+    icon: Icon;
+  }
+
+  const tabs: Tab[] = [
     { name: "Home", href: "/", canonical: "/", icon: Home },
     {
       name: "Library",
@@ -35,7 +44,7 @@
     },
   ];
 
-  function isTabActive(tab) {
+  function isTabActive(tab: Tab) {
     const pathname = canonicalPath(page.url.pathname);
     if (tab.canonical === "/") {
       return pathname === "/";
@@ -44,7 +53,7 @@
     return pathname === prefix || pathname.startsWith(prefix + "/");
   }
 
-  function isTabHidden(tab) {
+  function isTabHidden(tab: Tab) {
     return tab.href === "/" && storage.settings.libraryMode;
   }
 

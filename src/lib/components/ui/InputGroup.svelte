@@ -1,18 +1,20 @@
-<script>
-  import { twMerge } from "tailwind-merge";
-  import { tv } from "tailwind-variants";
+<script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
+  import { cn, tv } from "tailwind-variants";
 
   let {
     class: className,
     size,
     width,
-    disabled,
     children,
     ...restProps
+  }: HTMLAttributes<HTMLDivElement> & {
+    size?: "default" | "sm";
+    width?: "default" | "fixed";
   } = $props();
 
   const inputGroup = tv({
-    base: "bg-input/30 text-sm transition-colors disabled:opacity-50 border border-input outline-none focus-within:border-muted/40 focus-within:bg-input/45 rounded-lg w-full placeholder:text-muted flex items-center",
+    base: "bg-input/30 text-sm transition-colors border border-input outline-none focus-within:border-muted/40 focus-within:bg-input/45 rounded-lg w-full placeholder:text-muted flex items-center",
     variants: {
       size: {
         default: "h-9",
@@ -30,10 +32,6 @@
   });
 </script>
 
-<div
-  class={twMerge(inputGroup({ size, width }), className)}
-  {disabled}
-  {...restProps}
->
+<div class={cn(inputGroup({ size, width }), className)} {...restProps}>
   {@render children?.()}
 </div>
