@@ -4,12 +4,18 @@
   import { aspects } from "#lib/aspects";
   import { ExternalLink, Gamepad } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
+  import ShortcutKeys from "#lib/components/ShortcutKeys.svelte";
   import Button from "#lib/components/ui/Button.svelte";
+  import ChoiceTile from "#lib/components/ui/ChoiceTile.svelte";
   import Segmented from "#lib/components/ui/Segmented.svelte";
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
   import SettingRow from "#lib/components/ui/SettingRow.svelte";
   import Switch from "#lib/components/ui/Switch.svelte";
   import { discordPresence } from "#lib/discordPresence.svelte.js";
+  import {
+    DEFAULT_OVERLAY_SHORTCUT,
+    shortcutFromEvent,
+  } from "#lib/shortcut.js";
   import { storage } from "#lib/storage.svelte.js";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
   import { untrack } from "svelte";
@@ -53,8 +59,25 @@
   const overlayOptions = [
     { value: "default", label: "Default" },
     { value: "compact", label: "Compact" },
-    { value: "overlay", label: "Overlay (Coming Soon)", disabled: true },
+    { value: "overlay", label: "Overlay" },
   ];
+
+  let bindingShortcut = $state(false);
+
+  function handleShortcutKeydown(e) {
+    if (!bindingShortcut) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.code === "Escape") {
+      storage.updateSetting("overlayShortcut", DEFAULT_OVERLAY_SHORTCUT);
+      bindingShortcut = false;
+      return;
+    }
+    const shortcut = shortcutFromEvent(e);
+    if (!shortcut) return;
+    storage.updateSetting("overlayShortcut", shortcut);
+    bindingShortcut = false;
+  }
 
   const launchOptions = [
     { value: "newTab", label: "New Tab" },
@@ -68,7 +91,32 @@
   }
 </script>
 
-<svelte:window bind:online />
+{#snippet controlsPreview(value)}
+  <div class="relative size-full bg-background" aria-hidden="true">
+    {#if value === "default"}
+      <div class="h-3 bg-card border-b border-input"></div>
+      <div
+        class="absolute inset-x-2 top-5 bottom-2 rounded-sm bg-input/40"
+      ></div>
+    {:else if value === "compact"}
+      <div class="absolute inset-2 rounded-sm bg-input/40"></div>
+      <div
+        class="absolute top-3 right-3 h-2.5 w-7 rounded-sm bg-card border border-input"
+      ></div>
+    {:else}
+      <div class="absolute inset-2 rounded-sm bg-input/40"></div>
+      <div
+        class="absolute top-2 right-2 bottom-2 w-1/3 rounded-sm bg-card border border-input p-1 flex flex-col gap-1"
+      >
+        <div class="h-1.5 w-3/4 rounded-full bg-foreground/80"></div>
+        <div class="h-1.5 w-full rounded-full bg-input"></div>
+        <div class="h-1.5 w-full rounded-full bg-input"></div>
+      </div>
+    {/if}
+  </div>
+{/snippet}
+
+<svelte:window bind:online onkeydown={handleShortcutKeydown} />
 
 <div class="flex flex-col gap-6">
   <SettingGroup title="Behavior">
@@ -119,17 +167,51 @@
         onchange={(value) => storage.updateSetting("aspect", value)}
       />
     </SettingRow>
-    <SettingRow>
+    <SettingRow layout="wide">
       {#snippet title()}<Obfuscate text="Game Controls" />{/snippet}
       {#snippet description()}
         <Obfuscate text="Change the in game controls style" />
       {/snippet}
-      <Segmented
-        options={overlayOptions}
-        value={storage.settings.overlay}
-        onchange={(value) => storage.updateSetting("overlay", value)}
-      />
+      <div class="grid grid-cols-3 gap-2 w-full md:w-96">
+        {#each overlayOptions as option (option.value)}
+          <ChoiceTile
+            active={storage.settings.overlay === option.value}
+            onclick={() => storage.updateSetting("overlay", option.value)}
+          >
+            {#snippet preview()}{@render controlsPreview(
+                option.value,
+              )}{/snippet}
+            {#snippet label()}{option.label}{/snippet}
+          </ChoiceTile>
+        {/each}
+      </div>
     </SettingRow>
+    {#if storage.settings.overlay === "overlay"}
+      <SettingRow>
+        {#snippet title()}Overlay Shortcut{/snippet}
+        {#snippet description()}
+          {#if bindingShortcut}
+            Press the keys you want, or Esc to reset
+          {:else}
+            Press this while playing to show or hide the controls
+          {/if}
+        {/snippet}
+        <Button
+          variant="outline"
+          data-active={bindingShortcut}
+          onclick={() => (bindingShortcut = !bindingShortcut)}
+          onblur={() => (bindingShortcut = false)}
+          aria-label="Change Overlay Shortcut"
+          class="outline-none"
+        >
+          {#if bindingShortcut}
+            <span>Press keys...</span>
+          {:else}
+            <ShortcutKeys shortcut={storage.settings.overlayShortcut} />
+          {/if}
+        </Button>
+      </SettingRow>
+    {/if}
   </SettingGroup>
 
   {#if discordPresence.configured}

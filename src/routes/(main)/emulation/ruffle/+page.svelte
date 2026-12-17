@@ -6,6 +6,9 @@
   import { emulators } from "#lib/emulators.js";
   import { storage } from "#lib/storage.svelte.js";
 
+  const controlsStyle = $derived(
+    storage.settings.overlay === "default" ? "default" : "compact",
+  );
   let frame = $state();
   let uploadButton = $state();
   let playerHidden = $state(true);
@@ -111,7 +114,7 @@
 </div>
 <div class={playerHidden ? " hidden" : ""}>
   <div
-    data-overlay-style={storage.settings.overlay}
+    data-overlay-style={controlsStyle}
     class="group fixed z-20 flex items-center transition-all data-[overlay-style=default]:top-0 data-[overlay-style=default]:right-0 data-[overlay-style=default]:left-0 data-[overlay-style=default]:h-17 data-[overlay-style=default]:px-4 data-[overlay-style=default]:bg-background data-[overlay-style=default]:border-b data-[overlay-style=default]:border-border data-[overlay-style=default]:justify-end data-[overlay-style=compact]:top-3 data-[overlay-style=compact]:right-3 data-[overlay-style=compact]:p-1.5 data-[overlay-style=compact]:bg-card/90 data-[overlay-style=compact]:backdrop-blur-md data-[overlay-style=compact]:border data-[overlay-style=compact]:border-border data-[overlay-style=compact]:rounded-xl data-[overlay-style=compact]:shadow-lg data-[overlay-style=compact]:justify-end"
   >
     <div class="flex items-center gap-1.5 sm:gap-2">
@@ -154,7 +157,7 @@
     </div>
   </div>
   <div
-    data-overlay-style={storage.settings.overlay}
+    data-overlay-style={controlsStyle}
     class="fixed z-10 bg-background data-[overlay-style=default]:top-17 data-[overlay-style=default]:h-[calc(100dvh-4.25rem)] data-[overlay-style=compact]:top-0 data-[overlay-style=compact]:h-dvh bottom-0 right-0 left-0 w-full flex items-center justify-center"
   >
     <iframe

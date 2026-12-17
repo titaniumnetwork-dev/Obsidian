@@ -5,6 +5,7 @@
   import {
     Check,
     ChevronRight,
+    Clock,
     Disc,
     Download,
     FolderOpen,
@@ -12,6 +13,8 @@
     Gamepad2,
     Keyboard,
     Maximize,
+    Menu,
+    Pause,
     Plus,
     RotateCw,
     Save,
@@ -24,9 +27,11 @@
   import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Offline from "#lib/components/Offline.svelte";
+  import ShortcutKeys from "#lib/components/ShortcutKeys.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import { discordPresence } from "#lib/discordPresence.svelte.js";
   import { emulators } from "#lib/emulators.js";
+  import { pauseGame, prepareFrame } from "#lib/gamePause.js";
   import {
     emuPlayerUrl,
     flashPlayerUrl,
@@ -34,10 +39,12 @@
     storeItemUrl,
   } from "#lib/routes.js";
   import { storage } from "#lib/storage.svelte.js";
+  import { matchesShortcut } from "#lib/shortcut.js";
   import { resolveGameVersion } from "#lib/versions.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { onMount, untrack } from "svelte";
+  import { fade } from "svelte/transition";
 
   let { data } = $props();
 
@@ -96,7 +103,114 @@
   let controlsTab = $state("keyboard");
   let bindingModal = $state(null);
 
+  const overlayMode = $derived(storage.settings.overlay === "overlay");
+  const canQuit = window.opener || storage.settings.launch === "currentTab";
+  let overlayOpen = $state(false);
+  let overlayPanel = $state();
+  let resumeGame = null;
+  let sessionSeconds = $state(0);
+
+  const sessionLabel = $derived.by(() => {
+    const hours = Math.floor(sessionSeconds / 3600);
+    const minutes = Math.floor((sessionSeconds % 3600) / 60);
+    const seconds = sessionSeconds % 60;
+    const parts = [
+      hours && `${hours} hr`,
+      (hours || minutes) && `${minutes} min`,
+      `${seconds} sec`,
+    ].filter(Boolean);
+    return `${parts.join(" ")} this session`;
+  });
+
+  $effect(() => {
+    if (!overlayOpen) return;
+    const update = () =>
+      (sessionSeconds = Math.floor((Date.now() - launchStart) / 1000));
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  });
+  let showHint = $state(false);
+  let hintShown = false;
+
+  const toolbarClass = {
+    default:
+      "top-0 right-0 left-0 h-17 px-4 bg-background border-b border-border justify-between",
+    compact:
+      "top-3 right-3 p-1.5 bg-card/90 backdrop-blur-md border border-border rounded-xl shadow-lg justify-end",
+    overlay:
+      "right-3 bottom-3 left-3 sm:top-3 sm:left-auto sm:w-80 max-h-[calc(100dvh-1.5rem)] flex-col items-stretch gap-3 p-3 bg-card border border-border rounded-xl shadow-lg overflow-y-auto transition-[opacity,translate] duration-200 starting:opacity-0 starting:translate-y-2 sm:starting:translate-y-0 sm:starting:translate-x-2",
+  };
+
+  const toolbarButton =
+    "justify-center group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 group-data-[overlay-style=overlay]:justify-start group-data-[overlay-style=overlay]:px-3";
+  const toolbarLabel =
+    "hidden md:inline group-data-[overlay-style=compact]:hidden group-data-[overlay-style=overlay]:inline";
+  const overlayPopover =
+    "group-data-[overlay-style=overlay]:[position-area:top_span-right] sm:group-data-[overlay-style=overlay]:[position-area:left_span-bottom] group-data-[overlay-style=overlay]:mt-0 max-sm:group-data-[overlay-style=overlay]:mb-2.5 sm:group-data-[overlay-style=overlay]:mr-6";
+
+  const MODIFIER_KEYS = [
+    ["shift", "ShiftLeft", 16, "Shift"],
+    ["ctrl", "ControlLeft", 17, "Control"],
+    ["alt", "AltLeft", 18, "Alt"],
+    ["meta", "MetaLeft", 91, "Meta"],
+  ];
+
+  function releaseShortcutModifiers() {
+    const shortcut = storage.settings.overlayShortcut;
+    for (const [flag, code, keyCode, key] of MODIFIER_KEYS) {
+      if (shortcut?.[flag]) dispatchGameEvent("keyup", code, keyCode, key);
+    }
+  }
+
+  function openOverlay() {
+    if (overlayOpen || !canPlay) return;
+    if (
+      document.fullscreenElement &&
+      document.fullscreenElement !== document.documentElement
+    ) {
+      document
+        .exitFullscreen()
+        .then(() => document.documentElement.requestFullscreen())
+        .catch(() => {});
+    }
+    releaseShortcutModifiers();
+    resumeGame = pauseGame(frame?.contentWindow, gameType);
+    showHint = false;
+    overlayOpen = true;
+    requestAnimationFrame(() => overlayPanel?.focus());
+  }
+
+  function closeOverlay() {
+    if (!overlayOpen) return;
+    for (const menu of [
+      shadersMenu,
+      emulationMenu,
+      keybindsMenu,
+      recordingMenu,
+    ]) {
+      if (menu?.matches(":popover-open")) menu.hidePopover();
+    }
+    overlayOpen = false;
+    resumeGame?.();
+    resumeGame = null;
+    releaseShortcutModifiers();
+    frame?.focus();
+    frame?.contentWindow?.focus();
+  }
+
+  function toggleOverlay() {
+    if (overlayOpen) closeOverlay();
+    else openOverlay();
+  }
+
+  function quitGame() {
+    if (window.opener) window.close();
+    else quitCurrent();
+  }
+
   const urlVersion = $derived(page.url.searchParams.get("version"));
+  const gameType = $derived(activeVersion?.type || game?.type);
 
   const activeVersion = $derived.by(() => {
     if (!game) return null;
@@ -213,6 +327,26 @@
       if (e.type === "keydown") handleKeydown(e);
       return;
     }
+    if (
+      overlayMode &&
+      e.type === "keydown" &&
+      matchesShortcut(e, storage.settings.overlayShortcut)
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat) toggleOverlay();
+      return;
+    }
+    if (overlayOpen) {
+      if (
+        e.type === "keydown" &&
+        e.code === "Escape" &&
+        !document.querySelector(":popover-open")
+      ) {
+        closeOverlay();
+      }
+      return;
+    }
     const bind = keybinds.find((b) => b.from === e.code);
     if (bind) {
       e.stopPropagation();
@@ -309,6 +443,16 @@
         const prevAxes = (previousGamepadAxes[i] ??= []);
 
         if (
+          overlayMode &&
+          !bindingModal &&
+          gp.buttons?.[8]?.pressed &&
+          gp.buttons?.[9]?.pressed &&
+          !(prevBtns[8] && prevBtns[9])
+        ) {
+          toggleOverlay();
+        }
+
+        if (
           bindingModal?.type === "controller" &&
           bindingModal.step === "trigger"
         ) {
@@ -348,7 +492,7 @@
               bindingModal.step = "target";
             }
           }
-        } else if (!bindingModal && gamepadBinds.length > 0) {
+        } else if (!bindingModal && !overlayOpen && gamepadBinds.length > 0) {
           for (const bind of gamepadBinds) {
             const active = isTriggerActive(gp, bind.trigger);
             const wasActive = previousTriggerState[bind.id] || false;
@@ -373,6 +517,8 @@
       }
 
       isGamepadConnected = connected;
+      if (overlayMode && gameType === "HTML")
+        prepareFrame(frame?.contentWindow);
       rafId = requestAnimationFrame(poll);
     }
 
@@ -383,6 +529,12 @@
   function frameLoaded() {
     const win = frame?.contentWindow;
     if (!win) return;
+
+    if (overlayMode && !hintShown) {
+      hintShown = true;
+      showHint = true;
+      setTimeout(() => (showHint = false), 5000);
+    }
 
     try {
       win.addEventListener("click", () => {
@@ -527,11 +679,13 @@
   }
 
   function emulationShader(newShader = "disabled") {
-    frame?.contentWindow?.EJS_emulator?.changeSettingOption(
-      "shader",
-      newShader,
-    );
+    const emu = frame?.contentWindow?.EJS_emulator;
+    emu?.changeSettingOption("shader", newShader);
     shader = newShader;
+    if (emu?.paused) {
+      emu.play();
+      requestAnimationFrame(() => requestAnimationFrame(() => emu.pause()));
+    }
   }
 
   function quitCurrent() {
@@ -658,6 +812,14 @@
   });
 
   $effect(() => {
+    if (!canPlay) closeOverlay();
+  });
+
+  $effect(() => {
+    if (!overlayMode) closeOverlay();
+  });
+
+  $effect(() => {
     if (!canPlay) {
       if (isEmulationOpen) emulationMenu?.hidePopover();
       if (isShadersOpen) shadersMenu?.hidePopover();
@@ -689,27 +851,106 @@
   onpagehide={() => discordPresence.clearOnPageHide()}
 />
 
-<div
-  data-overlay-style={storage.settings.overlay}
-  class="group fixed z-20 flex items-center transition-all data-[overlay-style=default]:top-0 data-[overlay-style=default]:right-0 data-[overlay-style=default]:left-0 data-[overlay-style=default]:h-17 data-[overlay-style=default]:px-4 data-[overlay-style=default]:bg-background data-[overlay-style=default]:border-b data-[overlay-style=default]:border-border data-[overlay-style=default]:justify-between data-[overlay-style=compact]:top-3 data-[overlay-style=compact]:right-3 data-[overlay-style=compact]:p-1.5 data-[overlay-style=compact]:bg-card/90 data-[overlay-style=compact]:backdrop-blur-md data-[overlay-style=compact]:border data-[overlay-style=compact]:border-border data-[overlay-style=compact]:rounded-xl data-[overlay-style=compact]:shadow-lg data-[overlay-style=compact]:justify-end"
->
-  <div
-    class="group-data-[overlay-style=compact]:hidden flex items-center gap-2 text-sm min-w-0 flex-1 pr-2"
+{#if overlayOpen}
+  <button
+    type="button"
+    tabindex="-1"
+    aria-label="Resume"
+    onclick={closeOverlay}
+    class="fixed inset-0 z-10 cursor-default bg-background/30 backdrop-blur-md transition-opacity duration-200 starting:opacity-0"
+  ></button>
+{/if}
+
+{#if overlayMode && !overlayOpen && canPlay}
+  <Button
+    variant="overlay"
+    size="icon"
+    aria-label="Show Controls"
+    onclick={openOverlay}
+    class="fixed top-3 right-3 z-20 hidden pointer-coarse:flex"
   >
-    {#if game}
-      <img
-        {@attach artFallback}
-        draggable="false"
-        class="size-8 rounded-lg shrink-0"
-        src={`/cdn/assets/assets/${game.id}/icon.webp`}
-        alt=""
-      />
-      <p class="truncate"><Obfuscate text={game.title} /></p>
-    {:else}
-      <p class="truncate"><Obfuscate text="Offline" /></p>
-    {/if}
+    <Menu size="16" />
+  </Button>
+{/if}
+
+{#if showHint}
+  <div
+    role="status"
+    transition:fade={{ duration: 200 }}
+    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-2 rounded-xl bg-card border border-border shadow-lg text-sm whitespace-nowrap pointer-coarse:hidden"
+  >
+    <span>Press</span>
+    <ShortcutKeys shortcut={storage.settings.overlayShortcut} size="size-7" />
+    <span>for controls</span>
   </div>
-  <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+{/if}
+
+<div
+  bind:this={overlayPanel}
+  tabindex="-1"
+  data-overlay-style={storage.settings.overlay}
+  class="group fixed z-20 items-center outline-none {toolbarClass[
+    storage.settings.overlay
+  ] ?? toolbarClass.default} {overlayMode && !overlayOpen ? 'hidden' : 'flex'}"
+>
+  {#if overlayMode}
+    <div class="flex items-center gap-3 min-w-0">
+      {#if game}
+        <img
+          {@attach artFallback}
+          draggable="false"
+          class="size-12 rounded-lg shrink-0"
+          src={`/cdn/assets/assets/${game.id}/icon.webp`}
+          alt=""
+        />
+      {/if}
+      <div class="min-w-0 flex flex-col gap-0.5">
+        <p class="font-medium truncate">
+          <Obfuscate text={game?.title ?? "Offline"} />
+        </p>
+        <p class="text-xs text-muted flex items-center gap-1">
+          <Clock size="12" />
+          <span class="tabular-nums">{sessionLabel}</span>
+        </p>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <Button class="flex-1 justify-center" onclick={closeOverlay}>
+        <Pause size="16" />
+        <span><Obfuscate text="Resume" /></span>
+      </Button>
+      {#if canQuit}
+        <Button
+          variant="overlay"
+          class="flex-1 justify-center"
+          onclick={quitGame}
+        >
+          <X size="16" />
+          <span><Obfuscate text="Quit" /></span>
+        </Button>
+      {/if}
+    </div>
+  {:else}
+    <div
+      class="group-data-[overlay-style=compact]:hidden flex items-center gap-2 text-sm min-w-0 flex-1 pr-2"
+    >
+      {#if game}
+        <img
+          {@attach artFallback}
+          draggable="false"
+          class="size-8 rounded-lg shrink-0"
+          src={`/cdn/assets/assets/${game.id}/icon.webp`}
+          alt=""
+        />
+        <p class="truncate"><Obfuscate text={game.title} /></p>
+      {:else}
+        <p class="truncate"><Obfuscate text="Offline" /></p>
+      {/if}
+    </div>
+  {/if}
+  <div
+    class="flex items-center gap-1.5 sm:gap-2 shrink-0 group-data-[overlay-style=overlay]:flex-col group-data-[overlay-style=overlay]:items-stretch"
+  >
     {#if (activeVersion?.type || game?.type) === "Emulation"}
       <Button
         variant="overlay"
@@ -717,12 +958,10 @@
         disabled={!canPlay}
         aria-label="System options"
         data-active={isEmulationOpen}
-        class="[anchor-name:--emulation-button] group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center"
+        class="[anchor-name:--emulation-button] {toolbarButton}"
       >
         <Gamepad size="16" />
-        <span
-          class="hidden md:inline group-data-[overlay-style=compact]:hidden"
-        >
+        <span class={toolbarLabel}>
           <Obfuscate text="Emulation" />
         </span>
       </Button>
@@ -731,7 +970,7 @@
         id="emulation"
         bind:this={emulationMenu}
         ontoggle={(e) => (isEmulationOpen = e.newState === "open")}
-        class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--emulation-button] [position-area:bottom_span-left] md:group-data-[overlay-style=default]:[position-area:bottom_span-right] group-data-[overlay-style=compact]:[position-area:bottom_span-left] mt-2.5 z-20 p-1 overflow-visible border border-input"
+        class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--emulation-button] [position-area:bottom_span-left] md:group-data-[overlay-style=default]:[position-area:bottom_span-right] group-data-[overlay-style=compact]:[position-area:bottom_span-left] {overlayPopover} mt-2.5 z-20 p-1 overflow-visible border border-input"
       >
         <MenuItem
           onclick={() => {
@@ -767,13 +1006,12 @@
           id="shaders"
           bind:this={shadersMenu}
           ontoggle={(e) => (isShadersOpen = e.newState === "open")}
-          class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--shaders-button] [position-area:left_span-bottom] md:group-data-[overlay-style=default]:[position-area:right_span-bottom] group-data-[overlay-style=compact]:[position-area:left_span-bottom] z-20 p-1 overflow-visible border border-input min-w-36"
+          class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--shaders-button] [position-area:left_span-bottom] md:group-data-[overlay-style=default]:[position-area:right_span-bottom] group-data-[overlay-style=compact]:[position-area:left_span-bottom] group-data-[overlay-style=overlay]:[position-area:left_span-bottom] z-20 p-1 overflow-visible border border-input min-w-36"
         >
           {#each SHADERS as [id, label]}
             <MenuItem
               onclick={() => {
                 emulationShader(id);
-                shadersMenu.hidePopover();
               }}
               class="justify-between"
             >
@@ -792,15 +1030,15 @@
       disabled={!canPlay}
       aria-label="Input mapping"
       data-active={isKeybindsOpen}
-      class="[anchor-name:--keybinds-button] {isGamepadConnected
-        ? 'group-data-[overlay-style=compact]:px-2'
-        : 'group-data-[overlay-style=compact]:w-9'} group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center outline-none"
+      class="[anchor-name:--keybinds-button] {toolbarButton} {isGamepadConnected
+        ? 'group-data-[overlay-style=compact]:w-auto group-data-[overlay-style=compact]:px-2'
+        : ''} outline-none"
     >
       <Keyboard size="16" />
       {#if isGamepadConnected}
         <Gamepad2 size="16" />
       {/if}
-      <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
+      <span class={toolbarLabel}>
         <Obfuscate text="Keybinds" />
       </span>
     </Button>
@@ -816,7 +1054,7 @@
       id="keybinds"
       tabindex="-1"
       bind:this={keybindsMenu}
-      class="[&:popover-open]:flex flex-col bg-card rounded-xl text-foreground [position-anchor:--keybinds-button] [position-area:bottom_span-left] md:group-data-[overlay-style=default]:[position-area:bottom_center] md:group-data-[overlay-style=compact]:[position-area:bottom_span-right] mt-2.5 group-data-[overlay-style=compact]:mr-2.5 group-data-[overlay-style=compact]:mt-4 z-20 p-3 border border-input w-80 max-w-[calc(100vw-2rem)] gap-2 max-h-[calc(100dvh-5rem)] overflow-y-auto outline-none"
+      class="[&:popover-open]:flex flex-col bg-card rounded-xl text-foreground [position-anchor:--keybinds-button] [position-area:bottom_span-left] md:group-data-[overlay-style=default]:[position-area:bottom_center] md:group-data-[overlay-style=compact]:[position-area:bottom_span-right] mt-2.5 group-data-[overlay-style=compact]:mr-2.5 group-data-[overlay-style=compact]:mt-4 {overlayPopover} z-20 p-3 border border-input w-80 max-w-[calc(100vw-2rem)] gap-2 max-h-[calc(100dvh-5rem)] overflow-y-auto outline-none"
     >
       {#if bindingModal}
         <div class="flex flex-col items-center justify-center gap-2.5 py-3">
@@ -995,13 +1233,17 @@
     </div>
     <Button
       variant="overlay"
-      onclick={() => frame?.requestFullscreen()}
+      onclick={() => {
+        if (overlayMode) document.documentElement.requestFullscreen();
+        else frame?.requestFullscreen();
+        closeOverlay();
+      }}
       disabled={!canPlay}
       aria-label="Fullscreen"
-      class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center"
+      class={toolbarButton}
     >
       <Maximize size="16" />
-      <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
+      <span class={toolbarLabel}>
         <Obfuscate text="Fullscreen" />
       </span>
     </Button>
@@ -1011,7 +1253,7 @@
       disabled={!canPlay}
       aria-label={mediaRecorder ? "Recording" : "Record"}
       data-active={isRecordingOpen}
-      class="[anchor-name:--recording-button] group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center"
+      class="[anchor-name:--recording-button] {toolbarButton}"
     >
       {#if mediaRecorder}
         <span class="size-4 flex items-center justify-center shrink-0">
@@ -1020,7 +1262,7 @@
       {:else}
         <Video size="16" />
       {/if}
-      <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
+      <span class={toolbarLabel}>
         <Obfuscate text={mediaRecorder ? "Recording" : "Record"} />
       </span>
     </Button>
@@ -1029,7 +1271,7 @@
       id="recording"
       bind:this={recordingMenu}
       ontoggle={(e) => (isRecordingOpen = e.newState === "open")}
-      class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--recording-button] [position-area:bottom_span-left] md:[position-area:bottom_center] mt-2.5 group-data-[overlay-style=compact]:mt-4 z-20 p-1 border border-input min-w-38"
+      class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--recording-button] [position-area:bottom_span-left] md:[position-area:bottom_center] mt-2.5 group-data-[overlay-style=compact]:mt-4 {overlayPopover} z-20 p-1 border border-input min-w-38"
     >
       {#if videoBlob}
         <MenuItem
@@ -1061,37 +1303,47 @@
     </div>
     <Button
       variant="overlay"
-      onclick={() => frame?.contentWindow?.location.reload()}
+      onclick={() => {
+        closeOverlay();
+        frame?.contentWindow?.location.reload();
+      }}
       disabled={!canPlay}
       aria-label="Reload"
-      class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center"
+      class={toolbarButton}
     >
       <RotateCw size="16" />
-      <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
+      <span class={toolbarLabel}>
         <Obfuscate text="Reload" />
       </span>
     </Button>
-    {#if window.opener || storage.settings.launch === "currentTab"}
+    {#if canQuit && !overlayMode}
       <Button
         variant="overlay"
-        onclick={() => (window.opener ? window.close() : quitCurrent())}
+        onclick={quitGame}
         aria-label="Close"
-        class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center"
+        class={toolbarButton}
       >
         <X size="16" />
-        <span
-          class="hidden md:inline group-data-[overlay-style=compact]:hidden"
-        >
+        <span class={toolbarLabel}>
           <Obfuscate text="Quit" />
         </span>
       </Button>
     {/if}
   </div>
+  {#if overlayMode}
+    <p
+      class="mt-auto pt-2 flex items-center gap-1.5 text-xs text-muted pointer-coarse:hidden"
+    >
+      <ShortcutKeys shortcut={storage.settings.overlayShortcut} size="size-7" />
+      <span>to close</span>
+    </p>
+  {/if}
 </div>
 
 <div
   data-overlay-style={storage.settings.overlay}
-  class="fixed data-[overlay-style=default]:top-17 data-[overlay-style=default]:h-[calc(100dvh-4.25rem)] data-[overlay-style=compact]:top-0 data-[overlay-style=compact]:h-dvh bottom-0 right-0 left-0 w-full flex items-center justify-center"
+  inert={overlayOpen}
+  class="fixed data-[overlay-style=default]:top-17 data-[overlay-style=default]:h-[calc(100dvh-4.25rem)] data-[overlay-style=compact]:top-0 data-[overlay-style=compact]:h-dvh data-[overlay-style=overlay]:top-0 data-[overlay-style=overlay]:h-dvh bottom-0 right-0 left-0 w-full flex items-center justify-center"
 >
   {#if canPlay}
     <iframe

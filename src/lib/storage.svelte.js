@@ -1,5 +1,6 @@
 import { tags as catalogTagOrder } from "#lib/tags";
 import { canonicalPath, launchItemUrl } from "#lib/routes.js";
+import { DEFAULT_OVERLAY_SHORTCUT } from "#lib/shortcut.js";
 import {
   findGameVersion,
   getGameVersions,
@@ -98,6 +99,7 @@ class StorageManager {
     customCSS: "",
     cards: "default",
     overlay: "default",
+    overlayShortcut: DEFAULT_OVERLAY_SHORTCUT,
     launch: "newTab",
     libraryMode: false,
     keepAwake: false,
