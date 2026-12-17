@@ -16,7 +16,11 @@
   });
 </script>
 
-<Head />
+<Head
+  seoTitle={data.currentData?.title}
+  description={data.currentData?.description}
+  canonicalPath={data.currentData && storeItemUrl(data.currentData.id)}
+/>
 
 {#if data.currentData}
   <LibraryItem {data} />

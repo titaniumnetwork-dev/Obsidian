@@ -131,7 +131,7 @@
 <Head title="Library" />
 
 <div
-  class="flex flex-col lg:flex-row lg:items-center gap-2 p-4 lg:justify-between bg-background sticky top-0 z-10"
+  class="flex flex-col lg:flex-row lg:items-center gap-2 p-4 lg:justify-between bg-background sticky top-0 z-10 max-md:-mt-safe-top max-md:pt-[calc(1rem+var(--spacing-safe-top))] max-md:-top-safe-top"
 >
   <div class="flex items-center gap-2 w-full lg:w-auto">
     <InputGroup class="flex-1 min-w-0 lg:flex-none lg:w-96">

@@ -1,16 +1,34 @@
 <script>
   import logo from "#lib/assets/logo.svg";
+  import { isMainDomain, siteDescription } from "#lib/site.js";
   import { storage } from "#lib/storage.svelte";
+  import { browser } from "$app/env";
+  import { page } from "$app/state";
   import { themes } from "#lib/themes";
   import GlobalAds from "./GlobalAds.svelte";
 
-  let { title, icon, ads = true } = $props();
+  let {
+    title,
+    seoTitle,
+    icon,
+    description,
+    canonicalPath,
+    ads = true,
+  } = $props();
+
+  const indexable = $derived(isMainDomain(page.url.hostname));
+  const canonical = $derived(
+    `${page.url.origin}${canonicalPath ?? page.url.pathname}`,
+  );
 
   let isLocalVisible = $state(true);
   let isRemoteVisible = $state(false);
 
+  const shownTitle = $derived(indexable && seoTitle ? seoTitle : title);
   const pageTitle = $derived(
-    title && title !== "Obsidian" ? `${title} | Obsidian` : "Obsidian",
+    shownTitle && shownTitle !== "Obsidian"
+      ? `${shownTitle} | Obsidian`
+      : "Obsidian",
   );
   const favicon = $derived(icon || logo);
 
@@ -97,6 +115,14 @@
 <svelte:head>
   <title>{activeTitle}</title>
   <link crossorigin="anonymous" rel="icon" href={activeIcon} />
+  {#if indexable}
+    <meta name="description" content={description || siteDescription} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:description" content={description || siteDescription} />
+  {:else if browser}
+    <meta name="robots" content="noindex, nofollow" />
+  {/if}
   {@html `<style>${themeCustomCSS}</style>`}
   {@html `<style>${storage.settings.customCSS}</style>`}
 </svelte:head>

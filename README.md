@@ -128,6 +128,18 @@ README.md
 .gitignore
 ```
 
+## Main domains
+
+Set `PUBLIC_MAIN_DOMAINS` in `.env` (and on the Worker) to a comma-separated list of your main domains, for example `PUBLIC_MAIN_DOMAINS="example.com,*.example.org"`. Use `*` to match every domain. A bare domain also matches its `www.` subdomain.
+
+On a main domain:
+
+- the Workspace entry gate is skipped
+- text is shown as plain text instead of the cipher font
+- search engines are allowed: `/robots.txt` permits crawling and pages get a description, canonical link and Open Graph tags
+
+Every other domain keeps the gate and obfuscation, serves `Disallow: /` in `/robots.txt` and marks pages `noindex`.
+
 ## Adsterra
 
 Rename `.env.example` to `.env` and configure values

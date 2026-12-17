@@ -16,7 +16,7 @@
 
 <div
   data-settings-tabs
-  class="md:hidden sticky top-0 z-10 bg-background px-4 pt-4 pb-2 flex gap-2 overflow-x-auto scrollbar-none shrink-0"
+  class="md:hidden sticky top-0 z-10 max-md:-mt-safe-top max-md:pt-[calc(1rem+var(--spacing-safe-top))] max-md:-top-safe-top bg-background px-4 pt-4 pb-2 flex gap-2 overflow-x-auto scrollbar-none shrink-0"
 >
   {#each settingsTabs as tab (tab.href)}
     {@const isActive = page.url.pathname === tab.href}

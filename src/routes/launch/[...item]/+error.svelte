@@ -11,7 +11,9 @@
 
 <Head title={page.status === 404 ? "Page Not Found" : "An Error Occurred"} />
 
-<div class="flex flex-col md:flex-row w-full h-full min-h-0 overflow-hidden">
+<div
+  class="relative flex flex-col md:flex-row w-full h-full min-h-0 overflow-hidden"
+>
   <Sidebar />
   <div class="flex-1 min-w-0 min-h-0 overflow-auto flex flex-col">
     <div class="flex flex-col gap-4 items-center px-4 my-8 text-center">

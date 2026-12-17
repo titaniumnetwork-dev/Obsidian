@@ -84,11 +84,18 @@
   });
 
   afterNavigate(() => {
-    const block = takeRevealAtTop() ? "start" : "nearest";
+    const revealAtTop = takeRevealAtTop();
     requestAnimationFrame(() => {
-      sidebarScrollEl
-        ?.querySelector('[data-current="true"]')
-        ?.scrollIntoView({ block, behavior: "smooth" });
+      const el = sidebarScrollEl?.querySelector('[data-current="true"]');
+      if (!el) return;
+      const box = sidebarScrollEl.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      const visible = rect.top >= box.top && rect.bottom <= box.bottom;
+      if (visible && !revealAtTop) return;
+      sidebarScrollEl.scrollTo({
+        top: sidebarScrollEl.scrollTop + rect.top - box.top,
+        behavior: "smooth",
+      });
     });
   });
 

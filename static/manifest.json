@@ -11,19 +11,28 @@
   },
   "icons": [
     {
-      "src": "/assets/logo-180.png",
+      "src": "/assets/icon-180.png",
       "type": "image/png",
-      "sizes": "180x180"
+      "sizes": "180x180",
+      "purpose": "any"
     },
     {
-      "src": "/assets/logo-192.png",
+      "src": "/assets/icon-192.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
-      "src": "/assets/logo-512.png",
+      "src": "/assets/icon-512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
     }
   ],
   "screenshots": [
@@ -34,5 +43,6 @@
       "form_factor": "wide",
       "label": "The Obsidian homepage"
     }
-  ]
+  ],
+  "theme_color": "#0a0a0a"
 }

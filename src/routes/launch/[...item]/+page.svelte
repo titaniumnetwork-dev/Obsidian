@@ -136,11 +136,11 @@
 
   const toolbarClass = {
     default:
-      "top-0 right-0 left-0 h-17 px-4 bg-background border-b border-border justify-between",
+      "top-0 right-0 left-0 h-[calc(4.25rem+var(--spacing-safe-top))] pt-safe-top px-4 bg-background border-b border-border justify-between",
     compact:
-      "top-3 right-3 p-1.5 bg-card/90 backdrop-blur-md border border-border rounded-xl shadow-lg justify-end",
+      "top-[calc(0.75rem+var(--spacing-safe-top))] right-3 p-1.5 bg-card/90 backdrop-blur-md border border-border rounded-xl shadow-lg justify-end",
     overlay:
-      "right-3 bottom-3 left-3 sm:top-3 sm:left-auto sm:w-80 max-h-[calc(100dvh-1.5rem)] flex-col items-stretch gap-3 p-3 bg-card border border-border rounded-xl shadow-lg overflow-y-auto transition-[opacity,translate] duration-200 starting:opacity-0 starting:translate-y-2 sm:starting:translate-y-0 sm:starting:translate-x-2",
+      "right-3 bottom-3 left-3 sm:top-[calc(0.75rem+var(--spacing-safe-top))] sm:left-auto sm:w-80 max-h-[calc(100dvh-1.5rem-var(--spacing-safe-top))] flex-col items-stretch gap-3 p-3 bg-card border border-border rounded-xl shadow-lg overflow-y-auto transition-[opacity,translate] duration-200 starting:opacity-0 starting:translate-y-2 sm:starting:translate-y-0 sm:starting:translate-x-2",
   };
 
   const toolbarButton =
@@ -875,7 +875,7 @@
     size="icon"
     aria-label="Show Controls"
     onclick={openOverlay}
-    class="fixed top-3 right-3 z-20 hidden pointer-coarse:flex"
+    class="fixed top-[calc(0.75rem+var(--spacing-safe-top))] right-3 z-20 hidden pointer-coarse:flex"
   >
     <Menu size="16" />
   </Button>
@@ -1351,7 +1351,7 @@
 <div
   data-overlay-style={storage.settings.overlay}
   inert={overlayOpen}
-  class="fixed data-[overlay-style=default]:top-17 data-[overlay-style=default]:h-[calc(100dvh-4.25rem)] data-[overlay-style=compact]:top-0 data-[overlay-style=compact]:h-dvh data-[overlay-style=overlay]:top-0 data-[overlay-style=overlay]:h-dvh bottom-0 right-0 left-0 w-full flex items-center justify-center"
+  class="fixed data-[overlay-style=default]:top-[calc(4.25rem+var(--spacing-safe-top))] data-[overlay-style=compact]:top-safe-top data-[overlay-style=overlay]:top-safe-top bottom-0 right-0 left-0 w-full flex items-center justify-center"
 >
   {#if canPlay && !frameReady}
     <div

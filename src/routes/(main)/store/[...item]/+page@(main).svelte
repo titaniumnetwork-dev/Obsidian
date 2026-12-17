@@ -24,7 +24,10 @@
 
 <svelte:window bind:online />
 
-<Head />
+<Head
+  seoTitle={data.currentData?.title}
+  description={data.currentData?.description}
+/>
 
 {#if online && data.currentData}
   <LibraryItem {data} />

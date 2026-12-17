@@ -43,24 +43,44 @@
     const prefix = tab.prefix ?? tab.canonical;
     return pathname === prefix || pathname.startsWith(prefix + "/");
   }
+
+  function isTabHidden(tab) {
+    return tab.href === "/" && storage.settings.libraryMode;
+  }
+
+  const visibleTabs = $derived(tabs.filter((tab) => !isTabHidden(tab)));
+  const activeIndex = $derived(visibleTabs.findIndex(isTabActive));
 </script>
 
 <nav
   aria-label="Mobile Navigation"
-  class="md:hidden shrink-0 bg-card border-t border-border px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center gap-1"
+  class="md:hidden pointer-events-none absolute inset-x-0 bottom-nav-bottom z-30 flex justify-center px-3"
 >
-  {#each tabs as tab (tab.href)}
-    {#if tab.href === "/" ? !storage.settings.libraryMode : true}
-      {@const isActive = isTabActive(tab)}
+  <div
+    class="pointer-events-auto relative flex p-1 rounded-full bg-card/80 backdrop-blur-xl backdrop-saturate-150 border border-border shadow-lg"
+  >
+    <span
+      aria-hidden="true"
+      class="absolute top-1 bottom-1 left-1 w-14 rounded-full bg-secondary transition-[translate,opacity] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
+      style:translate={`${Math.max(activeIndex, 0) * 100}% 0`}
+      style:opacity={activeIndex === -1 ? 0 : 1}
+    ></span>
+    {#each tabs as tab (tab.href)}
+      {@const hidden = isTabHidden(tab)}
+      {@const isActive = !hidden && visibleTabs.indexOf(tab) === activeIndex}
       <a
         href={tab.href}
         data-active={isActive}
         aria-current={isActive ? "page" : undefined}
-        class="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-lg text-[11px] font-medium leading-none transition-colors text-muted hover:text-foreground hover:bg-secondary data-[active=true]:bg-secondary data-[active=true]:text-foreground"
+        aria-hidden={hidden || undefined}
+        tabindex={hidden ? -1 : undefined}
+        inert={hidden}
+        class="relative w-14 h-11 shrink-0 flex items-center justify-center overflow-hidden rounded-full text-foreground/65 hover:text-foreground data-[active=true]:text-foreground transition-[width,opacity,color] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none data-[hidden=true]:w-0 data-[hidden=true]:opacity-0"
+        data-hidden={hidden}
       >
-        <tab.icon class="shrink-0" size="18" active={isActive} />
-        <span class="truncate max-w-full"><Obfuscate text={tab.name} /></span>
+        <tab.icon class="shrink-0" size="22" active={isActive} />
+        <span class="sr-only"><Obfuscate text={tab.name} /></span>
       </a>
-    {/if}
-  {/each}
+    {/each}
+  </div>
 </nav>

@@ -2,6 +2,13 @@
 @import "@fontsource-variable/inter";
 
 @custom-variant selected (&:is([aria-pressed="true"], [aria-current="page"], [data-selected="true"]));
+@custom-variant standalone (@media (display-mode: standalone));
+
+@media (display-mode: standalone) {
+  html {
+    touch-action: pan-x pan-y;
+  }
+}
 
 html {
   color-scheme: dark;
@@ -420,6 +427,14 @@ html {
 }
 
 @theme {
+  --spacing-nav-bottom: max(
+    0.75rem,
+    calc(env(safe-area-inset-bottom) - 0.75rem)
+  );
+  --spacing-nav-clearance: calc(
+    3.5rem + max(0.5rem, calc(env(safe-area-inset-bottom) * 0.35)) + 0.75rem
+  );
+  --spacing-safe-top: env(safe-area-inset-top);
   --font-sans:
     "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";

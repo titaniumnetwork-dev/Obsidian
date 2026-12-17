@@ -221,7 +221,8 @@
   mobileOffset={{
     left: 12,
     right: 12,
-    bottom: "calc(4.75rem + env(safe-area-inset-bottom))",
+    bottom:
+      "calc(4.5rem + max(0.75rem, env(safe-area-inset-bottom) - 0.75rem))",
   }}
   toastOptions={toasterOptions}
 />
@@ -246,12 +247,12 @@
   </main>
 {:else if storage.isLoaded}
   <div
-    class="flex flex-col md:flex-row w-full h-full min-h-0 overflow-hidden [--sb:calc(16rem+2px+0.5rem)] has-[.sidebar[data-collapsed=true]]:[--sb:calc(3rem+2px+0.5rem)]"
+    class="relative flex flex-col md:flex-row w-full h-full max-md:-mt-safe-top max-md:h-[calc(100%+var(--spacing-safe-top))] min-h-0 overflow-hidden [--sb:calc(16rem+2px+0.5rem)] has-[.sidebar[data-collapsed=true]]:[--sb:calc(3rem+2px+0.5rem)]"
   >
     <Sidebar />
     <div
       bind:this={scrollContainer}
-      class="relative isolate flex-1 min-w-0 min-h-0 overflow-auto flex flex-col md:-ml-(--sb) md:pl-(--sb) transition-[margin,padding]"
+      class="relative isolate flex-1 min-w-0 min-h-0 overflow-auto flex flex-col pt-safe-top pb-nav-clearance md:pt-0 md:pb-0 md:-ml-(--sb) md:pl-(--sb) transition-[margin,padding]"
     >
       {@render children()}
       {#if page.url.pathname === "/"}

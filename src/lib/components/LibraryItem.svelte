@@ -174,7 +174,7 @@
   <div class="w-full md:h-112 flex flex-col gap-4 md:justify-between md:p-4">
     <div
       style={`--hero: url('/cdn/assets/assets/${data.currentData.id}/hero.webp'); --art: url("${ART_PLACEHOLDER}")`}
-      class="pointer-events-none relative -z-10 -mx-4 -mt-4 aspect-video md:m-0 md:aspect-auto md:absolute md:left-[calc(var(--sb)-4rem)] md:right-0 md:top-0 md:h-124 [background:linear-gradient(to_bottom,var(--hero-veil)_0%,var(--theme-background)_100%),var(--hero)_center/cover,var(--art),var(--color-secondary)] md:mask-[linear-gradient(to_right,transparent,rgb(0_0_0/0.15)_4rem,rgb(0_0_0/0.5)_8rem,rgb(0_0_0/0.85)_12rem,black_16rem)]"
+      class="pointer-events-none relative -z-10 -mx-4 -mt-[calc(1rem+var(--spacing-safe-top))] h-[calc(56.25vw+var(--spacing-safe-top))] md:m-0 md:absolute md:left-[calc(var(--sb)-4rem)] md:right-0 md:top-0 md:h-124 [background:linear-gradient(to_bottom,var(--hero-veil)_0%,var(--theme-background)_100%),var(--hero)_center/cover,var(--art),var(--color-secondary)] md:mask-[linear-gradient(to_right,transparent,rgb(0_0_0/0.15)_4rem,rgb(0_0_0/0.5)_8rem,rgb(0_0_0/0.85)_12rem,black_16rem)]"
     ></div>
     <div
       class="hidden md:flex md:relative md:z-10 flex-wrap gap-2 justify-end ml-auto md:-mt-2 md:-mr-2"

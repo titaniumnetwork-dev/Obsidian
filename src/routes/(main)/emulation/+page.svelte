@@ -35,7 +35,7 @@
 <Head title="Obsidian" />
 
 <div
-  class="flex flex-col md:flex-row md:items-center gap-2 p-4 bg-background sticky top-0 z-10"
+  class="flex flex-col md:flex-row md:items-center gap-2 p-4 bg-background sticky top-0 z-10 max-md:-mt-safe-top max-md:pt-[calc(1rem+var(--spacing-safe-top))] max-md:-top-safe-top"
 >
   <InputGroup class="w-full md:w-96 md:shrink-0">
     <InputGroupAddon>

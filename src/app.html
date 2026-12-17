@@ -20,7 +20,7 @@
       content="black-translucent"
     />
     <meta name="apple-mobile-web-app-title" content="Obsidian" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Obsidian" />
     <meta property="og:image" content="/assets/logo.png" />
     <meta name="theme-color" content="transparent" />
@@ -32,13 +32,27 @@
         const dark = matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme =
           theme === "Automatic" ? (dark ? "Dark" : "Light") : theme;
+        if (
+          navigator.standalone ||
+          matchMedia("(display-mode: standalone)").matches
+        ) {
+          document
+            .querySelector('meta[name="viewport"]')
+            .setAttribute(
+              "content",
+              "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
+            );
+          document.addEventListener("gesturestart", (event) =>
+            event.preventDefault(),
+          );
+        }
         const rounding = localStorage.getItem("rounding");
         if (rounding) document.documentElement.dataset.rounding = rounding;
       } catch {}
     </script>
   </head>
   <body
-    class="bg-background text-foreground font-typeset h-dvh md:h-lvh flex overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:pb-[env(safe-area-inset-bottom)]"
+    class="bg-background text-foreground font-typeset h-dvh standalone:h-lvh md:h-lvh flex overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:pb-[env(safe-area-inset-bottom)]"
     data-sveltekit-preload-data="tap"
   >
     <noscript data-nosnippet>
