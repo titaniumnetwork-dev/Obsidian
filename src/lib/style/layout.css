@@ -424,6 +424,16 @@ html {
     "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --animate-shake: shake 300ms ease-in-out infinite;
+  --animate-loading-bar: loading-bar 1.1s ease-in-out infinite;
+
+  @keyframes loading-bar {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
 
   @keyframes shake {
     0%,

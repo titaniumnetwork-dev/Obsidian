@@ -131,6 +131,7 @@
     return () => clearInterval(id);
   });
   let showHint = $state(false);
+  let frameReady = $state(false);
   let hintShown = false;
 
   const toolbarClass = {
@@ -529,6 +530,13 @@
   function frameLoaded() {
     const win = frame?.contentWindow;
     if (!win) return;
+
+    if (!frameReady) {
+      setTimeout(
+        () => (frameReady = true),
+        Math.max(0, 700 - (Date.now() - launchStart)),
+      );
+    }
 
     if (overlayMode && !hintShown) {
       hintShown = true;
@@ -1345,6 +1353,34 @@
   inert={overlayOpen}
   class="fixed data-[overlay-style=default]:top-17 data-[overlay-style=default]:h-[calc(100dvh-4.25rem)] data-[overlay-style=compact]:top-0 data-[overlay-style=compact]:h-dvh data-[overlay-style=overlay]:top-0 data-[overlay-style=overlay]:h-dvh bottom-0 right-0 left-0 w-full flex items-center justify-center"
 >
+  {#if canPlay && !frameReady}
+    <div
+      role="status"
+      aria-label="Loading"
+      out:fade={{ duration: 250 }}
+      class="absolute inset-0 z-10 bg-background flex flex-col items-center justify-center gap-5 p-6"
+    >
+      {#if game}
+        <img
+          {@attach artFallback}
+          draggable="false"
+          class="size-20 rounded-2xl transition-[opacity,scale] duration-300 starting:opacity-0 starting:scale-90"
+          src={`/cdn/assets/assets/${game.id}/icon.webp`}
+          alt=""
+        />
+      {/if}
+      <div class="flex flex-col items-center gap-3 w-48 max-w-full">
+        <p class="font-medium truncate max-w-full">
+          <Obfuscate text={game?.title ?? ""} />
+        </p>
+        <div class="h-1 w-full rounded-full bg-secondary overflow-hidden">
+          <div
+            class="h-full w-2/5 rounded-full bg-primary animate-loading-bar motion-reduce:animate-none motion-reduce:w-full motion-reduce:opacity-60"
+          ></div>
+        </div>
+      </div>
+    </div>
+  {/if}
   {#if canPlay}
     <iframe
       bind:this={frame}
