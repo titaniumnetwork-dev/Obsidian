@@ -3,6 +3,8 @@
   import { Sidebar } from "#lib/components/icons";
   import { gameComparator } from "#lib/sorting.js";
   import { storage } from "#lib/storage.svelte.js";
+  import { afterNavigate } from "$app/navigation";
+  import { untrack } from "svelte";
   import SidebarGameSection from "./sidebar/SidebarGameSection.svelte";
   import SidebarNav from "./sidebar/SidebarNav.svelte";
   import SidebarSearch from "./sidebar/SidebarSearch.svelte";
@@ -52,6 +54,22 @@
   }
 
   let sidebarScrollEl;
+
+  let lastSort = untrack(() => storage.settings.sidebarSort);
+  $effect(() => {
+    const sort = storage.settings.sidebarSort;
+    if (sort === lastSort) return;
+    lastSort = sort;
+    sidebarScrollEl?.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  afterNavigate(() => {
+    requestAnimationFrame(() => {
+      sidebarScrollEl
+        ?.querySelector('[data-current="true"]')
+        ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+  });
 
   let online = $state(true);
 </script>

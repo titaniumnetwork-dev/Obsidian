@@ -56,44 +56,41 @@
   let gateAccepted = $derived(!data.gateEnabled || gateManualAccept);
   const scrollPositions = new Map();
 
-  beforeNavigate(({ from, to }) => {
+  const scrollKey = (url) => url.pathname + url.search;
+
+  function scrollToTop(behavior) {
+    scrollContainer?.scrollTo({ top: 0, behavior });
+  }
+
+  beforeNavigate(({ from }) => {
     if (scrollContainer && from?.url) {
-      if (!to?.url || from.url.pathname !== to.url.pathname) {
-        scrollPositions.set(
-          from.url.pathname + from.url.search,
-          scrollContainer.scrollTop,
-        );
-      }
+      scrollPositions.set(scrollKey(from.url), scrollContainer.scrollTop);
     }
   });
 
   afterNavigate(({ from, to, type }) => {
-    if (!scrollContainer || !to?.url) return;
+    if (!scrollContainer || !to?.url || type === "enter") return;
 
-    if (from?.url && from.url.pathname === to.url.pathname) {
-      scrollContainer.scrollTop = 0;
+    if (type === "popstate") {
+      const saved = scrollPositions.get(scrollKey(to.url)) ?? 0;
       requestAnimationFrame(() => {
-        if (scrollContainer) scrollContainer.scrollTop = 0;
+        if (scrollContainer) scrollContainer.scrollTop = saved;
+        requestAnimationFrame(() => {
+          if (scrollContainer && scrollContainer.scrollTop !== saved) {
+            scrollContainer.scrollTop = saved;
+          }
+        });
       });
       return;
     }
 
-    const key = to.url.pathname + to.url.search;
-    const saved = scrollPositions.get(key);
-    if (saved != null && type !== "enter") {
-      requestAnimationFrame(() => {
-        if (scrollContainer) {
-          scrollContainer.scrollTop = saved;
-          requestAnimationFrame(() => {
-            if (scrollContainer && scrollContainer.scrollTop !== saved) {
-              scrollContainer.scrollTop = saved;
-            }
-          });
-        }
-      });
-    } else {
-      scrollContainer.scrollTop = 0;
+    if (from?.url.href === to.url.href) {
+      scrollToTop("smooth");
+      return;
     }
+
+    scrollToTop("instant");
+    requestAnimationFrame(() => scrollToTop("instant"));
   });
 
   let mountedActive = true;
