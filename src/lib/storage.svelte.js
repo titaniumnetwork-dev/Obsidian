@@ -9,6 +9,8 @@ import { cacheItemArt, syncArtCache, uncacheItemArt } from "./artCache.js";
 import { carousel, featured } from "./featured.js";
 
 const LEGACY_ECHO_THEME = atob("M2toMA==");
+export const AUTO_THEME = "Automatic";
+const darkScheme = "(prefers-color-scheme: dark)";
 
 function readJSON(key, fallback) {
   if (typeof window === "undefined") return fallback;
@@ -75,7 +77,8 @@ class StorageManager {
   tags = $state([]);
   keybinds = $state({});
   gamepadBinds = $state({});
-  theme = $state("Dark");
+  theme = $state(AUTO_THEME);
+  prefersDark = $state(true);
   rounding = $state("Default");
   hiddenThemes = $state([]);
   settings = $state({
@@ -279,7 +282,13 @@ class StorageManager {
         localStorage.setItem("theme", "echo");
       }
     }
-    document.documentElement.dataset.theme = this.theme;
+    const scheme = window.matchMedia(darkScheme);
+    this.prefersDark = scheme.matches;
+    scheme.addEventListener("change", (e) => {
+      this.prefersDark = e.matches;
+      document.documentElement.dataset.theme = this.resolvedTheme;
+    });
+    document.documentElement.dataset.theme = this.resolvedTheme;
 
     this.rounding = localStorage.getItem("rounding") || "Default";
     document.documentElement.dataset.rounding = this.rounding;
@@ -455,9 +464,14 @@ class StorageManager {
   executeThemeSwap(theme, share) {
     const normalizedTheme = theme === LEGACY_ECHO_THEME ? "echo" : theme;
     this.theme = normalizedTheme;
-    document.documentElement.dataset.theme = normalizedTheme;
+    document.documentElement.dataset.theme = this.resolvedTheme;
     localStorage.setItem("theme", normalizedTheme);
     this.broadcast(share, { type: "updateTheme", theme: normalizedTheme });
+  }
+
+  get resolvedTheme() {
+    if (this.theme !== AUTO_THEME) return this.theme;
+    return this.prefersDark ? "Dark" : "Light";
   }
 
   updateTheme(theme, share = true) {

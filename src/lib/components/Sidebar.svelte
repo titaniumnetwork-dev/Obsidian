@@ -137,9 +137,11 @@
             <Dice5 class="pointer-events-none" size="16" />
           </Button>
         {/if}
-        {#if storage.settings.sidebarSearchButton}
-          <SidebarSearch {online} currentlyPlaying={currentlyPlayingData} />
-        {/if}
+        <SidebarSearch
+          {online}
+          currentlyPlaying={currentlyPlayingData}
+          showButton={storage.settings.sidebarSearchButton}
+        />
         {#if storage.settings.sidebarCollapseButton}
           <Button
             variant="ghost"

@@ -5,6 +5,9 @@
   import { collectionUrl } from "#lib/routes.js";
 
   let { collection, class: className = "" } = $props();
+
+  const covers = $derived(collection.items.slice(0, 3));
+  const coverStep = $derived(covers.length === 2 ? 42 : 22);
 </script>
 
 <a
@@ -13,17 +16,28 @@
     className}
 >
   <div class="relative shrink-0 w-24 h-18">
-    {#each collection.items.slice(0, 3) as item, i (item.id)}
+    {#if covers.length === 1}
       <img
         {@attach artFallback}
-        src={"/cdn/assets/assets/" + item.id + "/cover.webp"}
+        src={"/cdn/assets/assets/" + covers[0].id + "/hero.webp"}
         alt=""
         loading="lazy"
         draggable="false"
-        style="left: {i * 22}px"
-        class="absolute top-0 h-18 w-13.5 object-cover rounded-md bg-secondary border-2 border-card group-hover/collection:border-secondary transition-colors"
+        class="size-full object-cover rounded-md bg-secondary border-2 border-card group-hover/collection:border-secondary transition-colors"
       />
-    {/each}
+    {:else}
+      {#each covers as item, i (item.id)}
+        <img
+          {@attach artFallback}
+          src={"/cdn/assets/assets/" + item.id + "/cover.webp"}
+          alt=""
+          loading="lazy"
+          draggable="false"
+          style="left: {i * coverStep}px"
+          class="absolute top-0 h-18 w-13.5 object-cover rounded-md bg-secondary border-2 border-card group-hover/collection:border-secondary transition-colors"
+        />
+      {/each}
+    {/if}
   </div>
   <div class="flex flex-col flex-1 min-w-0">
     <span class="text-sm font-semibold truncate">

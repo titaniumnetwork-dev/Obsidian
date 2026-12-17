@@ -119,10 +119,9 @@
   });
 </script>
 
-<img
-  src={imagePath}
-  alt="Key"
-  class="{size} object-contain select-none"
-  style="filter: grayscale(100%) brightness(0) invert(1);"
-  draggable="false"
-/>
+<span
+  role="img"
+  aria-label="Key"
+  class="{size} inline-block shrink-0 bg-current select-none"
+  style="mask: url('{imagePath}') center / contain no-repeat"
+></span>

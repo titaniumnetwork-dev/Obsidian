@@ -27,9 +27,11 @@
     %sveltekit.head%
     <script>
       try {
-        const rawTheme = localStorage.getItem("theme");
+        const rawTheme = localStorage.getItem("theme") || "Automatic";
         const theme = rawTheme === atob("M2toMA==") ? "echo" : rawTheme;
-        if (theme) document.documentElement.dataset.theme = theme;
+        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme =
+          theme === "Automatic" ? (dark ? "Dark" : "Light") : theme;
         const rounding = localStorage.getItem("rounding");
         if (rounding) document.documentElement.dataset.rounding = rounding;
       } catch {}

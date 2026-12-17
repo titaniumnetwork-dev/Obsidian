@@ -9,6 +9,7 @@
     class: className,
     value = $bindable(""),
     placeholder,
+    hint,
     ...restProps
   } = $props();
   const ctx = getContext("Command");
@@ -48,6 +49,10 @@
       <button class="cursor-pointer text-muted" onclick={() => (value = "")}>
         <X size="16" />
       </button>
+    </InputGroupAddon>
+  {:else if hint}
+    <InputGroupAddon class="text-muted pointer-events-none">
+      {@render hint()}
     </InputGroupAddon>
   {/if}
 </InputGroup>

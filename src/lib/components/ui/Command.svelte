@@ -36,7 +36,7 @@
     updateHighlight();
   }
 
-  setContext("Command", {
+  const api = {
     get dialogElement() {
       return dialogElement;
     },
@@ -85,7 +85,14 @@
     getItemIndex(item) {
       return registeredItems.indexOf(item);
     },
-  });
+  };
+
+  setContext("Command", api);
+
+  export function toggle() {
+    if (dialogElement?.open) api.close();
+    else api.open();
+  }
 </script>
 
 {@render children?.()}

@@ -7,6 +7,7 @@
     Pause,
     Search,
   } from "#lib/components/icons";
+  import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Command from "#lib/components/ui/Command.svelte";
@@ -28,8 +29,23 @@
   import { gameComparator } from "#lib/sorting.js";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
+  import { onMount } from "svelte";
 
-  let { online, currentlyPlaying } = $props();
+  let { online, currentlyPlaying, showButton = true } = $props();
+
+  let command;
+  let isMac = $state(false);
+
+  onMount(() => {
+    isMac = /Mac|iPod|iPhone|iPad/.test(navigator.userAgent);
+  });
+
+  function handleShortcut(e) {
+    if (e.key.toLowerCase() !== "k" || !(isMac ? e.metaKey : e.ctrlKey)) return;
+    if (!window.matchMedia("(min-width: 48rem)").matches) return;
+    e.preventDefault();
+    command?.toggle();
+  }
 
   let searchQuery = $state("");
   let mathResult = $state(null);
@@ -130,22 +146,34 @@
   />
 {/snippet}
 
-<Command>
-  <CommandTrigger>
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      aria-label="Search"
-      class="text-muted outline-none"
-    >
-      <Search size="16" />
-    </Button>
-  </CommandTrigger>
+<svelte:window onkeydown={handleShortcut} />
+
+<Command bind:this={command}>
+  {#if showButton}
+    <CommandTrigger>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Search"
+        class="text-muted outline-none"
+      >
+        <Search size="16" />
+      </Button>
+    </CommandTrigger>
+  {/if}
   <CommandContent>
     <CommandInput
       bind:value={searchQuery}
       placeholder={online ? "Search library or store" : "Search library"}
-    />
+    >
+      {#snippet hint()}
+        <KenneyKeyboardIcon
+          key={isMac ? "MetaLeft" : "ControlLeft"}
+          size="size-5"
+        />
+        <KenneyKeyboardIcon key="KeyK" size="size-5" />
+      {/snippet}
+    </CommandInput>
     <CommandList>
       {#if trimmedQuery && !mathResult && !searchingLibrary.length && (!online || !searchingStore.length)}
         <CommandEmpty>

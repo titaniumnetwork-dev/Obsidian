@@ -1,5 +1,9 @@
 export const themes = [
   {
+    name: "Automatic",
+    auto: true,
+  },
+  {
     name: "Dark",
     primary: "#151515",
   },

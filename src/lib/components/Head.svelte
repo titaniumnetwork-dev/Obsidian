@@ -15,7 +15,7 @@
   const favicon = $derived(icon || logo);
 
   const themeData = $derived(
-    themes.find((theme) => (theme.id ?? theme.name) === storage.theme),
+    themes.find((theme) => (theme.id ?? theme.name) === storage.resolvedTheme),
   );
 
   const themeCustomCSS = $derived(

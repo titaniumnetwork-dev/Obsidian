@@ -1,6 +1,6 @@
 <script>
   import { unlockTheme } from "#lib/unlockTheme.js";
-  import { Key, Sparkles } from "#lib/components/icons";
+  import { Key, Moon, Sparkles, Sun } from "#lib/components/icons";
   import ChoiceTile from "#lib/components/ui/ChoiceTile.svelte";
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
   import SettingRow from "#lib/components/ui/SettingRow.svelte";
@@ -168,20 +168,34 @@
         onclick={() => storage.updateTheme(themeKey)}
       >
         {#snippet preview()}
-          <div
-            data-theme={themeKey}
-            class="size-full bg-background flex gap-1 p-1.5"
-            aria-hidden="true"
-          >
-            <div class="w-4 rounded-sm bg-card"></div>
+          {#if theme.auto}
             <div
-              class="flex-1 rounded-sm bg-card p-2 flex flex-col justify-between"
+              data-theme={storage.prefersDark ? "Dark" : "Light"}
+              class="size-full bg-background flex items-center justify-center text-foreground"
+              aria-hidden="true"
             >
-              <div class="h-1.5 w-3/4 rounded-full bg-foreground/80"></div>
-              <div class="h-1.5 w-1/2 rounded-full bg-muted/50"></div>
-              <div class="h-2.5 w-9 rounded-full bg-primary"></div>
+              {#if storage.prefersDark}
+                <Moon size="20" />
+              {:else}
+                <Sun size="20" />
+              {/if}
             </div>
-          </div>
+          {:else}
+            <div
+              data-theme={themeKey}
+              class="size-full bg-background flex gap-1 p-1.5"
+              aria-hidden="true"
+            >
+              <div class="w-4 rounded-sm bg-card"></div>
+              <div
+                class="flex-1 rounded-sm bg-card p-2 flex flex-col justify-between"
+              >
+                <div class="h-1.5 w-3/4 rounded-full bg-foreground/80"></div>
+                <div class="h-1.5 w-1/2 rounded-full bg-muted/50"></div>
+                <div class="h-2.5 w-9 rounded-full bg-primary"></div>
+              </div>
+            </div>
+          {/if}
         {/snippet}
         {#snippet label()}{theme.name}{/snippet}
         {#snippet badge()}
