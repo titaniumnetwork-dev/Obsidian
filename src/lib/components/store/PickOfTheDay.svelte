@@ -4,38 +4,24 @@
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import { dailyPick } from "#lib/discover.js";
   import { storeItemUrl, tagUrl } from "#lib/routes.js";
+  import { useToday } from "#lib/today.svelte.js";
   import StoreActions from "./StoreActions.svelte";
   import SectionHeader from "./SectionHeader.svelte";
 
   let { catalog } = $props();
 
-  let today = $state(new Date());
+  const today = useToday();
 
-  function syncDay() {
-    const now = new Date();
-    if (now.toDateString() !== today.toDateString()) today = now;
-  }
-
-  $effect(() => {
-    const midnight = new Date(today);
-    midnight.setHours(24, 0, 1, 0);
-    const timer = setTimeout(() => (today = new Date()), midnight - today);
-    return () => clearTimeout(timer);
-  });
-
-  let item = $derived(dailyPick(catalog, today));
+  let item = $derived(dailyPick(catalog, today.current));
 
   let dateLabel = $derived(
-    today.toLocaleDateString(undefined, {
+    today.current.toLocaleDateString(undefined, {
       weekday: "long",
       month: "long",
       day: "numeric",
     }),
   );
 </script>
-
-<svelte:document onvisibilitychange={syncDay} />
-<svelte:window onfocus={syncDay} />
 
 {#if item}
   <section class="flex flex-col gap-3">

@@ -8,17 +8,23 @@
     Gamepad,
     Library,
     MessageSquare,
+    Pause,
+    Play,
+    Plus,
     Store,
   } from "#lib/components/icons";
   import NativeBanner from "#lib/components/NativeBanner.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
+  import Pill from "#lib/components/ui/Pill.svelte";
+  import { dailyPick, lastPlayedItem } from "#lib/discover.js";
   import { carousel, featured } from "#lib/featured.js";
   import { openLink } from "#lib/links.js";
   import { pwa } from "#lib/pwa.svelte";
-  import { ROUTES, itemRouteUrl } from "#lib/routes.js";
+  import { ROUTES, itemRouteUrl, libraryItemUrl } from "#lib/routes.js";
   import { storage } from "#lib/storage.svelte.js";
+  import { useToday } from "#lib/today.svelte.js";
   import { unlockTheme } from "#lib/unlockTheme.js";
   import { goto } from "$app/navigation";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
@@ -34,6 +40,35 @@
 
   const featuredData = $derived(pick(featured));
   const heroGames = $derived(pick(carousel).slice(0, 6));
+  const today = useToday();
+  const runningId = $derived(
+    Object.entries(storage.active)
+      .filter(([id]) => catalogById.has(id))
+      .sort(([, a], [, b]) => (b.startTime ?? 0) - (a.startTime ?? 0))[0]?.[0],
+  );
+  const lastPlayed = $derived(
+    runningId
+      ? catalogById.get(runningId)
+      : lastPlayedItem(storage.catalog, storage.installed, storage.playTime),
+  );
+  const running = $derived(Boolean(runningId));
+  const dayPick = $derived(dailyPick(storage.catalog, today.current));
+  const moreGames = $derived(
+    heroGames
+      .filter((item) => item.id !== lastPlayed?.id && item.id !== dayPick?.id)
+      .slice(0, 3),
+  );
+
+  function resume() {
+    if (running) storage.resumeActive(lastPlayed.id);
+    else storage.setActive(lastPlayed.id);
+  }
+
+  function addPick() {
+    storage.install(dayPick.id);
+    goto(libraryItemUrl(dayPick.id));
+  }
+
   const recentlyAddedData = $derived(
     storage.catalog.toSorted((a, b) => b.dateAdded - a.dateAdded),
   );
@@ -111,7 +146,124 @@
           </Button>
         </div>
       </div>
-      {#if heroGames.length > 0}
+      {#if lastPlayed}
+        <div class="overflow-hidden lg:max-h-80">
+          <div
+            class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 gap-2.5 sm:gap-3 px-5 pb-5 lg:p-4"
+          >
+            <div
+              class="relative col-span-2 rounded-lg border border-border overflow-hidden flex items-end"
+            >
+              <a
+                href={libraryItemUrl(lastPlayed.id)}
+                aria-label={lastPlayed.title}
+                class="absolute inset-0"
+              >
+                <img
+                  {@attach artFallback}
+                  draggable="false"
+                  alt=""
+                  src={"/cdn/assets/assets/" + lastPlayed.id + "/hero.webp"}
+                  class="w-full h-full object-cover object-[center_40%] cover-hover bg-secondary"
+                />
+              </a>
+              <div class="absolute inset-0 art-scrim pointer-events-none"></div>
+              <Pill
+                size="sm"
+                class="absolute top-1.5 left-1.5 pointer-events-none"
+              >
+                <Obfuscate text={running ? "Playing now" : "Jump back in"} />
+              </Pill>
+              <div
+                class="relative w-full pointer-events-none flex items-end gap-3 p-3 sm:p-4"
+              >
+                <p
+                  class="flex-1 min-w-0 text-lg sm:text-xl font-bold tracking-tight truncate"
+                >
+                  <Obfuscate text={lastPlayed.title} />
+                </p>
+                <Button onclick={resume} class="pointer-events-auto shrink-0">
+                  {#if running}
+                    <Pause size="16" />
+                    <span><Obfuscate text="Resume" /></span>
+                  {:else}
+                    <Play size="16" />
+                    <span><Obfuscate text="Play" /></span>
+                  {/if}
+                </Button>
+              </div>
+            </div>
+            {#if dayPick}
+              <div
+                class="relative aspect-2/3 rounded-lg border border-border overflow-hidden"
+              >
+                <a
+                  href={itemRouteUrl(
+                    dayPick.id,
+                    storage.installed.includes(dayPick.id),
+                  )}
+                  aria-label={dayPick.title}
+                  class="block size-full"
+                >
+                  <img
+                    {@attach artFallback}
+                    draggable="false"
+                    alt=""
+                    src={"/cdn/assets/assets/" + dayPick.id + "/cover.webp"}
+                    class="w-full h-full object-cover cover-hover bg-secondary"
+                  />
+                </a>
+                <Pill
+                  size="sm"
+                  class="absolute top-1.5 left-1.5 max-w-[calc(100%-0.75rem)] pointer-events-none"
+                >
+                  <span class="truncate xl:hidden">
+                    <Obfuscate text="Today" />
+                  </span>
+                  <span class="truncate hidden xl:inline">
+                    <Obfuscate text="Pick of the day" />
+                  </span>
+                </Pill>
+                {#if !storage.installed.includes(dayPick.id)}
+                  <Button
+                    variant="overlay"
+                    size="sm"
+                    onclick={addPick}
+                    class="absolute inset-x-2 bottom-2 justify-center"
+                  >
+                    <Plus size="16" />
+                    <span><Obfuscate text="Add" /></span>
+                  </Button>
+                {/if}
+              </div>
+            {/if}
+            {#each moreGames as item, index (item.id)}
+              <a
+                href={itemRouteUrl(
+                  item.id,
+                  storage.installed.includes(item.id),
+                )}
+                aria-label={item.title}
+                class={[
+                  "aspect-2/3 rounded-lg border border-border overflow-hidden [mask-image:linear-gradient(to_bottom,black,transparent_5rem)]",
+                  index < 2 ? "hidden sm:block" : "hidden lg:block",
+                  index < 2 &&
+                    "sm:[mask-image:none] lg:[mask-image:linear-gradient(to_bottom,black,transparent_5rem)]",
+                ]}
+              >
+                <img
+                  {@attach artFallback}
+                  draggable="false"
+                  loading="lazy"
+                  alt=""
+                  src={"/cdn/assets/assets/" + item.id + "/cover.webp"}
+                  class="w-full h-full object-cover cover-hover bg-secondary"
+                />
+              </a>
+            {/each}
+          </div>
+        </div>
+      {:else if heroGames.length > 0}
         <div class="relative overflow-hidden max-h-32 sm:max-h-40 lg:max-h-80">
           <div
             class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-2.5 sm:gap-3 px-5 pb-4 lg:p-4 [&>*:nth-child(n+4)]:hidden sm:[&>*:nth-child(n+4)]:block"
