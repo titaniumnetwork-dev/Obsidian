@@ -1,9 +1,11 @@
 <script>
-  import { Play, X } from "#lib/components/icons";
+  import { artFallback } from "#lib/art.js";
+  import { Check, Play, X } from "#lib/components/icons";
   import Button from "#lib/components/ui/Button.svelte";
-  import Switch from "#lib/components/ui/Switch.svelte";
+  import Checkbox from "#lib/components/ui/Checkbox.svelte";
+  import Pill from "#lib/components/ui/Pill.svelte";
   import { storage } from "#lib/storage.svelte.js";
-  import { getGameVersions } from "#lib/versions.js";
+  import { getGameVersions, resolveGameVersion } from "#lib/versions.js";
   import Obfuscate from "./Obfuscate.svelte";
 
   let { game = $bindable(null) } = $props();
@@ -18,7 +20,37 @@
       : true,
   );
 
+  let selectedKey = $state(null);
+
   const versions = $derived(renderedGame ? getGameVersions(renderedGame) : []);
+  const downloadedMap = $derived(
+    renderedGame ? storage.downloaded[renderedGame.id] || {} : {},
+  );
+  const selectedVersion = $derived(
+    versions.find((ver) => ver.key === selectedKey) ?? null,
+  );
+
+  function isAvailable(ver) {
+    return online || Boolean(downloadedMap[ver.key]);
+  }
+
+  function initialKey(target) {
+    const list = getGameVersions(target);
+    const downloaded = storage.downloaded[target.id] || {};
+    const usable = (ver) => ver && (online || downloaded[ver.key]);
+    const preferred = resolveGameVersion(
+      target,
+      storage.selectedVersions[target.id],
+    );
+    if (usable(preferred)) return preferred.key;
+    return list.find(usable)?.key ?? null;
+  }
+
+  function saveRememberChoice() {
+    try {
+      localStorage.setItem("rememberVersionChoice", String(rememberChoice));
+    } catch {}
+  }
 
   function clearCloseTimer() {
     if (closeClearTimer !== null) {
@@ -31,6 +63,9 @@
     if (!dialogElement) return;
     if (game) {
       clearCloseTimer();
+      if (renderedGame?.id !== game.id || !dialogElement.open) {
+        selectedKey = initialKey(game);
+      }
       renderedGame = game;
       if (typeof window !== "undefined") {
         try {
@@ -109,105 +144,105 @@
 <dialog
   bind:this={dialogElement}
   tabindex="-1"
+  aria-labelledby="version-dialog-title"
   onclick={handleDialogClick}
   onclose={handleClose}
   ontransitionend={handleTransitionEnd}
-  class="m-auto w-full max-w-[calc(100vw-2rem)] sm:max-w-md bg-card p-4 sm:p-5 open:flex rounded-xl border border-input outline-none text-foreground flex-col gap-4 transition-all duration-200 transition-discrete opacity-0 scale-95 open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 backdrop:transition-all backdrop:duration-200 backdrop:transition-discrete backdrop:bg-transparent backdrop:backdrop-blur-none open:backdrop:bg-black/20 open:backdrop:backdrop-blur-xs starting:open:backdrop:bg-transparent starting:open:backdrop:backdrop-blur-none pointer-events-auto"
+  class="m-auto w-full max-w-[calc(100vw-2rem)] sm:max-w-md bg-card p-0 open:flex rounded-xl border border-border outline-none text-foreground flex-col transition-all duration-200 transition-discrete opacity-0 scale-95 open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 backdrop:transition-all backdrop:duration-200 backdrop:transition-discrete backdrop:bg-transparent backdrop:backdrop-blur-none open:backdrop:bg-black/40 open:backdrop:backdrop-blur-xs starting:open:backdrop:bg-transparent starting:open:backdrop:backdrop-blur-none pointer-events-auto"
 >
   {#if renderedGame}
-    {@const downloadedMap = storage.downloaded[renderedGame.id] || {}}
-    <div class="flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <img
-          src="/cdn/assets/assets/{renderedGame.id}/icon.webp"
-          alt=""
-          draggable="false"
-          class="size-10 rounded-lg object-cover shrink-0 select-none"
-        />
-        <div class="min-w-0">
-          <p class="font-semibold leading-tight truncate">
-            <Obfuscate text={`Play ${renderedGame.title}`} />
-          </p>
-          <p class="text-sm text-muted truncate">
-            Which version do you want to play?
-          </p>
-        </div>
+    <div class="flex items-center gap-3 p-4">
+      <img
+        {@attach artFallback}
+        src="/cdn/assets/assets/{renderedGame.id}/icon.webp"
+        alt=""
+        draggable="false"
+        class="size-10 rounded-lg object-cover shrink-0 select-none"
+      />
+      <div class="min-w-0 flex-1">
+        <p
+          id="version-dialog-title"
+          class="font-semibold leading-tight truncate"
+        >
+          Choose a version
+        </p>
+        <p class="text-sm text-muted truncate">
+          <Obfuscate text={renderedGame.title} />
+        </p>
       </div>
       <Button
-        variant="outline"
+        variant="ghost"
         size="icon-sm"
         onclick={closeModal}
         aria-label="Close"
-        class="shrink-0"
+        class="shrink-0 self-start text-muted hover:text-foreground"
       >
         <X size="16" />
       </Button>
     </div>
 
     <div
-      class="rounded-lg border border-border bg-secondary/30 p-1.5 flex flex-col gap-1 max-h-72 overflow-y-auto"
+      role="radiogroup"
+      aria-labelledby="version-dialog-title"
+      class="px-4 flex flex-col gap-1.5 max-h-80 overflow-y-auto"
     >
       {#each versions as ver (ver.key)}
         {@const isDownloaded = Boolean(downloadedMap[ver.key])}
         <button
           type="button"
-          disabled={!online && !isDownloaded}
-          onclick={() => selectVersion(ver)}
-          class="group w-full px-3 py-2.5 rounded-md flex items-center justify-between gap-3 text-left cursor-pointer transition-colors hover:bg-secondary active:bg-secondary/80 disabled:opacity-45 disabled:cursor-default disabled:hover:bg-transparent"
+          role="radio"
+          aria-checked={selectedKey === ver.key}
+          data-selected={selectedKey === ver.key}
+          disabled={!isAvailable(ver)}
+          onclick={() => (selectedKey = ver.key)}
+          ondblclick={() => selectVersion(ver)}
+          class="group/ver w-full p-3 rounded-lg border border-input bg-input/30 flex items-start gap-3 text-left cursor-pointer transition-colors hover:not-disabled:not-selected:bg-secondary selected:bg-secondary disabled:opacity-50 disabled:cursor-default"
         >
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
+          <span
+            class="mt-0.5 size-4 shrink-0 rounded-full border border-input flex items-center justify-center group-selected/ver:border-primary group-selected/ver:bg-primary group-selected/ver:text-primary-foreground"
+          >
+            <Check size="11" class="hidden group-selected/ver:block" />
+          </span>
+          <span class="min-w-0 flex-1 flex flex-col gap-0.5">
+            <span class="flex items-center gap-1.5 flex-wrap">
               <span class="text-sm font-medium">{ver.label}</span>
               {#if ver.recommended}
-                <span
-                  class="h-5 px-2 rounded-full bg-input/30 border border-input text-[11px] font-medium flex items-center shrink-0"
-                >
+                <Pill size="sm" class="group-selected/ver:bg-input">
                   Recommended
-                </span>
+                </Pill>
               {/if}
               {#if isDownloaded}
-                <span
-                  class="h-5 px-2 rounded-full bg-input/30 border border-input text-[11px] font-medium flex items-center shrink-0"
-                >
+                <Pill size="sm" class="group-selected/ver:bg-input">
                   Offline
-                </span>
+                </Pill>
               {/if}
-            </div>
+            </span>
             {#if ver.description}
-              <p class="text-xs text-muted mt-0.5 leading-snug">
+              <span class="text-xs text-muted leading-snug">
                 {ver.description}
-              </p>
+              </span>
             {/if}
-          </div>
-          <Play
-            size="18"
-            class="shrink-0 text-muted opacity-0 group-hover:opacity-100 group-disabled:hidden transition-opacity"
-          />
+          </span>
         </button>
       {/each}
     </div>
 
-    <label
-      class="flex items-center justify-between gap-3 rounded-lg border border-border bg-secondary/30 px-3 py-2.5 cursor-pointer select-none"
-    >
-      <div class="min-w-0">
-        <p class="text-sm font-medium leading-tight">Remember my choice</p>
-        <p class="text-xs text-muted mt-0.5">
-          Change anytime from the version dropdown
-        </p>
-      </div>
-      <Switch
-        aria-label="Remember my choice"
+    <div class="flex items-center justify-between gap-3 p-4">
+      <Checkbox
         bind:checked={rememberChoice}
-        onchange={() => {
-          try {
-            localStorage.setItem(
-              "rememberVersionChoice",
-              String(rememberChoice),
-            );
-          } catch {}
-        }}
-      />
-    </label>
+        onchange={saveRememberChoice}
+        class="-ml-2 min-w-0"
+      >
+        Remember my choice
+      </Checkbox>
+      <Button
+        disabled={!selectedVersion || !isAvailable(selectedVersion)}
+        onclick={() => selectVersion(selectedVersion)}
+        class="shrink-0 px-4 justify-center"
+      >
+        <Play size="16" />
+        <span>Play</span>
+      </Button>
+    </div>
   {/if}
 </dialog>

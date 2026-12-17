@@ -10,6 +10,7 @@ const EMBED_CSP =
   "worker-src 'self' blob:; " +
   "connect-src 'self' blob: data:;";
 const SEC_HEADERS = ISOLATION_HEADERS;
+const VERSIONED_PATH_RE = /^(?:html|flash|emulation)\/[^/]+\/[^/]+\//;
 
 export function resolveCdnAliasPath(rawPath) {
   const cleaned = (rawPath || "").replace(/^\/+/, "");
@@ -59,7 +60,9 @@ function setCommonHeaders(headers, object, cleanPath) {
   }
   headers.set(
     "Cache-Control",
-    "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
+    VERSIONED_PATH_RE.test(cleanPath)
+      ? "public, max-age=2592000, immutable"
+      : "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
   );
   headers.set("Accept-Ranges", "bytes");
   applySecurityHeaders(headers);

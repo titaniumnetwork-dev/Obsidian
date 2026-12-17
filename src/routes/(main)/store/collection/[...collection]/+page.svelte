@@ -1,4 +1,5 @@
 <script>
+  import Button from "#lib/components/ui/Button.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import { SearchX } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -45,13 +46,9 @@
         />
       </p>
     </div>
-    <button
-      type="button"
-      onclick={() => openLink("discord")}
-      class="h-9 px-2.5 bg-primary text-primary-foreground rounded-lg flex gap-1.5 items-center cursor-pointer text-sm"
-    >
+    <Button onclick={() => openLink("discord")}>
       <SiDiscord title="" size="16" />
       <span><Obfuscate text="Join Discord Server" /></span>
-    </button>
+    </Button>
   </div>
 {/if}

@@ -31,7 +31,7 @@
 
 <svelte:window onbeforeunload={handleBeforeUnload} onkeydown={handlePanicKey} />
 
-<Toaster toastOptions={toasterOptions} />
+<Toaster position="bottom-right" toastOptions={toasterOptions} />
 
 {#if storage.isLoaded}
   {@render children()}

@@ -41,7 +41,7 @@ export function createR2JsonLoader({
       const bucket = platform?.env?.FILES ?? env?.FILES;
       if (!bucket) {
         console.warn(
-          "Cloudflare R2 binding not found. Configure the FILES bucket in wrangler.json.",
+          "Cloudflare R2 binding not found. Configure the FILES bucket in cloudflare.config.ts.",
         );
         return fallback();
       }

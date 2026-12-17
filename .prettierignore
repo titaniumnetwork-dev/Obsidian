@@ -1,0 +1,10 @@
+.svelte-kit
+.wrangler
+node_modules
+static/rt
+pnpm-lock.yaml
+worker-configuration.d.ts
+src/lib/cbor-x.js
+src/lib/little-export.js
+src/lib/components/icons/index.js
+.cloudflare

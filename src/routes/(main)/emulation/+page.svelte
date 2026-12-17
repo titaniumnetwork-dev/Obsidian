@@ -67,8 +67,8 @@
     <Button
       variant="outline"
       onclick={() => ((filterCompany = ""), removeURLParam("company"))}
-      data-active={filterCompany === ""}
-      class="shrink-0 data-[active=true]:bg-secondary"
+      aria-pressed={filterCompany === ""}
+      class="shrink-0"
     >
       <Obfuscate text="All" />
     </Button>
@@ -79,8 +79,8 @@
           (filterCompany = company),
           setURLParam("company", company)
         )}
-        data-active={filterCompany === company}
-        class="shrink-0 data-[active=true]:bg-secondary"
+        aria-pressed={filterCompany === company}
+        class="shrink-0"
       >
         <Obfuscate text={company} />
       </Button>

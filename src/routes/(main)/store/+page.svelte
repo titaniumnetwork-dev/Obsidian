@@ -1,33 +1,54 @@
 <script module>
   let savedRows = 2;
+  let savedSort = "alphabetical";
 </script>
 
 <script>
   import Cards from "#lib/components/Cards.svelte";
   import {
     CarFront,
-    Check,
-    ChevronLeft,
-    ChevronRight,
+    Castle,
     Crosshair,
     Dice5,
-    Eye,
+    Factory,
+    Footprints,
+    Gamepad2,
     Ghost,
+    Joystick,
     LoaderCircle,
-    Plus,
     Puzzle,
     SearchX,
+    Shield,
     Sword,
-    Zap,
   } from "#lib/components/icons";
   import NativeBanner from "#lib/components/NativeBanner.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
+  import SortMenu from "#lib/components/SortMenu.svelte";
+  import CollectionGrid from "#lib/components/store/CollectionGrid.svelte";
+  import FeaturedHero from "#lib/components/store/FeaturedHero.svelte";
+  import GenreGrid from "#lib/components/store/GenreGrid.svelte";
+  import PickOfTheDay from "#lib/components/store/PickOfTheDay.svelte";
+  import SectionHeader from "#lib/components/store/SectionHeader.svelte";
+  import Shelf from "#lib/components/store/Shelf.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import Card from "#lib/components/ui/Card.svelte";
-  import { carousel, featured } from "#lib/featured.js";
+  import {
+    lastPlayedItem,
+    popularIn,
+    resolveCollections,
+    similarTo,
+    storeCollections,
+  } from "#lib/discover.js";
+  import {
+    carousel,
+    collections as pinnedCollections,
+    featured,
+    popular,
+  } from "#lib/featured.js";
   import { openLink } from "#lib/links";
-  import { libraryItemUrl, storeItemUrl, tagUrl } from "#lib/routes.js";
+  import { storeItemUrl, tagUrl } from "#lib/routes.js";
   import { filterAndRankGames } from "#lib/search.js";
+  import { gameComparator, STORE_SORT_OPTIONS } from "#lib/sorting.js";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
@@ -35,26 +56,70 @@
 
   let searchQuery = getContext("searchQuery");
 
-  let carouselIndex = $state(0);
-  let isHovered = $state(false);
+  const GENRES = [
+    { tag: "Action", title: "Action", icon: Sword },
+    { tag: "Platformer", title: "Platformers", icon: Footprints },
+    { tag: "Roguelite", title: "Roguelites", icon: Dice5 },
+    { tag: "Shooter", title: "Shooters", icon: Crosshair },
+    { tag: "Horror", title: "Horror", icon: Ghost },
+    { tag: "Puzzle", title: "Puzzles", icon: Puzzle },
+    { tag: "Strategy", title: "Strategy", icon: Castle },
+    { tag: "Racing", title: "Racing", icon: CarFront },
+    { tag: "Arcade", title: "Arcade", icon: Joystick },
+    { tag: "Simulation", title: "Simulation", icon: Factory },
+    { tag: "RPG", title: "RPG", icon: Shield },
+    { tag: "Retro", title: "Retro", icon: Gamepad2 },
+  ];
 
-  const next = (e) => {
-    e.preventDefault();
-    carouselIndex = (carouselIndex + 1) % carouselData.length;
-  };
+  const POPULAR = [
+    { tag: "Action", title: "Action" },
+    { tag: "Puzzle", title: "Puzzles" },
+    { tag: "Horror", title: "Horror" },
+  ];
 
-  const prev = (e) => {
-    e.preventDefault();
-    carouselIndex =
-      (carouselIndex - 1 + carouselData.length) % carouselData.length;
-  };
+  let catalogById = $derived(
+    new Map(storage.catalog.map((item) => [item.id, item])),
+  );
+
+  const resolveIds = (ids) =>
+    ids.map((id) => catalogById.get(id)).filter(Boolean);
+
+  let carouselData = $derived(resolveIds(carousel));
+
+  let recentSource = $derived(
+    lastPlayedItem(storage.catalog, storage.installed, storage.playTime),
+  );
+
+  let becauseData = $derived(
+    similarTo(recentSource, storage.catalog, storage.installed),
+  );
+
+  let recentlyAddedData = $derived(
+    storage.catalog
+      .toSorted((a, b) => (b.dateAdded || 0) - (a.dateAdded || 0))
+      .slice(0, 16),
+  );
+
+  let popularRows = $derived(
+    POPULAR.map((genre) => ({
+      ...genre,
+      items: popularIn(genre.tag, storage.catalog, popular, featured),
+    })),
+  );
+
+  let allCollections = $derived(
+    resolveCollections(storage.collections, catalogById),
+  );
+
+  let collections = $derived(
+    storeCollections(allCollections, pinnedCollections, storage.installed),
+  );
 
   const pickRandom = (e) => {
     if (storage.catalog.length === 0) return;
 
-    e.target.children[0].classList.add("animate-shake");
+    e.currentTarget.children[0].classList.add("animate-shake");
     setTimeout(() => {
-      e.target.children[0].classList.remove("animate-shake");
       goto(
         storeItemUrl(
           storage.catalog[Math.floor(Math.random() * storage.catalog.length)]
@@ -64,22 +129,18 @@
     }, 300);
   };
 
-  let carouselData = $derived(
-    carousel
-      .map((id) => storage.catalog.find((item) => item.id === id))
-      .filter(Boolean),
-  );
+  let sort = $state(savedSort);
 
-  let featuredData = $derived(
-    featured
-      .map((id) => storage.catalog.find((item) => item.id === id))
-      .filter(Boolean),
-  );
+  $effect(() => {
+    savedSort = sort;
+  });
 
-  let recentlyAddedData = $derived(
-    [...storage.catalog].sort((a, b) => {
-      return b.dateAdded - a.dateAdded;
-    }),
+  let sortedLibrary = $derived(
+    filterAndRankGames(
+      storage.catalog,
+      searchQuery(),
+      gameComparator(sort, storage.playTime),
+    ),
   );
 
   const rowsPerBatch = 2;
@@ -92,17 +153,6 @@
   });
 
   let hasMoreItems = $derived(rowsToShow * cols < storage.catalog.length);
-
-  $effect(() => {
-    if (isHovered || searchQuery() || carouselData.length <= 1) return;
-    carouselIndex;
-
-    const timer = setTimeout(() => {
-      carouselIndex = (carouselIndex + 1) % carouselData.length;
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  });
 
   $effect(() => {
     if (!sentinelNode || searchQuery() || !hasMoreItems) return;
@@ -120,362 +170,77 @@
 
     return () => observer.disconnect();
   });
-
-  const getCollection = (id) =>
-    (storage.collections[id]?.items || [])
-      .map((itemId) => storage.catalog.find((item) => item.id === itemId))
-      .filter(Boolean);
-
-  const getByTag = (tag) =>
-    storage.catalog.filter((item) =>
-      item.tags.some((itemTag) => itemTag === tag),
-    );
-
-  let sortedLibrary = $derived(
-    filterAndRankGames(storage.catalog, searchQuery()),
-  );
 </script>
 
 <div class="flex flex-col gap-4">
   {#if !searchQuery()}
-    <div class="shrink-0 p-4 pb-0 pt-0 flex flex-col gap-4 relative">
-      <div
-        role="region"
-        aria-label="Featured Items Carousel"
-        onmouseenter={() => (isHovered = true)}
-        onmouseleave={() => (isHovered = false)}
-        class="group overflow-hidden relative"
-      >
-        <div
-          class="shrink-0 flex w-full transition-transform duration-500 ease-in-out gap-8"
-          style="transform: translateX(calc(-{carouselIndex *
-            100}% - {carouselIndex * 2}rem))"
-        >
-          {#each carouselData as item}
-            <div
-              style={"--hero: url('/cdn/assets/assets/" +
-                item.id +
-                "/hero.webp')"}
-              class="shrink-0 [background:linear-gradient(to_top,var(--theme-card)35%,var(--color-overlay)100%)padding-box,var(--hero)center/cover_padding-box,var(--color-card)] md:[background:linear-gradient(to_left,var(--color-overlay)0%,var(--theme-card)60%)padding-box,var(--hero)left/cover_padding-box,var(--color-card)] w-full h-80 sm:h-88 md:h-96 flex flex-col items-start justify-between p-4 gap-4 rounded-lg border border-border relative"
-            >
-              <div
-                class="hidden sm:flex absolute top-5 right-5 flex-wrap gap-2"
-              >
-                {#each item.tags as tag}
-                  <a
-                    href={tagUrl(tag)}
-                    class="h-6 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center cursor-pointer"
-                  >
-                    <Obfuscate text={tag} />
-                  </a>
-                {/each}
-              </div>
-              <div
-                class="h-full w-full flex gap-4 items-end pb-7 sm:pb-6 md:pb-0 md:items-center px-8 sm:px-12 md:px-13"
-              >
-                <div class="flex-1 flex items-center min-w-0">
-                  <div class="w-full min-w-0">
-                    <h1
-                      class="text-2xl sm:text-4xl md:text-6xl font-bold mb-2 md:mb-4 w-full md:w-2/3 line-clamp-2"
-                    >
-                      <Obfuscate text={item.title} />
-                    </h1>
-                    <p
-                      class="text-xs sm:text-sm md:text-base w-full md:w-2/3 mb-3 md:mb-4 line-clamp-2 md:line-clamp-3"
-                    >
-                      <Obfuscate text={item.description} />
-                    </p>
-                    {#if storage.installed.includes(item.id)}
-                      <a
-                        href={libraryItemUrl(item.id)}
-                        class="bg-primary h-9 px-4 cursor-pointer rounded-full flex gap-1.5 items-center text-primary-foreground text-sm w-fit"
-                      >
-                        <Check size="16" />
-                        <span><Obfuscate text="View in Library" /></span>
-                      </a>
-                    {:else}
-                      <div class="flex flex-wrap gap-2">
-                        <button
-                          onclick={(e) => {
-                            e.preventDefault();
-                            storage.install(item.id);
-                            goto(libraryItemUrl(item.id));
-                          }}
-                          class="bg-primary h-9 px-4 cursor-pointer rounded-full flex gap-1.5 items-center text-primary-foreground text-sm w-fit"
-                        >
-                          <Plus size="16" />
-                          <span><Obfuscate text="Add to Library" /></span>
-                        </button>
-                        <a
-                          href={storeItemUrl(item.id)}
-                          class="bg-secondary border border-input h-9 px-4 cursor-pointer rounded-full flex gap-1.5 items-center text-sm w-fit"
-                        >
-                          <Eye size="16" />
-                          <span><Obfuscate text="View" /></span>
-                        </a>
-                      </div>
-                    {/if}
-                  </div>
-                </div>
-              </div>
-            </div>
-          {/each}
-        </div>
-        <button
-          aria-label="Previous Slide"
-          onclick={prev}
-          class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 bg-secondary border border-input size-7 sm:size-9 cursor-pointer rounded-full flex justify-center items-center shrink-0"
-        >
-          <ChevronLeft size="16" />
-        </button>
-        <button
-          aria-label="Next Slide"
-          onclick={next}
-          class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 bg-secondary border border-input size-7 sm:size-9 cursor-pointer rounded-full flex justify-center items-center shrink-0"
-        >
-          <ChevronRight size="16" />
-        </button>
-        <div
-          class="absolute right-0 left-0 bottom-2 md:bottom-4 w-fit mx-auto flex"
-        >
-          {#each carouselData as carouselPage, index}
-            {@const current = index === carouselIndex}
-            <button
-              aria-label={"Carousel Slide " + index}
-              onclick={() => (carouselIndex = index)}
-              class="size-6 rounded-full cursor-pointer flex items-center justify-center"
-            >
-              <div
-                class={"size-2.5 rounded-full transition-[background,width]" +
-                  (current ? " bg-primary" : " bg-input")}
-              ></div>
-            </button>
-          {/each}
-        </div>
-      </div>
-    </div>
-    <div class="flex flex-col px-4 gap-4">
-      <h2 class="text-lg font-semibold flex items-center">
-        <Obfuscate text="Genres" />
-      </h2>
-      <div class="grid grid-cols-3 md:grid-cols-6 gap-2.5 md:gap-4">
-        <a
-          href={tagUrl("Action")}
-          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
-        >
-          <Sword />
-          <p class="font-medium"><Obfuscate text="Action" /></p>
-        </a>
-        <a
-          href={tagUrl("Puzzle")}
-          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
-        >
-          <Puzzle />
-          <p class="font-medium"><Obfuscate text="Puzzle" /></p>
-        </a>
-        <a
-          href={tagUrl("Shooter")}
-          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
-        >
-          <Crosshair />
-          <p class="font-medium"><Obfuscate text="Shooter" /></p>
-        </a>
-        <a
-          href={tagUrl("Racing")}
-          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
-        >
-          <CarFront />
-          <p class="font-medium"><Obfuscate text="Racing" /></p>
-        </a>
-        <a
-          href={tagUrl("Horror")}
-          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
-        >
-          <Ghost />
-          <p class="font-medium"><Obfuscate text="Horror" /></p>
-        </a>
-        <a
-          href={tagUrl("Arcade")}
-          class="flex flex-col items-center justify-center bg-card rounded-lg p-3.5 sm:p-5 md:p-6 text-sm border border-border gap-1.5 cursor-pointer"
-        >
-          <Zap />
-          <p class="font-medium"><Obfuscate text="Arcade" /></p>
-        </a>
-      </div>
-    </div>
+    <FeaturedHero items={carouselData} />
     <NativeBanner />
-    <Cards
-      title="Featured"
-      data={featuredData}
-      link="/store/"
-      buttons="store"
-      row={2}
-    />
-    <Cards
-      title="Recently Added"
-      data={recentlyAddedData}
-      buttons="store"
-      link="/store/"
-      newBadge={true}
-      row={2}
-    />
-    <Card class="flex-col sm:flex-row sm:items-center mx-4" size="sm">
-      <div class="flex flex-col gap-1 min-w-0">
-        <p class="font-medium"><Obfuscate text="Not sure what to play?" /></p>
-        <p class="text-sm text-muted">
-          <Obfuscate
-            text="Roll the dice and jump into a random game from the catalog."
+    <div class="flex flex-col gap-8 mt-2">
+      {#if recentSource}
+        <Shelf
+          title={"Because you play " + recentSource.title}
+          items={becauseData}
+        />
+      {/if}
+      <PickOfTheDay catalog={storage.catalog} />
+      <Shelf title="Recently added" items={recentlyAddedData} newCount={4} />
+      <GenreGrid genres={GENRES} catalog={storage.catalog} />
+      <Shelf
+        title={"Popular in " + popularRows[0].title}
+        items={popularRows[0].items}
+        href={tagUrl(popularRows[0].tag)}
+        linkText={"See all " + popularRows[0].title}
+      />
+      <CollectionGrid {collections} />
+      {#each popularRows.slice(1) as row (row.tag)}
+        <Shelf
+          title={"Popular in " + row.title}
+          items={row.items}
+          href={tagUrl(row.tag)}
+          linkText={"See all " + row.title}
+        />
+      {/each}
+      <Card class="flex-col sm:flex-row sm:items-center mx-4" size="sm">
+        <div class="flex flex-col gap-1 min-w-0">
+          <p class="font-medium">
+            <Obfuscate text="Not sure what to play?" />
+          </p>
+          <p class="text-sm text-muted">
+            <Obfuscate text="Roll a random pick from the whole catalog." />
+          </p>
+        </div>
+        <Button
+          class="w-full sm:w-auto sm:ml-auto justify-center shrink-0"
+          onclick={pickRandom}
+        >
+          <Dice5 size="16" />
+          <span class="pointer-events-none">
+            <Obfuscate text="Random pick" />
+          </span>
+        </Button>
+      </Card>
+      <section class="flex flex-col gap-3">
+        <SectionHeader
+          title="All games"
+          subtitle={storage.catalog.length + " titles"}
+        >
+          <SortMenu
+            value={sort}
+            options={STORE_SORT_OPTIONS}
+            onchange={(value) => (sort = value)}
+            compact
           />
-        </p>
-      </div>
-      <Button
-        class="w-full sm:w-auto sm:ml-auto justify-center shrink-0"
-        onclick={pickRandom}
-      >
-        <Dice5 size="16" />
-        <span class="pointer-events-none">
-          <Obfuscate text="Random Game" />
-        </span>
-      </Button>
-    </Card>
-    <Cards
-      title="Action"
-      row={true}
-      viewAll={tagUrl("Action")}
-      data={getByTag("Action")}
-      link="/store/"
-      buttons="store"
-    />
-    <div class="mx-4 py-4 rounded-xl border border-border bg-card">
-      <Cards
-        title="The Binding of Isaac Collection"
-        data={getCollection("16fb74cb-d2be-4ae8-b621-62fd0d95b491")}
-        link="/store/"
-        buttons="store"
-      />
+        </SectionHeader>
+        <Cards
+          data={sortedLibrary}
+          row={rowsToShow}
+          link="/store/"
+          buttons="store"
+          bind:cols
+        />
+      </section>
     </div>
-    <Cards
-      title="Platformers"
-      row={true}
-      viewAll={tagUrl("Platformer")}
-      data={getByTag("Platformer")}
-      link="/store/"
-      buttons="store"
-    />
-    <Cards
-      title="Roguelites"
-      row={true}
-      viewAll={tagUrl("Roguelite")}
-      data={getByTag("Roguelite")}
-      link="/store/"
-      buttons="store"
-    />
-    <Cards
-      title="Shooters"
-      row={true}
-      viewAll={tagUrl("Shooter")}
-      data={getByTag("Shooter")}
-      link="/store/"
-      buttons="store"
-    />
-    <div class="mx-4 py-4 rounded-xl border border-border bg-card">
-      <Cards
-        title="BTD Collection"
-        data={getCollection("142e23ea-e81a-4ccf-9ba9-e1007f64738d")}
-        link="/store/"
-        buttons="store"
-      />
-    </div>
-    <Cards
-      title="Horror"
-      row={true}
-      viewAll={tagUrl("Horror")}
-      data={getByTag("Horror")}
-      link="/store/"
-      buttons="store"
-    />
-    <div class="mx-4 py-4 rounded-xl border border-border bg-card">
-      <Cards
-        title="FNAF Collection"
-        data={getCollection("90980804-79f0-433d-9103-c3294a3c7ff4")}
-        row={true}
-        viewAll={"/store/collection/90980804-79f0-433d-9103-c3294a3c7ff4"}
-        link="/store/"
-        buttons="store"
-      />
-    </div>
-    <Cards
-      title="Puzzles"
-      row={true}
-      viewAll={tagUrl("Puzzle")}
-      data={getByTag("Puzzle")}
-      link="/store/"
-      buttons="store"
-    />
-    <Cards
-      title="Strategy"
-      row={true}
-      viewAll={tagUrl("Strategy")}
-      data={getByTag("Strategy")}
-      link="/store/"
-      buttons="store"
-    />
-    <Cards
-      title="Racing"
-      row={true}
-      viewAll={tagUrl("Racing")}
-      data={getByTag("Racing")}
-      link="/store/"
-      buttons="store"
-    />
-    <Cards
-      title="Driving"
-      row={true}
-      viewAll={tagUrl("Driving")}
-      data={getByTag("Driving")}
-      link="/store/"
-      buttons="store"
-    />
-    <Cards
-      title="Arcade"
-      row={true}
-      viewAll={tagUrl("Arcade")}
-      data={getByTag("Arcade")}
-      link="/store/"
-      buttons="store"
-    />
-    <Cards
-      title="Simulation"
-      row={true}
-      viewAll={tagUrl("Simulation")}
-      data={getByTag("Simulation")}
-      link="/store/"
-      buttons="store"
-    />
-    <Cards
-      title="RPG"
-      row={true}
-      viewAll={tagUrl("RPG")}
-      data={getByTag("RPG")}
-      link="/store/"
-      buttons="store"
-    />
-    <Cards
-      title="Retro"
-      row={true}
-      viewAll={tagUrl("Retro")}
-      data={getByTag("Retro")}
-      link="/store/"
-      buttons="store"
-    />
-    <Cards
-      title="All Games"
-      data={sortedLibrary}
-      row={rowsToShow}
-      link="/store/"
-      buttons="store"
-      bind:cols
-    />
     {#if hasMoreItems}
       <div
         bind:this={sentinelNode}

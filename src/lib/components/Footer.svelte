@@ -1,4 +1,5 @@
 <script>
+  import Button from "#lib/components/ui/Button.svelte";
   import Logo from "#lib/assets/logo.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import { openLink } from "#lib/links";
@@ -21,14 +22,15 @@
 {#snippet socialIcons()}
   <div class="flex items-center gap-1 md:mx-2">
     {#each socials as social (social.id)}
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon-sm"
         aria-label={social.label}
-        class="size-8 flex items-center justify-center rounded-md text-muted hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
+        class="text-muted hover:text-foreground"
         onclick={() => openLink(social.id)}
       >
         <social.icon title="" size="16" />
-      </button>
+      </Button>
     {/each}
   </div>
 {/snippet}
@@ -57,16 +59,18 @@
       >
         <Obfuscate text="Contact" />
       </button>
-      <a class="text-muted hover:text-foreground hover:underline" href="/terms"
-        >Terms of Service</a
-      >
+      <a class="text-muted hover:text-foreground hover:underline" href="/terms">
+        Terms of Service
+      </a>
       <a
         class="text-muted hover:text-foreground hover:underline"
-        href="/privacy">Privacy Policy</a
+        href="/privacy"
       >
-      <a class="text-muted hover:text-foreground hover:underline" href="/dmca"
-        >DMCA</a
-      >
+        Privacy Policy
+      </a>
+      <a class="text-muted hover:text-foreground hover:underline" href="/dmca">
+        DMCA
+      </a>
     </div>
     <div class="hidden md:block">
       {@render socialIcons()}

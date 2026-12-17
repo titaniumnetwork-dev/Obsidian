@@ -160,9 +160,7 @@ export async function checkArtCacheReady(groups) {
     bytes += await getCacheBytes(cache, requests);
 
     if (urls.length === 0) continue;
-    const existing = new Set(
-      requests.map((req) => new URL(req.url).pathname),
-    );
+    const existing = new Set(requests.map((req) => new URL(req.url).pathname));
 
     for (const url of urls) {
       if (existing.has(url)) cached += 1;

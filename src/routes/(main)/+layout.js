@@ -5,6 +5,8 @@ import {
 } from "#lib/clientCatalog.js";
 import { browser } from "$app/env";
 
+export const prerender = "auto";
+
 function isEntryGateEnabled(hostname) {
   const gateFlag = (import.meta.env.PUBLIC_ENABLE_ENTRY_GATE ?? "true")
     .toString()

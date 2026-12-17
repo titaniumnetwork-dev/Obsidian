@@ -1,4 +1,6 @@
 <script>
+  import MenuItem from "#lib/components/ui/MenuItem.svelte";
+  import { artFallback } from "#lib/art.js";
   import Head from "#lib/components/Head.svelte";
   import {
     Check,
@@ -696,6 +698,7 @@
   >
     {#if game}
       <img
+        {@attach artFallback}
         draggable="false"
         class="size-8 rounded-lg shrink-0"
         src={`/cdn/assets/assets/${game.id}/icon.webp`}
@@ -708,12 +711,13 @@
   </div>
   <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
     {#if (activeVersion?.type || game?.type) === "Emulation"}
-      <button
+      <Button
+        variant="overlay"
         popovertarget="emulation"
         disabled={!canPlay}
         aria-label="System options"
         data-active={isEmulationOpen}
-        class="[anchor-name:--emulation-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
+        class="[anchor-name:--emulation-button] group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center"
       >
         <Gamepad size="16" />
         <span
@@ -721,7 +725,7 @@
         >
           <Obfuscate text="Emulation" />
         </span>
-      </button>
+      </Button>
       <div
         popover="auto"
         id="emulation"
@@ -729,37 +733,35 @@
         ontoggle={(e) => (isEmulationOpen = e.newState === "open")}
         class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--emulation-button] [position-area:bottom_span-left] md:group-data-[overlay-style=default]:[position-area:bottom_span-right] group-data-[overlay-style=compact]:[position-area:bottom_span-left] mt-2.5 z-20 p-1 overflow-visible border border-input"
       >
-        <button
+        <MenuItem
           onclick={() => {
             emulationMenu.hidePopover();
             emulationSave();
           }}
-          class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
         >
           <Save size="16" />
           <span><Obfuscate text="Save" /></span>
-        </button>
-        <button
+        </MenuItem>
+        <MenuItem
           onclick={() => {
             emulationMenu.hidePopover();
             emulationLoadSave();
           }}
-          class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
         >
           <FolderOpen size="16" />
           <span><Obfuscate text="Load Save" /></span>
-        </button>
-        <button
+        </MenuItem>
+        <MenuItem
           popovertarget="shaders"
           data-active={isShadersOpen}
-          class="[anchor-name:--shaders-button] px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary data-[active=true]:bg-secondary flex items-center text-sm justify-between"
+          class="[anchor-name:--shaders-button] justify-between"
         >
-          <div class="flex items-center gap-2">
+          <span class="flex items-center gap-2">
             <SwatchBook size="16" />
             <span><Obfuscate text="Shaders" /></span>
-          </div>
+          </span>
           <ChevronRight size="16" />
-        </button>
+        </MenuItem>
         <div
           popover="auto"
           id="shaders"
@@ -768,30 +770,31 @@
           class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--shaders-button] [position-area:left_span-bottom] md:group-data-[overlay-style=default]:[position-area:right_span-bottom] group-data-[overlay-style=compact]:[position-area:left_span-bottom] z-20 p-1 overflow-visible border border-input min-w-36"
         >
           {#each SHADERS as [id, label]}
-            <button
+            <MenuItem
               onclick={() => {
                 emulationShader(id);
                 shadersMenu.hidePopover();
               }}
-              class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm justify-between"
+              class="justify-between"
             >
               <span><Obfuscate text={label} /></span>
               {#if shader === id}
                 <Check size="16" />
               {/if}
-            </button>
+            </MenuItem>
           {/each}
         </div>
       </div>
     {/if}
-    <button
+    <Button
+      variant="overlay"
       popovertarget="keybinds"
       disabled={!canPlay}
       aria-label="Input mapping"
       data-active={isKeybindsOpen}
-      class="[anchor-name:--keybinds-button] h-9 {isGamepadConnected
+      class="[anchor-name:--keybinds-button] {isGamepadConnected
         ? 'group-data-[overlay-style=compact]:px-2'
-        : 'group-data-[overlay-style=compact]:w-9'} group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm outline-none hover:bg-secondary data-[active=true]:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
+        : 'group-data-[overlay-style=compact]:w-9'} group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center outline-none"
     >
       <Keyboard size="16" />
       {#if isGamepadConnected}
@@ -800,7 +803,7 @@
       <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
         <Obfuscate text="Keybinds" />
       </span>
-    </button>
+    </Button>
     <div
       ontoggle={(e) => {
         isKeybindsOpen = e.newState === "open";
@@ -865,32 +868,32 @@
       {:else}
         <div class="flex gap-2">
           <Button
-            variant="ghost"
+            variant="outline"
             onclick={() => (controlsTab = "keyboard")}
-            data-active={controlsTab === "keyboard"}
-            class="flex-1 justify-center data-[active=true]:bg-secondary border border-border"
+            aria-pressed={controlsTab === "keyboard"}
+            class="flex-1 justify-center"
           >
             <Keyboard size="16" />
             <span><Obfuscate text="Keyboard" /></span>
             {#if keybinds.length > 0}
               <span
-                class="text-xs size-5 flex items-center justify-center rounded-full bg-input/30 text-muted"
+                class="text-xs size-5 flex items-center justify-center rounded-full bg-current/15"
               >
                 {keybinds.length}
               </span>
             {/if}
           </Button>
           <Button
-            variant="ghost"
+            variant="outline"
             onclick={() => (controlsTab = "controller")}
-            data-active={controlsTab === "controller"}
-            class="flex-1 justify-center data-[active=true]:bg-secondary border border-border"
+            aria-pressed={controlsTab === "controller"}
+            class="flex-1 justify-center"
           >
             <Gamepad2 size="16" />
             <span><Obfuscate text="Controller" /></span>
             {#if gamepadBinds.length > 0}
               <span
-                class="text-xs size-5 flex items-center justify-center rounded-full bg-input/30 text-muted"
+                class="text-xs size-5 flex items-center justify-center rounded-full bg-current/15"
               >
                 {gamepadBinds.length}
               </span>
@@ -990,23 +993,25 @@
         </div>
       {/if}
     </div>
-    <button
+    <Button
+      variant="overlay"
       onclick={() => frame?.requestFullscreen()}
       disabled={!canPlay}
       aria-label="Fullscreen"
-      class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
+      class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center"
     >
       <Maximize size="16" />
       <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
         <Obfuscate text="Fullscreen" />
       </span>
-    </button>
-    <button
+    </Button>
+    <Button
+      variant="overlay"
       popovertarget="recording"
       disabled={!canPlay}
       aria-label={mediaRecorder ? "Recording" : "Record"}
       data-active={isRecordingOpen}
-      class="[anchor-name:--recording-button] h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary data-[active=true]:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
+      class="[anchor-name:--recording-button] group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center"
     >
       {#if mediaRecorder}
         <span class="size-4 flex items-center justify-center shrink-0">
@@ -1018,7 +1023,7 @@
       <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
         <Obfuscate text={mediaRecorder ? "Recording" : "Record"} />
       </span>
-    </button>
+    </Button>
     <div
       popover="auto"
       id="recording"
@@ -1027,54 +1032,51 @@
       class="[&:popover-open]:flex flex-col bg-card rounded-lg text-inherit [position-anchor:--recording-button] [position-area:bottom_span-left] md:[position-area:bottom_center] mt-2.5 group-data-[overlay-style=compact]:mt-4 z-20 p-1 border border-input min-w-38"
     >
       {#if videoBlob}
-        <button
+        <MenuItem
           onclick={() => {
             recordingMenu.hidePopover();
             downloadVideo();
           }}
-          class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
         >
           <Download size="16" />
           <span><Obfuscate text="Download Recording" /></span>
-        </button>
+        </MenuItem>
       {/if}
       {#if mediaRecorder}
-        <button
-          onclick={() => mediaRecorder.stop()}
-          class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
-        >
+        <MenuItem onclick={() => mediaRecorder.stop()}>
           <X size="16" />
           <span><Obfuscate text="Stop Recording" /></span>
-        </button>
+        </MenuItem>
       {:else}
-        <button
+        <MenuItem
           onclick={() => {
             recordingMenu.hidePopover();
             startRecording();
           }}
-          class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
         >
           <Disc size="16" />
           <span><Obfuscate text="Start Recording" /></span>
-        </button>
+        </MenuItem>
       {/if}
     </div>
-    <button
+    <Button
+      variant="overlay"
       onclick={() => frame?.contentWindow?.location.reload()}
       disabled={!canPlay}
       aria-label="Reload"
-      class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary disabled:opacity-50 disabled:pointer-events-none transition-colors"
+      class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center"
     >
       <RotateCw size="16" />
       <span class="hidden md:inline group-data-[overlay-style=compact]:hidden">
         <Obfuscate text="Reload" />
       </span>
-    </button>
+    </Button>
     {#if window.opener || storage.settings.launch === "currentTab"}
-      <button
+      <Button
+        variant="overlay"
         onclick={() => (window.opener ? window.close() : quitCurrent())}
         aria-label="Close"
-        class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
+        class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:w-9 md:group-data-[overlay-style=default]:w-auto md:group-data-[overlay-style=default]:px-2.5 justify-center"
       >
         <X size="16" />
         <span
@@ -1082,7 +1084,7 @@
         >
           <Obfuscate text="Quit" />
         </span>
-      </button>
+      </Button>
     {/if}
   </div>
 </div>

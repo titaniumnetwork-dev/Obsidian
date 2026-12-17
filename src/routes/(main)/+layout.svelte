@@ -51,6 +51,7 @@
     }
   }
 
+  let mounted = $state(false);
   let gateManualAccept = $state(hasAcceptedGate());
   let gateAccepted = $derived(!data.gateEnabled || gateManualAccept);
   const scrollPositions = new Map();
@@ -132,13 +133,13 @@
     try {
       window.localStorage.setItem("ws_ready", "1");
     } catch {}
-    document.documentElement.dataset.wsReady = "1";
     gateManualAccept = true;
     initWorkspace();
   }
 
   onMount(() => {
     mountedActive = true;
+    mounted = true;
 
     const checkSwUpdate = () => {
       if (!navigator.onLine) return;
@@ -175,9 +176,18 @@
 
 <svelte:window onbeforeunload={handleBeforeUnload} onkeydown={handlePanicKey} />
 
-<Toaster toastOptions={toasterOptions} />
+<Toaster
+  position="bottom-right"
+  offset={16}
+  mobileOffset={{
+    left: 12,
+    right: 12,
+    bottom: "calc(4.75rem + env(safe-area-inset-bottom))",
+  }}
+  toastOptions={toasterOptions}
+/>
 
-{#if !gateAccepted}
+{#if mounted && !gateAccepted}
   <main
     data-ws-gate
     class="w-full h-full flex items-center justify-center p-6 bg-background"
@@ -196,11 +206,13 @@
     </Card>
   </main>
 {:else if storage.isLoaded}
-  <div class="flex flex-col md:flex-row w-full h-full min-h-0 overflow-hidden">
+  <div
+    class="flex flex-col md:flex-row w-full h-full min-h-0 overflow-hidden [--sb:calc(16rem+2px+0.5rem)] has-[.sidebar[data-collapsed=true]]:[--sb:calc(3rem+2px+0.5rem)]"
+  >
     <Sidebar />
     <div
       bind:this={scrollContainer}
-      class="flex-1 min-w-0 min-h-0 overflow-auto flex flex-col"
+      class="relative isolate flex-1 min-w-0 min-h-0 overflow-auto flex flex-col md:-ml-(--sb) md:pl-(--sb) transition-[margin,padding]"
     >
       {@render children()}
       {#if page.url.pathname === "/"}

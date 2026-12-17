@@ -4,11 +4,13 @@ export const toasterOptions = {
   unstyled: true,
   classes: {
     toast:
-      "w-max max-w-[calc(100vw-2rem)] text-sm p-4 bg-card flex gap-4 items-center border border-border rounded-xl shadow-md",
-    content: "flex-1 flex flex-col min-w-0",
-    description: "sm:whitespace-nowrap text-muted",
+      "w-[min(22rem,calc(100vw-1.5rem))] p-3 pr-4 bg-card text-foreground text-sm flex items-start gap-3 border border-border rounded-xl shadow-lg",
+    icon: "size-9 shrink-0 rounded-lg bg-secondary flex items-center justify-center [&_svg]:size-4",
+    content: "flex-1 min-w-0 self-center flex flex-col gap-0.5",
+    title: "font-medium leading-snug",
+    description: "text-xs text-muted leading-snug",
     actionButton:
-      "h-9 px-2.5 bg-primary text-primary-foreground rounded-md cursor-pointer",
+      "self-center shrink-0 h-8 px-2.5 rounded-md bg-primary text-primary-foreground font-medium cursor-pointer transition-colors hover:bg-primary/90",
   },
 };
 

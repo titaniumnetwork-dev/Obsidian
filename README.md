@@ -66,7 +66,7 @@ pnpm preview
 
 ### Deploying
 
-Obsidian deploys to [Cloudflare Pages](https://pages.cloudflare.com/) using Wrangler. Make sure you're logged in (`wrangler login`), then run:
+Obsidian deploys to [Cloudflare Workers](https://workers.cloudflare.com/) with the Cloudflare CLI. Worker settings and bindings live in `cloudflare.config.ts`. Make sure you're logged in (`pnpm exec cf auth login`), then run:
 
 ```bash
 pnpm deploy
@@ -129,6 +129,7 @@ README.md
 ```
 
 ## Adsterra
+
 Rename `.env.example` to `.env` and configure values
 
 ## Discord Rich Presence
@@ -138,17 +139,15 @@ Obsidian supports Discord Rich Presence via Discord's Headless Sessions REST API
 1. Create a Discord Application in the [Discord Developer Portal](https://discord.com/developers/applications) and add your central OAuth2 Redirect URI under **OAuth2 -> Redirects**:
    - Production: `https://<your-main-domain>/api/discord/callback`
    - Local dev: `https://localhost:5173/api/discord/callback`
-2. Create the KV namespace for encrypted Discord sessions and put the returned ID in `wrangler.json` (`kv_namespaces[0].id`):
+2. Create the KV namespace for encrypted Discord sessions and put the returned ID in `cloudflare.config.ts` (`DISCORD_SESSIONS`):
    ```bash
-   pnpm exec wrangler kv namespace create DISCORD_SESSIONS
+   pnpm exec cf kv namespaces create
    ```
-3. Configure secrets locally in `.env` (see `.env.example`) and on Cloudflare Workers before deploying (generate a 32-byte hex `SESSION_SECRET` with `openssl rand -hex 32`):
-   ```bash
-   pnpm exec wrangler secret put DISCORD_CLIENT_ID
-   pnpm exec wrangler secret put DISCORD_CLIENT_SECRET
-   pnpm exec wrangler secret put SESSION_SECRET
-   ```
-   Optional Worker secrets / vars:
+3. Configure secrets locally in `.env` (see `.env.example`) and on the Worker under **Settings -> Variables and Secrets** in the Cloudflare dashboard before deploying (generate a 32-byte hex `SESSION_SECRET` with `openssl rand -hex 32`):
+   - `DISCORD_CLIENT_ID`
+   - `DISCORD_CLIENT_SECRET`
+   - `SESSION_SECRET`
+     Optional Worker secrets / vars:
    - `DISCORD_PUBLIC_ORIGIN` (your main `https://` domain, used for Rich Presence icons/store links and as the default central OAuth callback origin across mirror domains; defaults to the current request origin if unset)
    - `DISCORD_REDIRECT_URI` (explicit OAuth callback URL override; defaults to `<DISCORD_PUBLIC_ORIGIN>/api/discord/callback`)
    - `DISCORD_ALLOWED_ORIGINS` (comma-separated allowed mirror origins/patterns for KV handoff, e.g. `https://example.com,https://*.example.com`)

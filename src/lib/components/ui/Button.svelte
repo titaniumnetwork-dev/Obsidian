@@ -17,9 +17,13 @@
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground",
-        outline: "bg-input/30 border border-input",
+        outline:
+          "bg-input/30 border border-input hover:not-disabled:not-selected:bg-secondary data-[active=true]:bg-secondary selected:bg-primary selected:text-primary-foreground selected:border-primary",
         secondary: "bg-secondary",
+        overlay:
+          "bg-card border border-input hover:not-disabled:bg-secondary data-[active=true]:bg-secondary",
         ghost: "hover:not-disabled:bg-secondary",
+        link: "hover:not-disabled:bg-secondary",
       },
       size: {
         default: "h-9 px-2.5",
@@ -48,6 +52,8 @@
   <button
     class={twMerge(button({ variant, size }), className)}
     {disabled}
-    {...restProps}>{@render children?.()}</button
+    {...restProps}
   >
+    {@render children?.()}
+  </button>
 {/if}

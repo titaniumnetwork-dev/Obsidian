@@ -1,4 +1,6 @@
 <script>
+  import Pill from "#lib/components/ui/Pill.svelte";
+  import { artFallback } from "#lib/art.js";
   import {
     Check,
     Pause,
@@ -12,11 +14,7 @@
   import { storage } from "#lib/storage.svelte";
   import { goto } from "$app/navigation";
   import Obfuscate from "./Obfuscate.svelte";
-  import AlertDialog from "./ui/AlertDialog.svelte";
-  import AlertDialogClose from "./ui/AlertDialogClose.svelte";
-  import AlertDialogContent from "./ui/AlertDialogContent.svelte";
-  import AlertDialogTrigger from "./ui/AlertDialogTrigger.svelte";
-  import Button from "./ui/Button.svelte";
+  import ConfirmDialog from "./ui/ConfirmDialog.svelte";
   import ContextMenu from "./ui/ContextMenu.svelte";
   import ContextMenuContent from "./ui/ContextMenuContent.svelte";
   import ContextMenuItem from "./ui/ContextMenuItem.svelte";
@@ -45,34 +43,31 @@
       class="absolute top-3 inset-x-3 group-data-[cards-style=showcase]/card:top-4 group-data-[cards-style=showcase]/card:inset-x-4 pointer-events-none flex items-center justify-between gap-1 z-1"
     >
       {#if storage.settings.cards === "showcase"}
-        <div
-          class="h-5 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center min-w-0"
-        >
+        <Pill size="sm">
           <span class="truncate"><Obfuscate text={data.tags[0]} /></span>
-        </div>
+        </Pill>
       {:else}
         <span></span>
       {/if}
       {#if newBadge === true}
-        <div
-          class="h-5 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center shrink-0"
-        >
+        <Pill size="sm" class="shrink-0">
           <Obfuscate text="New" />
-        </div>
+        </Pill>
       {/if}
     </div>
   {/if}
   <ContextMenu>
     <ContextMenuTrigger>
       <a
-        class="h-full w-full rounded-lg group-data-[cards-style=showcase]/card:rounded-md border border-border overflow-hidden"
+        class="block h-full w-full rounded-lg group-data-[cards-style=showcase]/card:rounded-md border border-border overflow-hidden"
         href={storeLink}
       >
         <img
+          {@attach artFallback}
           draggable="false"
           loading="lazy"
           alt=""
-          class="w-full h-full object-cover group-data-[cards-style=default]/card:object-center group-data-[cards-style=compact]/card:object-top cursor-pointer"
+          class="w-full h-full object-cover group-data-[cards-style=default]/card:object-center group-data-[cards-style=compact]/card:object-top cover-hover cursor-pointer bg-secondary"
           src={"/cdn/assets/assets/" + data.id + "/cover.webp"}
         />
       </a>
@@ -84,50 +79,19 @@
             <Check size="16" />
             <span><Obfuscate text="View in Library" /></span>
           </ContextMenuItem>
-          <AlertDialog>
-            <AlertDialogTrigger>
+          <ConfirmDialog
+            title="Remove from Library?"
+            description="This will permanently remove this game. All data and stats will be deleted."
+            confirmLabel="Remove"
+            onconfirm={() => storage.uninstall(data.id)}
+          >
+            {#snippet trigger()}
               <ContextMenuItem>
                 <Trash size="16" />
                 <span><Obfuscate text="Remove from Library" /></span>
               </ContextMenuItem>
-            </AlertDialogTrigger>
-            <AlertDialogContent class="items-center text-center">
-              <div class="flex flex-col items-center gap-1.5">
-                <p class="font-medium">
-                  <Obfuscate text="Remove from Library?" />
-                </p>
-                <p class="text-sm text-muted">
-                  <Obfuscate
-                    text="This will permanently remove this game. All data and stats will be deleted."
-                  />
-                </p>
-              </div>
-              <div class="w-full flex gap-2">
-                <AlertDialogClose>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    class="outline-none flex-1 justify-center bg-secondary"
-                  >
-                    <Obfuscate text="Cancel" />
-                  </Button>
-                </AlertDialogClose>
-                <Button
-                  size="sm"
-                  class="flex-1 justify-center"
-                  onclick={() => {
-                    if (storage.active[data.id]) {
-                      storage.quitActive(data.id);
-                    }
-
-                    storage.uninstall(data.id);
-                  }}
-                >
-                  <Obfuscate text="Remove" />
-                </Button>
-              </div>
-            </AlertDialogContent>
-          </AlertDialog>
+            {/snippet}
+          </ConfirmDialog>
         {:else}
           <ContextMenuItem onclick={() => storage.install(data.id)}>
             <Plus size="16" />
@@ -161,50 +125,19 @@
             <span><Obfuscate text="Add Favorite" /></span>
           </ContextMenuItem>
         {/if}
-        <AlertDialog>
-          <AlertDialogTrigger>
+        <ConfirmDialog
+          title="Remove from Library?"
+          description="This will permanently remove this game. All data and stats will be deleted."
+          confirmLabel="Remove"
+          onconfirm={() => storage.uninstall(data.id)}
+        >
+          {#snippet trigger()}
             <ContextMenuItem>
               <Trash size="16" />
               <span><Obfuscate text="Remove from Library" /></span>
             </ContextMenuItem>
-          </AlertDialogTrigger>
-          <AlertDialogContent class="items-center text-center">
-            <div class="flex flex-col items-center gap-1.5">
-              <p class="font-medium">
-                <Obfuscate text="Remove from Library?" />
-              </p>
-              <p class="text-sm text-muted">
-                <Obfuscate
-                  text="This will permanently remove this game. All data and stats will be deleted."
-                />
-              </p>
-            </div>
-            <div class="w-full flex gap-2">
-              <AlertDialogClose>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="outline-none flex-1 justify-center bg-secondary"
-                >
-                  <Obfuscate text="Cancel" />
-                </Button>
-              </AlertDialogClose>
-              <Button
-                size="sm"
-                class="flex-1 justify-center"
-                onclick={() => {
-                  if (storage.active[data.id]) {
-                    storage.quitActive(data.id);
-                  }
-
-                  storage.uninstall(data.id);
-                }}
-              >
-                <Obfuscate text="Remove" />
-              </Button>
-            </div>
-          </AlertDialogContent>
-        </AlertDialog>
+          {/snippet}
+        </ConfirmDialog>
       {/if}
     </ContextMenuContent>
   </ContextMenu>

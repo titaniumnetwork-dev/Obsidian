@@ -1,4 +1,6 @@
 <script>
+  import Segmented from "#lib/components/ui/Segmented.svelte";
+  import Pill from "#lib/components/ui/Pill.svelte";
   import Logo from "#lib/assets/logo.svelte";
   import Head from "#lib/components/Head.svelte";
   import {
@@ -271,31 +273,16 @@
           {/each}
         </div>
       </details>
-      <div
-        class="bg-card grid grid-cols-3 items-center p-1 h-9 rounded-lg text-sm border border-input gap-1 shrink-0"
-      >
-        <button
-          onclick={() => (type = "HTML")}
-          data-active={type === "HTML"}
-          class="h-full flex items-center justify-center data-[active=true]:bg-input transition-colors rounded-md px-2 cursor-pointer"
-        >
-          HTML
-        </button>
-        <button
-          onclick={() => (type = "Flash")}
-          data-active={type === "Flash"}
-          class="h-full flex items-center justify-center data-[active=true]:bg-input transition-colors rounded-md px-2 cursor-pointer"
-        >
-          Flash
-        </button>
-        <button
-          onclick={() => (type = "Emulation")}
-          data-active={type === "Emulation"}
-          class="h-full flex items-center justify-center data-[active=true]:bg-input transition-colors rounded-md px-2 cursor-pointer"
-        >
-          Emulation
-        </button>
-      </div>
+      <Segmented
+        class="grid grid-cols-3 shrink-0"
+        options={[
+          { value: "HTML" },
+          { value: "Flash" },
+          { value: "Emulation" },
+        ]}
+        value={type}
+        onchange={(value) => (type = value)}
+      />
       {#if type === "HTML"}
         <Input bind:value={path} placeholder="Index file path" />
       {:else if type === "Emulation"}
@@ -483,7 +470,7 @@
         <div class="flex flex-col gap-4 item">
           <div
             style={"--hero: url('" + hero + "')"}
-            class="relative [background:linear-gradient(to_bottom,var(--color-overlay)_0%,var(--theme-background)_100%)_padding-box,var(--hero)center/cover_padding-box,var(--color-card)] w-full min-h-64 md:h-112 flex flex-col items-start justify-between p-4 gap-4 rounded-t-lg border-x border-t border-transparent"
+            class="relative [background:linear-gradient(to_bottom,var(--hero-veil)_0%,var(--theme-background)_100%)_padding-box,var(--hero)center/cover_padding-box,var(--color-card)] w-full min-h-64 md:h-112 flex flex-col items-start justify-between p-4 gap-4 rounded-t-lg border-x border-t border-transparent"
           >
             <div
               class="pointer-events-none absolute -inset-x-px -top-px bottom-0 rounded-t-lg border-x border-t border-background mask-[linear-gradient(to_bottom,transparent_50%,black_100%)]"
@@ -493,11 +480,7 @@
             ></div>
             <div class="flex flex-wrap gap-2 ml-auto">
               {#each tags as tag}
-                <button
-                  class="h-6 px-2 py-0.5 text-xs rounded-full bg-secondary flex items-center"
-                >
-                  {tag}
-                </button>
+                <Pill>{tag}</Pill>
               {/each}
             </div>
             <div class="w-full min-w-0">

@@ -477,13 +477,7 @@ class StorageManager {
   }
 
   updateRounding(rounding, share = true) {
-    if (!document.startViewTransition) {
-      this.executeRoundingSwap(rounding, share);
-      return;
-    }
-    document.startViewTransition(() =>
-      this.executeRoundingSwap(rounding, share),
-    );
+    this.executeRoundingSwap(rounding, share);
   }
 
   addFavorite(ID, share = true) {
@@ -511,6 +505,7 @@ class StorageManager {
   }
 
   uninstall(ID, share = true) {
+    if (this.active[ID]) this.quitActive(ID);
     this.installed = this.installed.filter((item) => item !== ID);
     localStorage.setItem("installed", JSON.stringify(this.installed));
     this.refreshLibrary();

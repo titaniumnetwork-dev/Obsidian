@@ -116,6 +116,10 @@ export function itemRouteUrl(id, installed) {
   return installed ? libraryItemUrl(id) : storeItemUrl(id);
 }
 
+export function collectionUrl(id) {
+  return `/store/collection/${id}`;
+}
+
 export function tagUrl(tag) {
   return `${ROUTES.tagPrefix}/${getTagId(tag)}`;
 }

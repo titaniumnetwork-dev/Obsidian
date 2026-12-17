@@ -23,7 +23,6 @@ if (typeof window !== "undefined") {
     storage.setLibraryModeDismissed(true);
     toast("App Installed", {
       description: "Library mode automatically enabled.",
-      position: "bottom-center",
       icon: BadgeCheck,
       action: {
         label: "Settings",

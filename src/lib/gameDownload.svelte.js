@@ -146,9 +146,11 @@ class GameDownloadManager {
           (await caches.has(gameCacheName))
         ) {
           const cache = await caches.open(gameCacheName);
-          await this.deleteVersionFromCache(cache, id, targetMeta.version).catch(
-            () => {},
-          );
+          await this.deleteVersionFromCache(
+            cache,
+            id,
+            targetMeta.version,
+          ).catch(() => {});
         }
       }
       return;
@@ -261,7 +263,6 @@ class GameDownloadManager {
     if (!navigator.onLine) {
       toast("You're Offline", {
         description: "Connect to the internet to download this game.",
-        position: "bottom-center",
         icon: WifiOff,
       });
       return;
@@ -270,7 +271,6 @@ class GameDownloadManager {
     if (!("caches" in window)) {
       toast("Download Unavailable", {
         description: "Offline downloads are not supported in this browser.",
-        position: "bottom-center",
         icon: Ban,
       });
       return;
@@ -328,7 +328,6 @@ class GameDownloadManager {
               handledError = true;
               toast("Not Enough Storage", {
                 description: "Free up space before downloading this game.",
-                position: "bottom-center",
                 icon: HardDrive,
               });
               return;
@@ -350,7 +349,6 @@ class GameDownloadManager {
             handledError = true;
             toast("Download Unavailable", {
               description: "Unsupported emulator core for offline download.",
-              position: "bottom-center",
               icon: Ban,
             });
             return;
@@ -368,7 +366,6 @@ class GameDownloadManager {
             handledError = true;
             toast("Offline Service Not Ready", {
               description: "Reload the page and try again.",
-              position: "bottom-center",
               icon: Refresh,
               action: {
                 label: "Reload",
@@ -498,9 +495,8 @@ class GameDownloadManager {
 
         toast("Downloaded Successfully", {
           description: titleText
-            ? `${titleText} is download and available to play offline`
-            : "Download and available to play offline",
-          position: "bottom-center",
+            ? `${titleText} is ready to play offline`
+            : "Ready to play offline",
           icon: Check,
         });
       } catch (err) {
@@ -538,7 +534,6 @@ class GameDownloadManager {
         ) {
           toast("Download Failed", {
             description: "Failed to download game for offline play",
-            position: "bottom-center",
             icon: Warning,
           });
         }

@@ -7,10 +7,20 @@
 >
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <meta name="text-scale" content="scale" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Obsidian" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Obsidian" />
     <meta property="og:image" content="/assets/logo.png" />
     <meta name="theme-color" content="transparent" />
@@ -22,14 +32,11 @@
         if (theme) document.documentElement.dataset.theme = theme;
         const rounding = localStorage.getItem("rounding");
         if (rounding) document.documentElement.dataset.rounding = rounding;
-        if (localStorage.getItem("ws_ready") === "1") {
-          document.documentElement.dataset.wsReady = "1";
-        }
       } catch {}
     </script>
   </head>
   <body
-    class="bg-background text-foreground font-typeset h-dvh md:h-lvh flex overflow-hidden"
+    class="bg-background text-foreground font-typeset h-dvh md:h-lvh flex overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:pb-[env(safe-area-inset-bottom)]"
     data-sveltekit-preload-data="tap"
   >
     <noscript data-nosnippet>

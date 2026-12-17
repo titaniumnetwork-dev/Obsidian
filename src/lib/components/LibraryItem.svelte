@@ -1,4 +1,7 @@
 <script>
+  import Pill from "#lib/components/ui/Pill.svelte";
+  import MenuItem from "#lib/components/ui/MenuItem.svelte";
+  import { ART_PLACEHOLDER } from "#lib/art.js";
   import {
     ChartPie,
     Check,
@@ -27,30 +30,26 @@
     formatPlaytime,
   } from "#lib/formatUtils";
   import { gameDownload } from "#lib/gameDownload.svelte.js";
-  import {
-    itemRouteUrl,
-    libraryItemUrl,
-    storeItemUrl,
-    tagUrl,
-  } from "#lib/routes.js";
+  import { libraryItemUrl, storeItemUrl, tagUrl } from "#lib/routes.js";
   import { storage } from "#lib/storage.svelte.js";
+  import { resolveCollections } from "#lib/discover.js";
+  import CollectionCard from "./store/CollectionCard.svelte";
   import { getTagId } from "#lib/tags.js";
   import { findGameVersion, getGameVersions } from "#lib/versions.js";
   import { goto } from "$app/navigation";
   import Obfuscate from "./Obfuscate.svelte";
-  import AlertDialog from "./ui/AlertDialog.svelte";
-  import AlertDialogClose from "./ui/AlertDialogClose.svelte";
-  import AlertDialogContent from "./ui/AlertDialogContent.svelte";
-  import AlertDialogTrigger from "./ui/AlertDialogTrigger.svelte";
+  import ConfirmDialog from "./ui/ConfirmDialog.svelte";
   import Button from "./ui/Button.svelte";
-  import ContextMenu from "./ui/ContextMenu.svelte";
-  import ContextMenuContent from "./ui/ContextMenuContent.svelte";
-  import ContextMenuItem from "./ui/ContextMenuItem.svelte";
-  import ContextMenuTrigger from "./ui/ContextMenuTrigger.svelte";
 
   let { data } = $props();
 
   let optionsMenu = $state();
+
+  function removeFromLibrary() {
+    storage.uninstall(data.currentData.id);
+    optionsMenu.hidePopover();
+    goto("/library");
+  }
   let versionsMenu = $state();
   let isCreditsOpen = $state(false);
   let isVersionsOpen = $state(false);
@@ -130,16 +129,15 @@
   );
   const playDisabled = $derived(!online && !hasAnyDownloaded);
 
-  const currentCollection = $derived(
-    Object.values(storage.collections || {}).find((collection) =>
-      collection.items.includes(data.currentData.id),
-    ),
+  const catalogById = $derived(
+    new Map(storage.catalog.map((item) => [item.id, item])),
   );
 
-  const collectionData = $derived(
-    (currentCollection?.items || [])
-      .map((item) => storage.catalog.find((i) => i.id === item))
-      .filter(Boolean),
+  const currentCollection = $derived(
+    resolveCollections(storage.collections || {}, catalogById).find(
+      (collection) =>
+        collection.items.some((item) => item.id === data.currentData.id),
+    ),
   );
 
   const UUID_RE =
@@ -156,7 +154,7 @@
 
 {#snippet tagPills()}
   {#each data.currentData.tags as tag}
-    <button
+    <Pill
       onclick={() => {
         if (storage.installed.includes(data.currentData.id)) {
           goto("/library?tags=" + JSON.stringify([getTagId(tag)]));
@@ -164,34 +162,22 @@
           goto(tagUrl(tag));
         }
       }}
-      class="h-6 px-2.5 py-0.5 text-xs rounded-full bg-secondary flex items-center cursor-pointer"
     >
       <Obfuscate text={tag} />
-    </button>
+    </Pill>
   {/each}
 {/snippet}
 
 <svelte:window bind:online />
 
 <div class="p-4 flex flex-col gap-5 md:gap-4 item">
-  <div
-    class="md:relative w-full md:h-112 flex flex-col gap-4 md:justify-between md:p-4"
-  >
+  <div class="w-full md:h-112 flex flex-col gap-4 md:justify-between md:p-4">
     <div
-      style={"--hero: url('/cdn/assets/assets/" +
-        data.currentData.id +
-        "/hero.webp')"}
-      class="relative aspect-video w-full md:aspect-auto md:absolute md:inset-0 md:h-full rounded-t-lg border-x border-t border-transparent [background:linear-gradient(to_bottom,var(--color-overlay)_0%,var(--theme-background)_100%)_padding-box,var(--hero)center/cover_padding-box,var(--color-background)]"
-    >
-      <div
-        class="pointer-events-none absolute -inset-x-px -top-px bottom-0 rounded-t-lg border-x border-t border-background mask-[linear-gradient(to_bottom,transparent_50%,black_100%)]"
-      ></div>
-      <div
-        class="pointer-events-none absolute -inset-x-px -top-px bottom-0 rounded-t-lg border-x border-t border-border mask-[linear-gradient(to_bottom,black_50%,transparent_100%)]"
-      ></div>
-    </div>
+      style={`--hero: url('/cdn/assets/assets/${data.currentData.id}/hero.webp'); --art: url("${ART_PLACEHOLDER}")`}
+      class="pointer-events-none relative -z-10 -mx-4 -mt-4 aspect-video md:m-0 md:aspect-auto md:absolute md:left-[calc(var(--sb)-4rem)] md:right-0 md:top-0 md:h-124 [background:linear-gradient(to_bottom,var(--hero-veil)_0%,var(--theme-background)_100%),var(--hero)_center/cover,var(--art),var(--color-secondary)] md:mask-[linear-gradient(to_right,transparent,rgb(0_0_0/0.15)_4rem,rgb(0_0_0/0.5)_8rem,rgb(0_0_0/0.85)_12rem,black_16rem)]"
+    ></div>
     <div
-      class="hidden md:flex md:relative md:z-10 flex-wrap gap-2 justify-end ml-auto"
+      class="hidden md:flex md:relative md:z-10 flex-wrap gap-2 justify-end ml-auto md:-mt-2 md:-mr-2"
     >
       {@render tagPills()}
     </div>
@@ -340,28 +326,28 @@
               [position-area:top_span-left] sm:[position-area:top_span-right] border border-input p-1 mb-2.5 min-w-36"
             >
               {#if storage.favorites.includes(data.currentData.id)}
-                <button
-                  onclick={() =>
-                    storage.removeFavorite(data.currentData.id) &
-                    optionsMenu.hidePopover()}
-                  class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
+                <MenuItem
+                  onclick={() => {
+                    storage.removeFavorite(data.currentData.id);
+                    optionsMenu.hidePopover();
+                  }}
                 >
                   <Star size="16" variant="solid" />
                   <span><Obfuscate text="Remove Favorite" /></span>
-                </button>
+                </MenuItem>
               {:else}
-                <button
-                  onclick={() =>
-                    storage.addFavorite(data.currentData.id) &
-                    optionsMenu.hidePopover()}
-                  class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
+                <MenuItem
+                  onclick={() => {
+                    storage.addFavorite(data.currentData.id);
+                    optionsMenu.hidePopover();
+                  }}
                 >
                   <Star size="16" />
                   <span><Obfuscate text="Add Favorite" /></span>
-                </button>
+                </MenuItem>
               {/if}
               {#if isCurrentVersionDownloaded}
-                <button
+                <MenuItem
                   onclick={() => {
                     gameDownload.removeDownload(
                       data.currentData.id,
@@ -369,69 +355,41 @@
                     );
                     optionsMenu.hidePopover();
                   }}
-                  class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
                 >
                   <Trash size="16" />
                   <span><Obfuscate text="Remove Download" /></span>
-                </button>
+                </MenuItem>
               {:else if hasAnyDownloaded}
-                <button
+                <MenuItem
                   onclick={() => {
                     gameDownload.removeDownload(data.currentData.id);
                     optionsMenu.hidePopover();
                   }}
-                  class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm"
                 >
                   <Trash size="16" />
                   <span><Obfuscate text="Remove Downloads" /></span>
-                </button>
+                </MenuItem>
               {/if}
-              <AlertDialog>
-                <AlertDialogTrigger>
-                  <button
-                    class="px-2 py-1.5 gap-2 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary flex items-center text-sm outline-none"
-                  >
+              <ConfirmDialog
+                title="Remove from Library?"
+                description="This will permanently remove this game. All data and stats will be deleted."
+                confirmLabel="Remove"
+                onconfirm={removeFromLibrary}
+              >
+                {#snippet trigger()}
+                  <MenuItem>
                     <Trash size="16" />
                     <span><Obfuscate text="Remove from Library" /></span>
-                  </button>
-                </AlertDialogTrigger>
-                <AlertDialogContent class="items-center text-center">
-                  <div class="flex flex-col items-center gap-1.5">
-                    <p class="font-medium">Remove from Library?</p>
-                    <p class="text-sm text-muted">
-                      This will permanently remove this <Obfuscate text="game"
-                      ></Obfuscate>. All data and stats will be deleted.
-                    </p>
-                  </div>
-                  <div class="w-full flex gap-2">
-                    <AlertDialogClose>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        class="outline-none flex-1 justify-center bg-secondary"
-                      >
-                        Cancel
-                      </Button>
-                    </AlertDialogClose>
-                    <Button
-                      size="sm"
-                      class="flex-1 justify-center"
-                      onclick={() =>
-                        storage.uninstall(data.currentData.id) &
-                        optionsMenu.hidePopover() &
-                        goto("/library")}
-                    >
-                      Remove
-                    </Button>
-                  </div>
-                </AlertDialogContent>
-              </AlertDialog>
+                  </MenuItem>
+                {/snippet}
+              </ConfirmDialog>
             </div>
           {:else}
             <Button
-              onclick={() =>
-                storage.install(data.currentData.id) &
-                goto(libraryItemUrl(data.currentData.id))}
+              onclick={() => {
+                storage.install(data.currentData.id);
+                goto(libraryItemUrl(data.currentData.id));
+              }}
               class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
             >
               <Plus size="20" />
@@ -548,14 +506,13 @@
                 {@const isOfflineLocked =
                   !online && hasAnyDownloaded && !isVersionDownloaded}
                 {#if isInstalled}
-                  <button
-                    type="button"
+                  <MenuItem
                     disabled={Boolean(isOfflineLocked)}
                     onclick={() => {
                       storage.setGameVersion(data.currentData.id, ver.key);
                       versionsMenu?.hidePopover();
                     }}
-                    class="px-2 py-1.5 rounded-md cursor-pointer transition-colors bg-card hover:bg-secondary disabled:opacity-50 disabled:cursor-default disabled:hover:bg-card flex items-center justify-between gap-3 text-left"
+                    class="justify-between gap-3 disabled:opacity-50 disabled:cursor-default disabled:hover:bg-transparent"
                   >
                     <div class="min-w-0">
                       <p class="text-sm font-medium truncate">
@@ -587,7 +544,7 @@
                         {/if}
                       </span>
                     </div>
-                  </button>
+                  </MenuItem>
                 {:else}
                   <div class="px-2 py-1.5 rounded-md flex flex-col text-left">
                     <p class="text-sm font-medium truncate">
@@ -646,90 +603,7 @@
       {@render tagPills()}
     </div>
   {/if}
-  {#if currentCollection && collectionData.length > 0}
-    <div class="flex flex-col gap-2 md:ml-4">
-      <h2 class="text-lg font-semibold">
-        <Obfuscate text={`${currentCollection.title} Collection`} />
-      </h2>
-      <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
-        {#each collectionData as item (item.id)}
-          {@const itemInstalled = storage.installed.includes(item.id)}
-          <ContextMenu>
-            <ContextMenuTrigger>
-              <a
-                href={itemRouteUrl(item.id, itemInstalled)}
-                class="cursor-pointer h-12 w-full sm:w-auto sm:max-w-60 rounded-md text-sm flex items-center justify-between p-2 gap-2 bg-input/30 whitespace-nowrap border border-input"
-              >
-                <div class="flex gap-2 items-center overflow-hidden">
-                  <img
-                    draggable="false"
-                    alt=""
-                    class="size-8 rounded-sm shrink-0"
-                    src={"/cdn/assets/assets/" + item.id + "/icon.webp"}
-                  />
-                  <span class="overflow-hidden text-ellipsis">
-                    <Obfuscate text={item.title} />
-                  </span>
-                </div>
-              </a>
-            </ContextMenuTrigger>
-            <ContextMenuContent>
-              {#if storage.installed.includes(item.id)}
-                <ContextMenuItem onclick={() => goto(libraryItemUrl(item.id))}>
-                  <Check size="16" />
-                  <span>View in Library</span>
-                </ContextMenuItem>
-                <AlertDialog>
-                  <AlertDialogTrigger>
-                    <ContextMenuItem>
-                      <Trash size="16" />
-                      <span>Remove from Library</span>
-                    </ContextMenuItem>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent class="items-center text-center">
-                    <div class="flex flex-col items-center gap-1.5">
-                      <p class="font-medium">Remove from Library?</p>
-                      <p class="text-sm text-muted">
-                        This will permanently remove this <Obfuscate text="game"
-                        ></Obfuscate>. All data and stats will be deleted.
-                      </p>
-                    </div>
-                    <div class="w-full flex gap-2">
-                      <AlertDialogClose>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          class="outline-none flex-1 justify-center bg-secondary"
-                        >
-                          Cancel
-                        </Button>
-                      </AlertDialogClose>
-                      <Button
-                        size="sm"
-                        class="flex-1 justify-center"
-                        onclick={() => {
-                          if (storage.active[item.id]) {
-                            storage.quitActive(item.id);
-                          }
-
-                          storage.uninstall(item.id);
-                        }}
-                      >
-                        Remove
-                      </Button>
-                    </div>
-                  </AlertDialogContent>
-                </AlertDialog>
-              {:else}
-                <ContextMenuItem onclick={() => storage.install(item.id)}>
-                  <Plus size="16" />
-                  <span>Add to Library</span>
-                </ContextMenuItem>
-              {/if}
-            </ContextMenuContent>
-          </ContextMenu>
-        {/each}
-      </div>
-    </div>
+  {#if currentCollection && currentCollection.items.length > 0}
+    <CollectionCard collection={currentCollection} class="sm:w-96 md:ml-4" />
   {/if}
 </div>

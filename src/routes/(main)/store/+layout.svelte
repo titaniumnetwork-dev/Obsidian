@@ -1,9 +1,11 @@
 <script>
+  import MenuItem from "#lib/components/ui/MenuItem.svelte";
   import Ruffle from "#lib/assets/emulation/ruffle.svelte";
   import Head from "#lib/components/Head.svelte";
   import {
     ChevronDown,
     Gamepad,
+    Layers,
     Search,
     Store,
     Tag,
@@ -28,6 +30,13 @@
 
   let searchQuery = $state(page.data.search || "");
   const currentPath = $derived(canonicalPath(page.url.pathname));
+  const currentTag = $derived(
+    tags.find(
+      (tag) =>
+        decodeURIComponent(currentPath) === "/store/tag/" + tag ||
+        currentPath === "/store/tag/" + getTagId(tag),
+    ) ?? null,
+  );
 
   setContext("searchQuery", () => searchQuery);
 
@@ -75,8 +84,8 @@
       <Button
         variant="outline"
         href="/store"
-        data-active={currentPath === "/store"}
-        class="shrink-0 data-[active=true]:bg-secondary"
+        aria-current={currentPath === "/store" ? "page" : undefined}
+        class="shrink-0"
       >
         <Store size="16" active={currentPath === "/store"} />
         <span><Obfuscate text="Store" /></span>
@@ -84,8 +93,8 @@
       <Button
         variant="outline"
         href={ROUTES.storeFlash}
-        data-active={currentPath === "/store/flash"}
-        class="shrink-0 data-[active=true]:bg-secondary"
+        aria-current={currentPath === "/store/flash" ? "page" : undefined}
+        class="shrink-0"
       >
         <Ruffle class="size-4" />
         <span><Obfuscate text="Flash" /></span>
@@ -93,23 +102,35 @@
       <Button
         variant="outline"
         href={ROUTES.storeRetro}
-        data-active={currentPath === "/store/retro"}
-        class="shrink-0 data-[active=true]:bg-secondary"
+        aria-current={currentPath === "/store/retro" ? "page" : undefined}
+        class="shrink-0"
       >
         <Gamepad size="16" active={currentPath === "/store/retro"} />
         <span><Obfuscate text="Retro" /></span>
       </Button>
       <Button
         variant="outline"
-        popovertarget="tags"
-        data-active={isTagsOpen || currentPath.startsWith("/store/tag/")}
-        class="[anchor-name:--tags-button] shrink-0 data-[active=true]:bg-secondary"
+        href="/store/collections"
+        aria-current={currentPath.startsWith("/store/collection")
+          ? "page"
+          : undefined}
+        class="shrink-0"
       >
-        <Tag
+        <Layers
           size="16"
-          active={isTagsOpen || currentPath.startsWith("/store/tag/")}
+          active={currentPath.startsWith("/store/collection")}
         />
-        <span><Obfuscate text="Tags" /></span>
+        <span><Obfuscate text="Collections" /></span>
+      </Button>
+      <Button
+        variant="outline"
+        popovertarget="tags"
+        data-active={isTagsOpen}
+        data-selected={Boolean(currentTag)}
+        class="[anchor-name:--tags-button] shrink-0"
+      >
+        <Tag size="16" active={isTagsOpen || Boolean(currentTag)} />
+        <span><Obfuscate text={currentTag ?? "Tags"} /></span>
         <ChevronDown size="16" />
       </Button>
       <div
@@ -121,18 +142,13 @@
                 [position-area:bottom_span-left] sm:[position-area:bottom] border border-input p-1 mt-2.5 gap-1 sm:gap-2 w-[calc(100vw-2rem)] sm:w-auto max-w-130 max-h-96 sm:max-h-130 overflow-y-auto"
       >
         {#each tags as tag}
-          {@const tid = getTagId(tag)}
-          <a
-            onclick={(e) => {
-              tagsMenu.hidePopover();
-            }}
+          <MenuItem
+            onclick={() => tagsMenu.hidePopover()}
             href={tagUrl(tag)}
-            data-active={decodeURIComponent(currentPath) ===
-              "/store/tag/" + tag || currentPath === "/store/tag/" + tid}
-            class="rounded-md flex items-center px-2 py-1.5 gap-2 cursor-pointer hover:bg-secondary data-[active=true]:bg-secondary text-sm transition-colors justify-between"
+            data-active={tag === currentTag}
           >
             <Obfuscate text={tag} />
-          </a>
+          </MenuItem>
         {/each}
       </div>
     </div>

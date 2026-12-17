@@ -1,0 +1,297 @@
+<script>
+  import { artFallback } from "#lib/art.js";
+  import {
+    Calculator,
+    Check,
+    Copy,
+    Pause,
+    Search,
+  } from "#lib/components/icons";
+  import Obfuscate from "#lib/components/Obfuscate.svelte";
+  import Button from "#lib/components/ui/Button.svelte";
+  import Command from "#lib/components/ui/Command.svelte";
+  import CommandContent from "#lib/components/ui/CommandContent.svelte";
+  import CommandEmpty from "#lib/components/ui/CommandEmpty.svelte";
+  import CommandGroup from "#lib/components/ui/CommandGroup.svelte";
+  import CommandInput from "#lib/components/ui/CommandInput.svelte";
+  import CommandItem from "#lib/components/ui/CommandItem.svelte";
+  import CommandList from "#lib/components/ui/CommandList.svelte";
+  import CommandTrigger from "#lib/components/ui/CommandTrigger.svelte";
+  import { formatLastPlayed } from "#lib/formatUtils";
+  import {
+    evaluateQuery,
+    getCachedEvaluate,
+    getEvaluate,
+  } from "#lib/mathQuery.js";
+  import { libraryItemUrl, storeItemUrl } from "#lib/routes.js";
+  import { filterAndRankGames } from "#lib/search.js";
+  import { gameComparator } from "#lib/sorting.js";
+  import { storage } from "#lib/storage.svelte.js";
+  import { goto } from "$app/navigation";
+
+  let { online, currentlyPlaying } = $props();
+
+  let searchQuery = $state("");
+  let mathResult = $state(null);
+
+  $effect(() => {
+    const rawQuery = searchQuery;
+    const trimmed = rawQuery.trim().toLowerCase();
+    if (!trimmed || !isNaN(Number(trimmed))) {
+      mathResult = null;
+      return;
+    }
+
+    const cached = getCachedEvaluate();
+    if (cached) {
+      mathResult = evaluateQuery(cached, rawQuery);
+      return;
+    }
+
+    let cancelled = false;
+    mathResult = null;
+    getEvaluate()
+      .then((evaluateFn) => {
+        if (!cancelled && evaluateFn && searchQuery === rawQuery) {
+          mathResult = evaluateQuery(evaluateFn, rawQuery);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) mathResult = null;
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  const libraryById = $derived(
+    new Map(storage.library.map((item) => [item.id, item])),
+  );
+  const isRunning = (item) => Boolean(storage.active[item.id]);
+
+  const currentlyPlayingDataSearch = $derived(currentlyPlaying.slice(0, 3));
+
+  const recentlyPlayed = $derived(
+    storage.library
+      .filter((item) => !isRunning(item))
+      .filter((item) => storage.playTime[item.id]?.lastPlayed > 0)
+      .toSorted(gameComparator("recent", storage.playTime))
+      .slice(0, 3),
+  );
+
+  const favoritesDataSearch = $derived(
+    storage.favorites
+      .map((id) => libraryById.get(id))
+      .filter((item) => item && !isRunning(item))
+      .slice(0, 3),
+  );
+
+  const trimmedQuery = $derived(searchQuery.trim().toLowerCase());
+
+  const searchingLibrary = $derived(
+    trimmedQuery
+      ? filterAndRankGames(storage.library, searchQuery).slice(0, 3)
+      : [],
+  );
+
+  const searchingStore = $derived.by(() => {
+    if (!trimmedQuery) return [];
+    const installed = new Set(storage.installed);
+    return filterAndRankGames(
+      storage.catalog.filter((item) => !installed.has(item.id)),
+      searchQuery,
+    ).slice(0, 3);
+  });
+
+  let copied = $state(false);
+  let timeoutId = null;
+
+  function handleCopy() {
+    navigator.clipboard.writeText(mathResult);
+    copied = true;
+
+    if (timeoutId) clearTimeout(timeoutId);
+
+    timeoutId = setTimeout(() => {
+      copied = false;
+    }, 2000);
+  }
+</script>
+
+{#snippet gameIcon(id)}
+  <img
+    {@attach artFallback}
+    draggable="false"
+    loading="lazy"
+    class="shrink-0 size-4 rounded"
+    alt=""
+    src="/cdn/assets/assets/{id}/icon.webp"
+  />
+{/snippet}
+
+<Command>
+  <CommandTrigger>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label="Search"
+      class="text-muted outline-none"
+    >
+      <Search size="16" />
+    </Button>
+  </CommandTrigger>
+  <CommandContent>
+    <CommandInput
+      bind:value={searchQuery}
+      placeholder={online ? "Search library or store" : "Search library"}
+    />
+    <CommandList>
+      {#if trimmedQuery && !mathResult && !searchingLibrary.length && (!online || !searchingStore.length)}
+        <CommandEmpty>
+          <Obfuscate text="No results found" />
+        </CommandEmpty>
+      {/if}
+      {#if mathResult}
+        <CommandGroup heading="Math">
+          <CommandItem class="justify-between" onselect={handleCopy}>
+            <div class="flex items-center gap-2">
+              <Calculator class="text-muted shrink-0" size="16" />
+              <div>
+                <span class="text-muted">
+                  {searchQuery.trim() + " = "}
+                </span>
+                <span>{mathResult}</span>
+              </div>
+            </div>
+            {#if copied}
+              <Check class="text-muted" size="16" />
+            {:else}
+              <Copy class="text-muted" size="16" />
+            {/if}
+          </CommandItem>
+        </CommandGroup>
+      {/if}
+      {#if !searchQuery}
+        {#if currentlyPlayingDataSearch.length}
+          <CommandGroup heading="Currently Playing">
+            {#each currentlyPlayingDataSearch as game (game.id)}
+              <CommandItem
+                class="justify-between"
+                onselect={(e, ctx) => {
+                  ctx.close();
+                  setTimeout(() => {
+                    storage.resumeActive(game.id);
+                  }, 200);
+                }}
+              >
+                <div class="flex items-center gap-2">
+                  {@render gameIcon(game.id)}
+                  <span><Obfuscate text={game.title} /></span>
+                </div>
+                <Pause class="text-muted" size="14" />
+              </CommandItem>
+            {/each}
+          </CommandGroup>
+        {/if}
+        {#if recentlyPlayed.length}
+          <CommandGroup heading="Recent">
+            {#each recentlyPlayed as game (game.id)}
+              <CommandItem
+                class="justify-between"
+                onselect={(e, ctx) => {
+                  goto(libraryItemUrl(game.id));
+                  ctx.close();
+                }}
+              >
+                <div class="flex items-center gap-2">
+                  {@render gameIcon(game.id)}
+                  <span><Obfuscate text={game.title} /></span>
+                </div>
+                <span class="text-xs text-muted">
+                  <Obfuscate
+                    text={formatLastPlayed(
+                      storage.playTime[game.id].lastPlayed,
+                    )}
+                  />
+                </span>
+              </CommandItem>
+            {/each}
+          </CommandGroup>
+        {/if}
+        {#if favoritesDataSearch.length}
+          <CommandGroup heading="Favorites">
+            {#each favoritesDataSearch as game (game.id)}
+              <CommandItem
+                onselect={(e, ctx) => {
+                  goto(libraryItemUrl(game.id));
+                  ctx.close();
+                }}
+              >
+                {@render gameIcon(game.id)}
+                <span><Obfuscate text={game.title} /></span>
+              </CommandItem>
+            {/each}
+          </CommandGroup>
+        {/if}
+        {#if !currentlyPlayingDataSearch.length && !recentlyPlayed.length && !favoritesDataSearch.length}
+          <CommandEmpty>
+            <Obfuscate text="No recent activity" />
+          </CommandEmpty>
+        {/if}
+      {/if}
+      {#if trimmedQuery && searchingLibrary.length > 0}
+        <CommandGroup heading="Library">
+          {#each searchingLibrary as game (game.id)}
+            <CommandItem
+              class="justify-between"
+              onselect={(e, ctx) => {
+                goto(libraryItemUrl(game.id));
+                ctx.close();
+                searchQuery = "";
+              }}
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                {@render gameIcon(game.id)}
+                <span class="truncate">
+                  <Obfuscate text={game.title} />
+                </span>
+              </div>
+              {#if game.developer}
+                <span class="text-xs text-muted truncate shrink-0 max-w-36">
+                  <Obfuscate text={game.developer} />
+                </span>
+              {/if}
+            </CommandItem>
+          {/each}
+        </CommandGroup>
+      {/if}
+      {#if online && trimmedQuery && searchingStore.length > 0}
+        <CommandGroup heading="Store">
+          {#each searchingStore as game (game.id)}
+            <CommandItem
+              class="justify-between"
+              onselect={(e, ctx) => {
+                goto(storeItemUrl(game.id));
+                ctx.close();
+                searchQuery = "";
+              }}
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                {@render gameIcon(game.id)}
+                <span class="truncate">
+                  <Obfuscate text={game.title} />
+                </span>
+              </div>
+              {#if game.developer}
+                <span class="text-xs text-muted truncate shrink-0 max-w-36">
+                  <Obfuscate text={game.developer} />
+                </span>
+              {/if}
+            </CommandItem>
+          {/each}
+        </CommandGroup>
+      {/if}
+    </CommandList>
+  </CommandContent>
+</Command>

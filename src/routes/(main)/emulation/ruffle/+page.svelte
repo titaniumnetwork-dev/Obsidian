@@ -1,4 +1,5 @@
 <script>
+  import Button from "#lib/components/ui/Button.svelte";
   import Head from "#lib/components/Head.svelte";
   import { Maximize, RotateCw, Upload, X } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -114,39 +115,42 @@
     class="group fixed z-20 flex items-center transition-all data-[overlay-style=default]:top-0 data-[overlay-style=default]:right-0 data-[overlay-style=default]:left-0 data-[overlay-style=default]:h-17 data-[overlay-style=default]:px-4 data-[overlay-style=default]:bg-background data-[overlay-style=default]:border-b data-[overlay-style=default]:border-border data-[overlay-style=default]:justify-end data-[overlay-style=compact]:top-3 data-[overlay-style=compact]:right-3 data-[overlay-style=compact]:p-1.5 data-[overlay-style=compact]:bg-card/90 data-[overlay-style=compact]:backdrop-blur-md data-[overlay-style=compact]:border data-[overlay-style=compact]:border-border data-[overlay-style=compact]:rounded-xl data-[overlay-style=compact]:shadow-lg data-[overlay-style=compact]:justify-end"
   >
     <div class="flex items-center gap-1.5 sm:gap-2">
-      <button
+      <Button
+        variant="overlay"
         onclick={() => frame.requestFullscreen()}
         title="Fullscreen"
         aria-label="Fullscreen"
-        class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
+        class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 justify-center"
       >
         <Maximize size="16" />
         <span class="group-data-[overlay-style=compact]:hidden">
           <Obfuscate text="Fullscreen" />
         </span>
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="overlay"
         onclick={() => frame.contentWindow.location.reload()}
         title="Reload"
         aria-label="Reload"
-        class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
+        class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 justify-center"
       >
         <RotateCw size="16" />
         <span class="group-data-[overlay-style=compact]:hidden">
           <Obfuscate text="Reload" />
         </span>
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="overlay"
         onclick={() => exit()}
         title="Exit"
         aria-label="Exit"
-        class="h-9 group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 bg-card rounded-lg flex gap-1.5 items-center justify-center cursor-pointer border border-input text-sm hover:bg-secondary transition-colors"
+        class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 justify-center"
       >
         <X size="16" />
         <span class="group-data-[overlay-style=compact]:hidden">
           <Obfuscate text="Exit" />
         </span>
-      </button>
+      </Button>
     </div>
   </div>
   <div

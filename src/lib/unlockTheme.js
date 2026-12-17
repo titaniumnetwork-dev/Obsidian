@@ -10,7 +10,6 @@ export function unlockTheme(id, name = id) {
   storage.updateTheme(id);
   toast("Theme Unlocked", {
     description: `You unlocked the ${name} theme!`,
-    position: "bottom-center",
     icon: Sparkles,
     action: {
       label: "Settings",

@@ -2,16 +2,8 @@
   "extends": "$app/tsconfig",
   "compilerOptions": {
     "checkJs": false,
-    "types": [
-      "./worker-configuration.d.ts",
-      "$app/types"
-    ]
+    "types": ["./.cloudflare/types/index.d.ts", "$app/types"]
   },
-  "include": [
-    "src"
-  ],
-  "exclude": [
-    "src/service-worker",
-    "src/service-worker.*"
-  ]
+  "include": ["src"],
+  "exclude": ["src/service-worker", "src/service-worker.*"]
 }

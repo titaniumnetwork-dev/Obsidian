@@ -1,8 +1,9 @@
 <script>
   import { unlockTheme } from "#lib/unlockTheme.js";
   import { Key, Sparkles } from "#lib/components/icons";
-  import Button from "#lib/components/ui/Button.svelte";
-  import Card from "#lib/components/ui/Card.svelte";
+  import ChoiceTile from "#lib/components/ui/ChoiceTile.svelte";
+  import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
+  import SettingRow from "#lib/components/ui/SettingRow.svelte";
   import { storage } from "#lib/storage.svelte";
   import { themes } from "#lib/themes";
   import { onMount } from "svelte";
@@ -137,185 +138,176 @@
     };
   });
 
-  function unlockTruffle() {
-    unlockTheme("Truffle");
-  }
-
-  const unlockedHiddenThemes = $derived(
-    themes
-      .filter((theme) => theme.hidden)
-      .filter((theme) => storage.hiddenThemes.includes(theme.id ?? theme.name))
-      .length,
-  );
-  const allHiddenThemes = $derived(
-    themes.filter((theme) => theme.hidden).length,
-  );
+  const hiddenThemeCount = themes.filter((theme) => theme.hidden).length;
 
   const roundings = ["Sharp", "Default", "Soft"];
+
+  const cardStyles = [
+    { value: "compact", label: "Compact" },
+    { value: "default", label: "Default" },
+    { value: "showcase", label: "Showcase" },
+  ];
+
+  const visibleThemes = $derived(themes.filter((theme) => !theme.hidden));
+  const unlockedThemes = $derived(
+    themes.filter(
+      (theme) =>
+        theme.hidden && storage.hiddenThemes.includes(theme.id ?? theme.name),
+    ),
+  );
 </script>
 
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-  <Card size="sm">
-    <div class="flex justify-between">
-      <div>
-        <p class="font-medium">Themes</p>
-        <p class="text-sm text-muted">Change the look of Obsidian</p>
-      </div>
-      {#if !storage.hiddenThemes.includes("Truffle")}
-        <button
-          onclick={unlockTruffle}
-          class="cursor-pointer h-fit"
-          aria-label="Secret Key"
-        >
-          <Key class="text-muted" size="16" />
-        </button>
-      {/if}
-    </div>
-    <div class="flex flex-wrap gap-2">
-      {#each themes as theme}
-        {#if !theme.hidden}
-          {@const themeKey = theme.id ?? theme.name}
-          <Button
-            variant="ghost"
-            onclick={() => storage.updateTheme(themeKey)}
-            data-active={storage.theme === themeKey}
-            aria-pressed={storage.theme === themeKey}
-            class="data-[active=true]:bg-secondary border border-border"
+{#snippet themeGrid(list)}
+  <div
+    class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2"
+  >
+    {#each list as theme (theme.id ?? theme.name)}
+      {@const themeKey = theme.id ?? theme.name}
+      <ChoiceTile
+        active={storage.theme === themeKey}
+        onclick={() => storage.updateTheme(themeKey)}
+      >
+        {#snippet preview()}
+          <div
+            data-theme={themeKey}
+            class="size-full bg-background flex gap-1 p-1.5"
+            aria-hidden="true"
           >
+            <div class="w-4 rounded-sm bg-card"></div>
             <div
-              style={"background: " + theme.primary}
-              class="h-4 w-4 rounded-full border border-input shrink-0"
-            ></div>
-            <span>{theme.name}</span>
-          </Button>
-        {/if}
-      {/each}
-    </div>
-    {#if storage.hiddenThemes.length > 0}
-      <div>
-        <p class="font-medium">
-          Hidden Themes ({unlockedHiddenThemes}/{allHiddenThemes})
-        </p>
-        <p class="text-sm text-muted">
-          Search around the site for these secret themes
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        {#each themes as theme}
-          {@const themeKey = theme.id ?? theme.name}
-          {#if theme.hidden && storage.hiddenThemes.includes(themeKey)}
-            <Button
-              variant="ghost"
-              onclick={() => storage.updateTheme(themeKey)}
-              data-active={storage.theme === themeKey}
-              aria-pressed={storage.theme === themeKey}
-              class="data-[active=true]:bg-secondary border border-border"
+              class="flex-1 rounded-sm bg-card p-2 flex flex-col justify-between"
             >
-              <div
-                style={"background: " + theme.primary}
-                class="h-4 w-4 rounded-full border border-input shrink-0"
-              ></div>
-              <span>{theme.name}</span>
-            </Button>
+              <div class="h-1.5 w-3/4 rounded-full bg-foreground/80"></div>
+              <div class="h-1.5 w-1/2 rounded-full bg-muted/50"></div>
+              <div class="h-2.5 w-9 rounded-full bg-primary"></div>
+            </div>
+          </div>
+        {/snippet}
+        {#snippet label()}{theme.name}{/snippet}
+        {#snippet badge()}
+          {#if theme.hidden}
+            <Sparkles
+              size="12"
+              class="shrink-0 text-primary"
+              aria-label="Secret theme"
+            />
           {/if}
-        {/each}
+        {/snippet}
+      </ChoiceTile>
+    {/each}
+  </div>
+{/snippet}
+
+{#snippet cardPreview(value)}
+  <div class="size-full bg-background flex items-center justify-center">
+    {#if value === "compact"}
+      <div class="size-9 rounded-md bg-input/40 border border-input"></div>
+    {:else if value === "default"}
+      <div class="flex flex-col items-center gap-1.5">
+        <div
+          class="w-7 aspect-2/3 rounded-md bg-input/40 border border-input"
+        ></div>
+        <div class="w-7 h-1.5 rounded-full bg-input"></div>
+      </div>
+    {:else}
+      <div
+        class="rounded-sm border border-input bg-card p-1 flex flex-col items-center gap-1"
+      >
+        <div
+          class="w-6 aspect-2/3 rounded-xs bg-input/40 border border-input"
+        ></div>
+        <div class="w-6 h-1 rounded-full bg-input"></div>
       </div>
     {/if}
-  </Card>
-  <Card size="sm">
-    <div>
-      <p class="font-medium">Cards</p>
-      <p class="text-sm text-muted">Change the card style to your liking</p>
-    </div>
-    <div class="grid grid-cols-3 gap-2">
-      <Button
-        variant="ghost"
-        aria-label="Compact Cards"
-        onclick={() => storage.updateSetting("cards", "compact")}
-        data-active={storage.settings.cards === "compact"}
-        aria-pressed={storage.settings.cards === "compact"}
-        class="data-[active=true]:bg-secondary border border-border h-auto py-3 px-2 flex flex-col items-center justify-between gap-2.5"
-      >
-        <div class="h-16 flex items-center justify-center">
-          <div class="size-10 rounded-md bg-input/30 border border-input"></div>
-        </div>
-        <span class="text-xs">Compact</span>
-      </Button>
-      <Button
-        variant="ghost"
-        aria-label="Default Cards"
-        onclick={() => storage.updateSetting("cards", "default")}
-        data-active={storage.settings.cards === "default"}
-        aria-pressed={storage.settings.cards === "default"}
-        class="data-[active=true]:bg-secondary border border-border h-auto py-3 px-2 flex flex-col items-center justify-between gap-2.5"
-      >
-        <div class="h-16 flex flex-col items-center justify-center gap-1.5">
-          <div
-            class="w-8 aspect-2/3 rounded-md bg-input/30 border border-input"
-          ></div>
-          <div class="w-8 h-1.5 rounded-full bg-input"></div>
-        </div>
-        <span class="text-xs">Default</span>
-      </Button>
-      <Button
-        variant="ghost"
-        aria-label="Showcase Cards"
-        onclick={() => storage.updateSetting("cards", "showcase")}
-        data-active={storage.settings.cards === "showcase"}
-        aria-pressed={storage.settings.cards === "showcase"}
-        class="data-[active=true]:bg-secondary border border-border h-auto py-3 px-2 flex flex-col items-center justify-between gap-2.5"
-      >
-        <div class="h-16 flex items-center justify-center">
-          <div
-            class="rounded-sm border border-input bg-card p-1 flex flex-col items-center gap-1"
+  </div>
+{/snippet}
+
+<div class="flex flex-col gap-6">
+  <SettingGroup title="Look">
+    <SettingRow layout="stacked">
+      {#snippet title()}
+        <span class="flex items-center gap-2">
+          Themes
+          {#if !storage.hiddenThemes.includes("Truffle")}
+            <button
+              onclick={() => unlockTheme("Truffle")}
+              class="cursor-pointer"
+              aria-label="Secret Key"
+            >
+              <Key class="text-muted" size="14" />
+            </button>
+          {/if}
+        </span>
+      {/snippet}
+      {#snippet description()}
+        Change the look of Obsidian{#if unlockedThemes.length > 0}. You found
+          {unlockedThemes.length} of {hiddenThemeCount} secret themes.{/if}
+      {/snippet}
+      {@render themeGrid([...visibleThemes, ...unlockedThemes])}
+    </SettingRow>
+    <SettingRow layout="wide">
+      {#snippet title()}Rounding{/snippet}
+      {#snippet description()}Change the rounding of everything{/snippet}
+      <div class="grid grid-cols-3 gap-2 w-full md:w-96">
+        {#each roundings as rounding (rounding)}
+          <ChoiceTile
+            active={storage.rounding === rounding}
+            onclick={() => storage.updateRounding(rounding)}
           >
-            <div
-              class="w-7 aspect-2/3 rounded-xs bg-input/30 border border-input"
-            ></div>
-            <div class="w-7 h-1 rounded-full bg-input"></div>
-          </div>
-        </div>
-        <span class="text-xs">Showcase</span>
-      </Button>
-    </div>
-  </Card>
-  <Card size="sm">
-    <div>
-      <p class="font-medium">Rounding</p>
-      <p class="text-sm text-muted">Change the rounding of everything</p>
-    </div>
-    <div class="flex flex-wrap gap-2">
-      {#each roundings as rounding}
-        <Button
-          variant="ghost"
-          onclick={() => storage.updateRounding(rounding)}
-          data-active={storage.rounding === rounding}
-          aria-pressed={storage.rounding === rounding}
-          class="data-[active=true]:bg-secondary border border-border"
-        >
-          <span>{rounding}</span>
-        </Button>
-      {/each}
-    </div>
-  </Card>
-  <Card size="sm" class="min-w-0">
-    <div>
-      <p class="font-medium">Custom CSS</p>
-      <p class="text-sm text-muted">Ultimate customizability</p>
-    </div>
-    <div
-      class="editor-container w-full min-w-0 min-h-64 rounded-lg overflow-hidden border border-border bg-card"
-    >
-      {#if editor}
-        <editor.Component
-          theme={editor.theme}
-          extensions={editor.extensions}
-          lineWrapping={true}
-          onchange={(value) => storage.updateSetting("customCSS", value)}
-          value={storage.settings.customCSS}
-          lang={editor.lang}
-        />
-      {/if}
-    </div>
-  </Card>
+            {#snippet preview()}
+              <div
+                data-rounding={rounding}
+                class="size-full bg-background pt-4 pl-5"
+                aria-hidden="true"
+              >
+                <div
+                  class="size-full rounded-tl-2xl border-t-2 border-l-2 border-input bg-card"
+                ></div>
+              </div>
+            {/snippet}
+            {#snippet label()}{rounding}{/snippet}
+          </ChoiceTile>
+        {/each}
+      </div>
+    </SettingRow>
+  </SettingGroup>
+
+  <SettingGroup title="Library">
+    <SettingRow layout="wide">
+      {#snippet title()}Cards{/snippet}
+      {#snippet description()}Change the card style to your liking{/snippet}
+      <div class="grid grid-cols-3 gap-2 w-full md:w-96">
+        {#each cardStyles as style (style.value)}
+          <ChoiceTile
+            active={storage.settings.cards === style.value}
+            onclick={() => storage.updateSetting("cards", style.value)}
+          >
+            {#snippet preview()}{@render cardPreview(style.value)}{/snippet}
+            {#snippet label()}{style.label}{/snippet}
+          </ChoiceTile>
+        {/each}
+      </div>
+    </SettingRow>
+  </SettingGroup>
+
+  <SettingGroup title="Advanced">
+    <SettingRow layout="stacked">
+      {#snippet title()}Custom CSS{/snippet}
+      {#snippet description()}Ultimate customizability{/snippet}
+      <div
+        class="editor-container w-full min-w-0 min-h-64 rounded-lg overflow-hidden border border-border bg-card"
+      >
+        {#if editor}
+          <editor.Component
+            theme={editor.theme}
+            extensions={editor.extensions}
+            lineWrapping={true}
+            onchange={(value) => storage.updateSetting("customCSS", value)}
+            value={storage.settings.customCSS}
+            lang={editor.lang}
+          />
+        {/if}
+      </div>
+    </SettingRow>
+  </SettingGroup>
 </div>

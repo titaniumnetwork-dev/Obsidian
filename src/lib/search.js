@@ -21,7 +21,7 @@ const TAG_WEIGHTS = {
   exact: 48,
   prefix: 40,
   wordPrefix: 34,
-  acronym: 0,
+  acronym: 30,
   substring: 22,
   fuzzy: 12,
 };
@@ -43,6 +43,34 @@ const META_WEIGHTS = {
   substring: 14,
   fuzzy: 0,
 };
+
+const ROMAN_NUMERALS = new Map([
+  ["ii", "2"],
+  ["iii", "3"],
+  ["iv", "4"],
+  ["vi", "6"],
+  ["vii", "7"],
+  ["viii", "8"],
+  ["ix", "9"],
+  ["xi", "11"],
+  ["xii", "12"],
+  ["xiii", "13"],
+]);
+
+const FILLER_WORDS = new Set([
+  "a",
+  "an",
+  "and",
+  "the",
+  "of",
+  "game",
+  "games",
+  "play",
+  "online",
+  "free",
+]);
+
+const MISS_PENALTY = 40;
 
 let dpPrev2 = new Uint16Array(64);
 let dpPrev = new Uint16Array(64);
@@ -69,10 +97,24 @@ function cleanPreservingCase(value) {
 }
 
 function normalizeText(value) {
-  return cleanPreservingCase(value)
+  const text = cleanPreservingCase(value)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+  if (!text) return text;
+  return text
+    .split(" ")
+    .map((word) => ROMAN_NUMERALS.get(word) ?? word)
+    .join(" ");
+}
+
+function stem(word) {
+  if (word.length < 4 || !word.endsWith("s") || word.endsWith("ss")) {
+    return word;
+  }
+  if (word.endsWith("ies") && word.length > 4) return word.slice(0, -3) + "y";
+  if (/(ch|sh|x|z)es$/.test(word)) return word.slice(0, -2);
+  return word.slice(0, -1);
 }
 
 function makeAcronym(raw, words) {
@@ -107,13 +149,16 @@ function makeField(raw) {
   const words = text ? text.split(" ") : [];
   const compact = words.join("");
   const acronym = makeAcronym(raw, words);
-  return { text, words, compact, acronym };
+  const stems = words.map(stem);
+  return { text, words, compact, acronym, stems, stemText: stems.join(" ") };
 }
 
 export function parseSearchQuery(rawQuery) {
   const text = normalizeText(rawQuery);
   const rawTokens = text ? text.split(" ") : [];
-  const tokens = rawTokens.length > 1 ? [...new Set(rawTokens)] : rawTokens;
+  const unique = rawTokens.length > 1 ? [...new Set(rawTokens)] : rawTokens;
+  const meaningful = unique.filter((token) => !FILLER_WORDS.has(token));
+  const tokens = meaningful.length > 0 ? meaningful : unique;
   return {
     text,
     compact: rawTokens.join(""),
@@ -163,12 +208,7 @@ function editDistance(a, b, maxDist) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
       let val = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
 
-      if (
-        i > 1 &&
-        j > 1 &&
-        a[i - 1] === b[j - 2] &&
-        a[i - 2] === b[j - 1]
-      ) {
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
         val = Math.min(val, prev2[j - 2] + 1);
       }
 
@@ -199,6 +239,14 @@ function scoreField(field, token, weights) {
   if (field.words.some((word) => word.startsWith(token))) {
     return weights.wordPrefix;
   }
+  const tokenStem = stem(token);
+  if (field.stemText === tokenStem) return weights.exact - 4;
+  if (
+    tokenStem.length >= 3 &&
+    field.stems.some((word) => word.startsWith(tokenStem))
+  ) {
+    return weights.wordPrefix - 2;
+  }
   if (
     weights.acronym > 0 &&
     token.length >= 2 &&
@@ -208,9 +256,8 @@ function scoreField(field, token, weights) {
     return field.acronym === token ? weights.acronym : weights.acronym - 10;
   }
   if (
-    token.length >= 2 &&
-    (field.text.includes(token) ||
-      (token.length >= 3 && field.compact.includes(token)))
+    token.length >= 3 &&
+    (field.text.includes(token) || field.compact.includes(token))
   ) {
     return weights.substring;
   }
@@ -318,7 +365,9 @@ function getGameIndex(item) {
   cached = {
     title: makeField(item.title),
     developer: makeField(item.developer),
-    tags: Array.isArray(item.tags) ? item.tags.map((tag) => makeField(tag)) : [],
+    tags: Array.isArray(item.tags)
+      ? item.tags.map((tag) => makeField(tag))
+      : [],
     meta: metaSources.map((entry) => makeField(entry)),
   };
 
@@ -334,7 +383,9 @@ export function scoreGame(item, queryOrParsed) {
   if (!parsed || parsed.tokens.length === 0) return 1;
 
   const index = getGameIndex(item);
+  const allowedMisses = parsed.tokens.length >= 3 ? 1 : 0;
   let total = 0;
+  let misses = 0;
   let allInTitle = true;
 
   for (const token of parsed.tokens) {
@@ -344,7 +395,12 @@ export function scoreGame(item, queryOrParsed) {
     const metaScore = scoreFieldList(index.meta, token, META_WEIGHTS);
 
     const best = Math.max(titleScore, tagScore, devScore, metaScore);
-    if (best === 0) return 0;
+    if (best === 0) {
+      if (++misses > allowedMisses) return 0;
+      allInTitle = false;
+      total -= MISS_PENALTY;
+      continue;
+    }
 
     if (titleScore === 0) allInTitle = false;
     total += best;
@@ -379,7 +435,7 @@ export function scoreGame(item, queryOrParsed) {
     total += 45;
   }
 
-  return total;
+  return Math.max(total, misses > 0 ? 1 : 0);
 }
 
 export function filterAndRankGames(

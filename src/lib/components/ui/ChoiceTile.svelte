@@ -1,0 +1,40 @@
+<script>
+  import { Check } from "#lib/components/icons";
+  import { twMerge } from "tailwind-merge";
+
+  let {
+    label,
+    badge,
+    active = false,
+    preview,
+    class: className,
+    ...restProps
+  } = $props();
+</script>
+
+<button
+  type="button"
+  aria-pressed={active}
+  class={twMerge(
+    "group/tile flex flex-col gap-2 p-1.5 rounded-xl border border-input bg-input/30 text-left cursor-pointer transition-colors hover:not-selected:bg-secondary selected:bg-secondary",
+    className,
+  )}
+  {...restProps}
+>
+  <div
+    class="h-16 w-full rounded-lg overflow-hidden flex items-center justify-center"
+  >
+    {@render preview()}
+  </div>
+  <div class="flex items-center justify-between gap-1.5 px-1 pb-0.5 min-w-0">
+    <span class="flex items-center gap-1.5 min-w-0">
+      <span class="text-xs font-medium truncate">{@render label()}</span>
+      {@render badge?.()}
+    </span>
+    <span
+      class="size-4 shrink-0 rounded-full bg-primary text-primary-foreground items-center justify-center hidden group-selected/tile:flex"
+    >
+      <Check size="11" />
+    </span>
+  </div>
+</button>

@@ -4,7 +4,7 @@
   "display": "standalone",
   "start_url": "/",
   "scope": "/",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#0a0a0a",
   "launch_handler": {
     "client_mode": "navigate-existing"

@@ -1,4 +1,5 @@
 <script>
+  import { artFallback } from "#lib/art.js";
   import Logo from "#lib/assets/logo.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -122,14 +123,15 @@
                   storage.installed.includes(item.id),
                 )}
                 aria-label={item.title}
-                class="group/hero aspect-2/3 rounded-lg border border-border overflow-hidden block hover:border-primary transition-colors"
+                class="aspect-2/3 rounded-lg border border-border overflow-hidden block"
               >
                 <img
+                  {@attach artFallback}
                   draggable="false"
                   loading="lazy"
                   alt=""
                   src={"/cdn/assets/assets/" + item.id + "/cover.webp"}
-                  class="w-full h-full object-cover transition-transform duration-300 group-hover/hero:scale-105 motion-reduce:transition-none"
+                  class="w-full h-full object-cover cover-hover bg-secondary"
                 />
               </a>
             {/each}
@@ -153,7 +155,7 @@
   <NativeBanner />
   <div>
     <Cards
-      title="Recently Added"
+      title="Recently added"
       data={recentlyAddedData}
       buttons="store"
       link="/store/"

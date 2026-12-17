@@ -72,12 +72,7 @@ export default defineConfig(({ mode }) => {
           runes: ({ filename }) =>
             filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
         },
-        adapter: adapter({
-          platformProxy:
-            mode === "offline"
-              ? { configPath: "wrangler.json", remoteBindings: false }
-              : { configPath: "wrangler.json" },
-        }),
+        adapter: adapter({ remoteBindings: mode !== "offline" }),
       }),
     ],
     resolve: {

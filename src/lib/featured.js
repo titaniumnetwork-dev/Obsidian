@@ -25,3 +25,7 @@ export const featured = [
   "f44fbe60-63f1-44ae-b9a5-6c177c6743e0",
   "0977c06a-33a0-42ee-950b-89bca04a76a4",
 ];
+
+export const popular = [];
+
+export const collections = [];
