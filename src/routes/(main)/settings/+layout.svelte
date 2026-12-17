@@ -15,6 +15,7 @@
 <Head title={activeTab ? activeTab.name + " Settings" : "Settings"} />
 
 <div
+  data-settings-tabs
   class="md:hidden sticky top-0 z-10 bg-background px-4 pt-4 pb-2 flex gap-2 overflow-x-auto scrollbar-none shrink-0"
 >
   {#each settingsTabs as tab (tab.href)}

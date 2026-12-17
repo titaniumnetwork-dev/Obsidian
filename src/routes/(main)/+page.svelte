@@ -10,7 +10,6 @@
     MessageSquare,
     Pause,
     Play,
-    Plus,
     Store,
   } from "#lib/components/icons";
   import NativeBanner from "#lib/components/NativeBanner.svelte";
@@ -62,11 +61,6 @@
   function resume() {
     if (running) storage.resumeActive(lastPlayed.id);
     else storage.setActive(lastPlayed.id);
-  }
-
-  function addPick() {
-    storage.install(dayPick.id);
-    goto(libraryItemUrl(dayPick.id));
   }
 
   const recentlyAddedData = $derived(
@@ -175,14 +169,17 @@
                 <Obfuscate text={running ? "Playing now" : "Jump back in"} />
               </Pill>
               <div
-                class="relative w-full pointer-events-none flex items-end gap-3 p-3 sm:p-4"
+                class="relative w-full pointer-events-none flex items-end gap-3 p-2 sm:p-2.5"
               >
                 <p
-                  class="flex-1 min-w-0 text-lg sm:text-xl font-bold tracking-tight truncate"
+                  class="flex-1 min-w-0 pl-0.5 text-lg sm:text-xl font-bold tracking-tight truncate"
                 >
                   <Obfuscate text={lastPlayed.title} />
                 </p>
-                <Button onclick={resume} class="pointer-events-auto shrink-0">
+                <Button
+                  onclick={resume}
+                  class="pointer-events-auto shrink-0 rounded-full"
+                >
                   {#if running}
                     <Pause size="16" />
                     <span><Obfuscate text="Resume" /></span>
@@ -224,17 +221,6 @@
                     <Obfuscate text="Pick of the day" />
                   </span>
                 </Pill>
-                {#if !storage.installed.includes(dayPick.id)}
-                  <Button
-                    variant="overlay"
-                    size="sm"
-                    onclick={addPick}
-                    class="absolute inset-x-2 bottom-2 justify-center"
-                  >
-                    <Plus size="16" />
-                    <span><Obfuscate text="Add" /></span>
-                  </Button>
-                {/if}
               </div>
             {/if}
             {#each moreGames as item, index (item.id)}

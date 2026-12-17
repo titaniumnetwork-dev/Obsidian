@@ -69,8 +69,47 @@
     }
   });
 
+  function revealSetting(id, attempt = 0) {
+    requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (!el || !scrollContainer) {
+        if (attempt < 20) setTimeout(() => revealSetting(id, attempt + 1), 50);
+        return;
+      }
+
+      const targetTop = () => {
+        const box = scrollContainer.getBoundingClientRect();
+        const rect = el.getBoundingClientRect();
+        const offset =
+          16 +
+          (document.querySelector("[data-settings-tabs]")?.offsetHeight ?? 0);
+        const top = scrollContainer.scrollTop + rect.top - box.top - offset;
+        const max = scrollContainer.scrollHeight - scrollContainer.clientHeight;
+        return Math.round(Math.max(0, Math.min(max, top)));
+      };
+
+      scrollContainer.scrollTo({ top: targetTop(), behavior: "smooth" });
+      setTimeout(() => {
+        const top = targetTop();
+        if (Math.abs(scrollContainer.scrollTop - top) > 2) {
+          scrollContainer.scrollTo({ top, behavior: "smooth" });
+        }
+      }, 700);
+
+      el.dataset.flash = "true";
+      setTimeout(() => delete el.dataset.flash, 1600);
+    });
+  }
+
   afterNavigate(({ from, to, type }) => {
-    if (!scrollContainer || !to?.url || type === "enter") return;
+    if (!scrollContainer || !to?.url) return;
+
+    if (to.url.hash.startsWith("#setting-")) {
+      revealSetting(to.url.hash.slice(1));
+      return;
+    }
+
+    if (type === "enter") return;
 
     if (type === "popstate") {
       const saved = scrollPositions.get(scrollKey(to.url)) ?? 0;

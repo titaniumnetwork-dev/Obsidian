@@ -4,6 +4,7 @@
   import ChoiceTile from "#lib/components/ui/ChoiceTile.svelte";
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
   import SettingRow from "#lib/components/ui/SettingRow.svelte";
+  import Switch from "#lib/components/ui/Switch.svelte";
   import { storage } from "#lib/storage.svelte";
   import { themes } from "#lib/themes";
   import { onMount } from "svelte";
@@ -238,7 +239,7 @@
 
 <div class="flex flex-col gap-6">
   <SettingGroup title="Look">
-    <SettingRow layout="stacked">
+    <SettingRow id="setting-themes" layout="stacked">
       {#snippet title()}
         <span class="flex items-center gap-2">
           Themes
@@ -259,7 +260,7 @@
       {/snippet}
       {@render themeGrid([...visibleThemes, ...unlockedThemes])}
     </SettingRow>
-    <SettingRow layout="wide">
+    <SettingRow id="setting-rounding" layout="wide">
       {#snippet title()}Rounding{/snippet}
       {#snippet description()}Change the rounding of everything{/snippet}
       <div class="grid grid-cols-3 gap-2 w-full md:w-96">
@@ -287,7 +288,7 @@
   </SettingGroup>
 
   <SettingGroup title="Library">
-    <SettingRow layout="wide">
+    <SettingRow id="setting-cards" layout="wide">
       {#snippet title()}Cards{/snippet}
       {#snippet description()}Change the card style to your liking{/snippet}
       <div class="grid grid-cols-3 gap-2 w-full md:w-96">
@@ -302,10 +303,22 @@
         {/each}
       </div>
     </SettingRow>
+    <SettingRow id="setting-favorites-on-top" layout="inline">
+      {#snippet title()}Favorites on Top{/snippet}
+      {#snippet description()}
+        Show your favorites in their own section at the top of the library
+      {/snippet}
+      <Switch
+        aria-label="Favorites on Top"
+        checked={storage.settings.libraryFavoritesFirst}
+        onchange={(e) =>
+          storage.updateSetting("libraryFavoritesFirst", e.target.checked)}
+      />
+    </SettingRow>
   </SettingGroup>
 
   <SettingGroup title="Advanced">
-    <SettingRow layout="stacked">
+    <SettingRow id="setting-custom-css" layout="stacked">
       {#snippet title()}Custom CSS{/snippet}
       {#snippet description()}Ultimate customizability{/snippet}
       <div

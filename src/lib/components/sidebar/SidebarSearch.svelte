@@ -3,9 +3,11 @@
   import {
     Calculator,
     Check,
+    ChevronRight,
     Copy,
     Pause,
     Search,
+    Settings,
   } from "#lib/components/icons";
   import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -26,6 +28,7 @@
   } from "#lib/mathQuery.js";
   import { libraryItemUrl, storeItemUrl } from "#lib/routes.js";
   import { filterAndRankGames } from "#lib/search.js";
+  import { searchSettings } from "#lib/settingsSearch.js";
   import { gameComparator } from "#lib/sorting.js";
   import { storage } from "#lib/storage.svelte.js";
   import { goto } from "$app/navigation";
@@ -120,6 +123,18 @@
     ).slice(0, 3);
   });
 
+  const searchingSettings = $derived(
+    trimmedQuery
+      ? searchSettings(searchQuery, 4)
+          .filter(
+            (entry) =>
+              entry.id !== "overlay-shortcut" ||
+              storage.settings.overlay === "overlay",
+          )
+          .slice(0, 3)
+      : [],
+  );
+
   let copied = $state(false);
   let timeoutId = null;
 
@@ -175,7 +190,7 @@
       {/snippet}
     </CommandInput>
     <CommandList>
-      {#if trimmedQuery && !mathResult && !searchingLibrary.length && (!online || !searchingStore.length)}
+      {#if trimmedQuery && !mathResult && !searchingLibrary.length && !searchingSettings.length && (!online || !searchingStore.length)}
         <CommandEmpty>
           <Obfuscate text="No results found" />
         </CommandEmpty>
@@ -316,6 +331,36 @@
                   <Obfuscate text={game.developer} />
                 </span>
               {/if}
+            </CommandItem>
+          {/each}
+        </CommandGroup>
+      {/if}
+      {#if searchingSettings.length > 0}
+        <CommandGroup heading="Settings">
+          {#each searchingSettings as entry (entry.href)}
+            <CommandItem
+              class="justify-between"
+              onselect={(e, ctx) => {
+                goto(entry.href);
+                ctx.close();
+                searchQuery = "";
+              }}
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <Settings size="16" class="text-muted shrink-0" />
+                <span class="truncate">
+                  {#if entry.obfuscate}
+                    <Obfuscate text={entry.title} />
+                  {:else}
+                    {entry.title}
+                  {/if}
+                </span>
+              </div>
+              <span class="flex items-center gap-1 text-xs text-muted shrink-0">
+                {entry.page}
+                <ChevronRight size="12" />
+                {entry.section}
+              </span>
             </CommandItem>
           {/each}
         </CommandGroup>

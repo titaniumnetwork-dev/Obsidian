@@ -100,7 +100,7 @@
 
 <div class="flex flex-col gap-6">
   <SettingGroup title="Tab">
-    <SettingRow layout="stacked">
+    <SettingRow id="setting-tab-mask" layout="stacked">
       {#snippet title()}<Obfuscate text="Tab Mask" />{/snippet}
       {#snippet description()}<Obfuscate text="Disguise your tab" />{/snippet}
       <div
@@ -131,7 +131,7 @@
         {/each}
       </div>
     </SettingRow>
-    <SettingRow layout="wide">
+    <SettingRow id="setting-custom-mask" layout="wide">
       {#snippet title()}Custom{/snippet}
       {#snippet description()}Use any title and icon URL{/snippet}
       <div class="w-full md:max-w-md flex flex-col sm:flex-row gap-2">
@@ -147,7 +147,7 @@
         />
       </div>
     </SettingRow>
-    <SettingRow layout="inline">
+    <SettingRow id="setting-auto-mask" layout="inline">
       {#snippet title()}<Obfuscate text="Auto Mask" />{/snippet}
       {#snippet description()}
         <Obfuscate text="Apply tab masking on another website" />
@@ -162,7 +162,7 @@
   </SettingGroup>
 
   <SettingGroup title="Protection">
-    <SettingRow layout="wide">
+    <SettingRow id="setting-panic-key" layout="wide">
       {#snippet title()}<Obfuscate text="Panic Key" />{/snippet}
       {#snippet description()}
         <Obfuscate text="Quickly redirect to another website" />
@@ -192,7 +192,7 @@
         />
       </div>
     </SettingRow>
-    <SettingRow layout="inline">
+    <SettingRow id="setting-close-prevention" layout="inline">
       {#snippet title()}<Obfuscate text="Close Prevention" />{/snippet}
       {#snippet description()}
         <Obfuscate text="Prevent the tab from being closed" />
@@ -204,7 +204,7 @@
           storage.updateSetting("closePrevention", e.target.checked)}
       />
     </SettingRow>
-    <SettingRow layout="inline">
+    <SettingRow id="setting-about-blank-cloak" layout="inline">
       {#snippet title()}<Obfuscate text="about:blank Cloak" />{/snippet}
       {#snippet description()}
         <Obfuscate text="Open Obsidian in an about:blank window" />

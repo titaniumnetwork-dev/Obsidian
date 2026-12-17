@@ -25,7 +25,7 @@
   import { storage } from "#lib/storage.svelte";
   import { findGameVersion } from "#lib/versions.js";
 
-  let { online } = $props();
+  let { online, id } = $props();
 
   let clearingDownloads = $state(false);
 
@@ -257,7 +257,7 @@
   {/if}
 {/snippet}
 
-<SettingGroup title="Downloads" action={removeAll}>
+<SettingGroup {id} title="Downloads" action={removeAll}>
   {#each groups as { id, game, items, totalSize } (id)}
     {#if items.length === 1}
       <div class="px-4 py-3 flex items-center gap-3">

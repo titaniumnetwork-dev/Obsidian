@@ -160,13 +160,13 @@
 <svelte:window bind:online />
 
 <div class="flex flex-col gap-6">
-  <SettingGroup title="Offline">
+  <SettingGroup id="setting-offline" title="Offline">
     <StorageUsage items={usageItems} />
   </SettingGroup>
 
-  <DownloadsCard {online} />
+  <DownloadsCard {online} id="setting-downloads" />
 
-  <SettingGroup title="Backups">
+  <SettingGroup id="setting-backups" title="Backups">
     <BackupCard />
   </SettingGroup>
 </div>

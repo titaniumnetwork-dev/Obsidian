@@ -98,6 +98,7 @@ class StorageManager {
     closePrevention: false,
     customCSS: "",
     cards: "default",
+    libraryFavoritesFirst: false,
     overlay: "default",
     overlayShortcut: DEFAULT_OVERLAY_SHORTCUT,
     launch: "newTab",

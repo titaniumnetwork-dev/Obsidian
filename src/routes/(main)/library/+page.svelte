@@ -93,6 +93,18 @@
     ),
   );
 
+  const favoritesFirst = $derived(storage.settings.libraryFavoritesFirst);
+  const favoriteItems = $derived(
+    favoritesFirst
+      ? sortedLibrary.filter((item) => storage.favorites.includes(item.id))
+      : [],
+  );
+  const otherItems = $derived(
+    favoriteItems.length
+      ? sortedLibrary.filter((item) => !storage.favorites.includes(item.id))
+      : sortedLibrary,
+  );
+
   function pickRandom(e) {
     if (sortedLibrary.length === 0) return;
 
@@ -132,7 +144,7 @@
             ? setURLParam("search", e.target.value)
             : removeURLParam("search")}
         bind:value={searchQuery}
-        placeholder="Search"
+        placeholder="Search library"
       />
       {#if searchQuery.length > 0}
         <InputGroupAddon>
@@ -260,7 +272,14 @@
     </Card>
   {/if}
 {/if}
-<Cards data={sortedLibrary} />
+{#if favoriteItems.length}
+  <div class="mx-4 mb-4 py-4 rounded-xl border border-border bg-card">
+    <Cards data={favoriteItems} title="Favorites" />
+  </div>
+{/if}
+<div class={favoriteItems.length ? "px-[calc(1rem+1px)]" : ""}>
+  <Cards data={otherItems} />
+</div>
 {#if storage.library.length > 0 && sortedLibrary.length === 0}
   <NoResults
     description="Try checking for typos or adjusting your search terms. Can't find what you're looking for?"

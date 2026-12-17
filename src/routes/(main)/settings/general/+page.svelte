@@ -120,7 +120,7 @@
 
 <div class="flex flex-col gap-6">
   <SettingGroup title="Behavior">
-    <SettingRow layout="inline">
+    <SettingRow id="setting-library-mode" layout="inline">
       {#snippet title()}Library Mode{/snippet}
       {#snippet description()}Make the library page the home page{/snippet}
       <Switch
@@ -129,7 +129,7 @@
         onchange={(e) => storage.updateSetting("libraryMode", e.target.checked)}
       />
     </SettingRow>
-    <SettingRow layout="inline">
+    <SettingRow id="setting-keep-screen-awake" layout="inline">
       {#snippet title()}Keep Screen Awake{/snippet}
       {#snippet description()}
         Stop the screen from dimming or locking while Obsidian is open
@@ -140,7 +140,7 @@
         onchange={(e) => storage.updateSetting("keepAwake", e.target.checked)}
       />
     </SettingRow>
-    <SettingRow>
+    <SettingRow id="setting-launch-mode">
       {#snippet title()}Launch Mode{/snippet}
       {#snippet description()}
         <Obfuscate
@@ -156,7 +156,7 @@
   </SettingGroup>
 
   <SettingGroup title="Playing">
-    <SettingRow>
+    <SettingRow id="setting-aspect-ratio">
       {#snippet title()}Aspect Ratio{/snippet}
       {#snippet description()}
         <Obfuscate text="Change the size in which the game is rendered" />
@@ -167,7 +167,7 @@
         onchange={(value) => storage.updateSetting("aspect", value)}
       />
     </SettingRow>
-    <SettingRow layout="wide">
+    <SettingRow id="setting-game-controls" layout="wide">
       {#snippet title()}<Obfuscate text="Game Controls" />{/snippet}
       {#snippet description()}
         <Obfuscate text="Change the in game controls style" />
@@ -187,7 +187,7 @@
       </div>
     </SettingRow>
     {#if storage.settings.overlay === "overlay"}
-      <SettingRow>
+      <SettingRow id="setting-overlay-shortcut">
         {#snippet title()}Overlay Shortcut{/snippet}
         {#snippet description()}
           {#if bindingShortcut}
@@ -215,7 +215,7 @@
   </SettingGroup>
 
   {#if discordPresence.configured}
-    <SettingGroup title="Discord">
+    <SettingGroup id="setting-discord" title="Discord">
       <div
         data-offline={!online}
         class="p-4 flex flex-col md:flex-row gap-4 transition-opacity data-[offline=true]:opacity-50 data-[offline=true]:pointer-events-none"
@@ -337,6 +337,7 @@
   {#if isAdDomain()}
     <SettingGroup title="Support">
       <SettingRow
+        id="setting-show-ads"
         layout="inline"
         data-offline={!online}
         class="transition-opacity data-[offline=true]:opacity-50 data-[offline=true]:pointer-events-none"

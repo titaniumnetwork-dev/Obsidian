@@ -18,6 +18,7 @@
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
   import { ROUTES, canonicalPath, tagUrl } from "#lib/routes.js";
+  import { storage } from "#lib/storage.svelte.js";
   import { getTagId, tags } from "#lib/tags.js";
   import { removeURLParam, setURLParam } from "#lib/utils.js";
   import { page } from "$app/state";
@@ -37,6 +38,18 @@
         currentPath === "/store/tag/" + getTagId(tag),
     ) ?? null,
   );
+
+  const searchPlaceholder = $derived.by(() => {
+    if (currentTag) return `Search ${currentTag}`;
+    if (currentPath === "/store/flash") return "Search Flash";
+    if (currentPath === "/store/retro") return "Search retro";
+    if (currentPath === "/store/collections") return "Search collections";
+    if (currentPath.startsWith("/store/collection/")) {
+      const title = storage.collections[page.data.collection]?.title;
+      return title ? `Search ${title}` : "Search collection";
+    }
+    return "Search store";
+  });
 
   setContext("searchQuery", () => searchQuery);
 
@@ -65,7 +78,7 @@
             ? setURLParam("search", e.target.value)
             : removeURLParam("search")}
         bind:value={searchQuery}
-        placeholder="Search"
+        placeholder={searchPlaceholder}
       />
       {#if searchQuery.length > 0}
         <InputGroupAddon>

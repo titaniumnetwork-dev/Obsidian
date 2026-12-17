@@ -47,7 +47,7 @@
           ? setURLParam("search", e.target.value)
           : removeURLParam("search")}
       bind:value={searchQuery}
-      placeholder="Search"
+      placeholder="Search emulators"
     />
     {#if searchQuery.length > 0}
       <InputGroupAddon>

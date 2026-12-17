@@ -15,7 +15,7 @@
 <div
   data-layout={layout}
   class={twMerge(
-    "group/row p-4 flex flex-col gap-3 data-[layout=inline]:flex-row data-[layout=inline]:items-center data-[layout=inline]:justify-between data-[layout=inline]:gap-4 data-[layout=row]:md:flex-row data-[layout=row]:md:items-center data-[layout=row]:md:justify-between data-[layout=row]:md:gap-8 data-[layout=wide]:md:flex-row data-[layout=wide]:md:items-start data-[layout=wide]:md:justify-between data-[layout=wide]:md:gap-8",
+    "group/row p-4 flex flex-col gap-3 first:rounded-t-xl last:rounded-b-xl data-[flash=true]:animate-setting-flash data-[layout=inline]:flex-row data-[layout=inline]:items-center data-[layout=inline]:justify-between data-[layout=inline]:gap-4 data-[layout=row]:md:flex-row data-[layout=row]:md:items-center data-[layout=row]:md:justify-between data-[layout=row]:md:gap-8 data-[layout=wide]:md:flex-row data-[layout=wide]:md:items-start data-[layout=wide]:md:justify-between data-[layout=wide]:md:gap-8",
     className,
   )}
   {...restProps}

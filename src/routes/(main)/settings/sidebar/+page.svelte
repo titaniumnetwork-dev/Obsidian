@@ -27,7 +27,7 @@
 
 <div class="flex flex-col gap-6">
   <SettingGroup title="Layout">
-    <SettingRow layout="inline">
+    <SettingRow id="setting-collapsed" layout="inline">
       {#snippet title()}<Obfuscate text="Collapsed" />{/snippet}
       {#snippet description()}
         <Obfuscate text="Choose between the full sidebar or a compact layout" />
@@ -39,7 +39,7 @@
           storage.updateSetting("sidebarCollapsed", e.target.checked)}
       />
     </SettingRow>
-    <SettingRow>
+    <SettingRow id="setting-sidebar-sort">
       {#snippet title()}<Obfuscate text="Sort" />{/snippet}
       {#snippet description()}
         <Obfuscate text="Change the sort order of the items in the sidebar" />
@@ -54,7 +54,7 @@
   </SettingGroup>
   <SettingGroup title="Toolbar">
     {#each toolbarButtons as button (button.key)}
-      <SettingRow layout="inline">
+      <SettingRow id="setting-{button.key}" layout="inline">
         {#snippet title()}<Obfuscate text={button.title} />{/snippet}
         {#snippet description()}<Obfuscate
             text={button.description}
