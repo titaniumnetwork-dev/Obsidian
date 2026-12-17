@@ -81,6 +81,9 @@ class StorageManager {
   settings = $state({
     sidebarCollapsed: false,
     sidebarSort: "alphabetical",
+    sidebarCollapseButton: true,
+    sidebarSearchButton: true,
+    sidebarRandomButton: false,
     sortBy: "alphabetical",
     maskTitle: "",
     maskIcon: "",
@@ -94,6 +97,7 @@ class StorageManager {
     overlay: "default",
     launch: "newTab",
     libraryMode: false,
+    keepAwake: false,
     ads: true,
     discordPresence: true,
   });

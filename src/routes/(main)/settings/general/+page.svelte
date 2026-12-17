@@ -81,6 +81,17 @@
         onchange={(e) => storage.updateSetting("libraryMode", e.target.checked)}
       />
     </SettingRow>
+    <SettingRow layout="inline">
+      {#snippet title()}Keep Screen Awake{/snippet}
+      {#snippet description()}
+        Stop the screen from dimming or locking while Obsidian is open
+      {/snippet}
+      <Switch
+        aria-label="Keep Screen Awake"
+        checked={storage.settings.keepAwake}
+        onchange={(e) => storage.updateSetting("keepAwake", e.target.checked)}
+      />
+    </SettingRow>
     <SettingRow>
       {#snippet title()}Launch Mode{/snippet}
       {#snippet description()}

@@ -11,6 +11,7 @@
   import "#lib/konami.svelte.js";
   import { storage } from "#lib/storage.svelte";
   import "#lib/style/layout.css";
+  import { useWakeLock } from "#lib/wakeLock.svelte.js";
   import { onMount } from "svelte";
   import { Toaster } from "svelte-sonner";
 
@@ -25,6 +26,8 @@
   });
 
   $effect(watchActiveWindows);
+
+  useWakeLock(() => storage.settings.keepAwake);
 </script>
 
 <svelte:window onbeforeunload={handleBeforeUnload} onkeydown={handlePanicKey} />

@@ -22,6 +22,7 @@
   import "#lib/konami.svelte.js";
   import { storage } from "#lib/storage.svelte";
   import "#lib/style/layout.css";
+  import { useWakeLock } from "#lib/wakeLock.svelte.js";
   import { afterNavigate, beforeNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import { onMount, untrack } from "svelte";
@@ -169,6 +170,8 @@
   });
 
   $effect(watchActiveWindows);
+
+  useWakeLock(() => storage.settings.keepAwake);
 </script>
 
 <svelte:window onbeforeunload={handleBeforeUnload} onkeydown={handlePanicKey} />

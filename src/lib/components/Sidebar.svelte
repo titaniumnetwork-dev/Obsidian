@@ -1,9 +1,11 @@
 <script>
   import Logo from "#lib/assets/logo.svelte";
-  import { Sidebar } from "#lib/components/icons";
+  import { Dice5, Sidebar } from "#lib/components/icons";
   import { gameComparator } from "#lib/sorting.js";
   import { storage } from "#lib/storage.svelte.js";
-  import { afterNavigate } from "$app/navigation";
+  import { libraryItemUrl } from "#lib/routes.js";
+  import { afterNavigate, goto } from "$app/navigation";
+  import { page } from "$app/state";
   import { untrack } from "svelte";
   import SidebarGameSection from "./sidebar/SidebarGameSection.svelte";
   import SidebarNav from "./sidebar/SidebarNav.svelte";
@@ -53,6 +55,25 @@
     );
   }
 
+  let revealAtTop = false;
+
+  function openRandom(e) {
+    const choices = storage.library.filter(
+      (item) => libraryItemUrl(item.id) !== page.url.pathname,
+    );
+    if (choices.length === 0) return;
+
+    const icon = e.currentTarget.children[0];
+    revealAtTop = true;
+    icon.classList.add("animate-shake");
+    setTimeout(() => {
+      icon.classList.remove("animate-shake");
+      goto(
+        libraryItemUrl(choices[Math.floor(Math.random() * choices.length)].id),
+      );
+    }, 300);
+  }
+
   let sidebarScrollEl;
 
   let lastSort = untrack(() => storage.settings.sidebarSort);
@@ -64,10 +85,12 @@
   });
 
   afterNavigate(() => {
+    const block = revealAtTop ? "start" : "nearest";
+    revealAtTop = false;
     requestAnimationFrame(() => {
       sidebarScrollEl
         ?.querySelector('[data-current="true"]')
-        ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        ?.scrollIntoView({ block, behavior: "smooth" });
     });
   });
 
@@ -102,16 +125,32 @@
       <div
         class="flex gap-1 group-data-[collapsed=false]:items-center group-data-[collapsed=true]:flex-col"
       >
-        <SidebarSearch {online} currentlyPlaying={currentlyPlayingData} />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Toggle Sidebar"
-          onclick={toggleSidebar}
-          class="text-muted hover:text-foreground"
-        >
-          <Sidebar size="16" />
-        </Button>
+        {#if storage.settings.sidebarRandomButton}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Random"
+            disabled={storage.library.length === 0}
+            onclick={openRandom}
+            class="text-muted hover:not-disabled:text-foreground"
+          >
+            <Dice5 class="pointer-events-none" size="16" />
+          </Button>
+        {/if}
+        {#if storage.settings.sidebarSearchButton}
+          <SidebarSearch {online} currentlyPlaying={currentlyPlayingData} />
+        {/if}
+        {#if storage.settings.sidebarCollapseButton}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Toggle Sidebar"
+            onclick={toggleSidebar}
+            class="text-muted hover:text-foreground"
+          >
+            <Sidebar size="16" />
+          </Button>
+        {/if}
       </div>
     </div>
   </div>

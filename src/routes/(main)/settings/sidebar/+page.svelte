@@ -5,6 +5,24 @@
   import SettingRow from "#lib/components/ui/SettingRow.svelte";
   import Switch from "#lib/components/ui/Switch.svelte";
   import { storage } from "#lib/storage.svelte.js";
+
+  const toolbarButtons = [
+    {
+      key: "sidebarCollapseButton",
+      title: "Collapse Button",
+      description: "Show the button that collapses and expands the sidebar",
+    },
+    {
+      key: "sidebarSearchButton",
+      title: "Search Button",
+      description: "Show the button that searches your library and the store",
+    },
+    {
+      key: "sidebarRandomButton",
+      title: "Random Button",
+      description: "Show a button that opens a random title from your library",
+    },
+  ];
 </script>
 
 <div class="flex flex-col gap-6">
@@ -33,5 +51,20 @@
         onchange={(value) => storage.updateSetting("sidebarSort", value)}
       />
     </SettingRow>
+  </SettingGroup>
+  <SettingGroup title="Toolbar">
+    {#each toolbarButtons as button (button.key)}
+      <SettingRow layout="inline">
+        {#snippet title()}<Obfuscate text={button.title} />{/snippet}
+        {#snippet description()}<Obfuscate
+            text={button.description}
+          />{/snippet}
+        <Switch
+          aria-label={button.title}
+          checked={storage.settings[button.key]}
+          onchange={(e) => storage.updateSetting(button.key, e.target.checked)}
+        />
+      </SettingRow>
+    {/each}
   </SettingGroup>
 </div>
