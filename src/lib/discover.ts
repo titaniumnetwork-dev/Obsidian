@@ -101,23 +101,9 @@ export function resolveCollections(
 
 export function storeCollections(
   all: ResolvedCollection[],
-  pinned: string[],
-  installed: string[],
   limit = 8,
 ): ResolvedCollection[] {
-  const pinRank = (id: string) => {
-    const index = pinned.indexOf(id);
-    return index < 0 ? Infinity : index;
-  };
-  const owned = (collection: ResolvedCollection) =>
-    collection.items.some((item) => installed.includes(item.id)) ? 0 : 1;
   return all
     .filter((collection) => collection.items.length >= 3)
-    .sort(
-      (a, b) =>
-        pinRank(a.id) - pinRank(b.id) ||
-        owned(a) - owned(b) ||
-        b.items.length - a.items.length,
-    )
     .slice(0, limit);
 }

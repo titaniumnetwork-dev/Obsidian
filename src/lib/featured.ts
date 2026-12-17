@@ -27,5 +27,3 @@ export const featured = [
 ];
 
 export const popular: string[] = [];
-
-export const collections: string[] = [];

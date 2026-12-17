@@ -3,7 +3,7 @@
   import SectionHeader from "#lib/components/store/SectionHeader.svelte";
   import NoResults from "#lib/components/ui/NoResults.svelte";
   import { resolveCollections } from "#lib/discover.ts";
-  import { compareAlphabetical, filterAndRankGames } from "#lib/search.ts";
+  import { filterAndRankGames } from "#lib/search.ts";
   import { storage } from "#lib/storage.svelte.ts";
   import { getStoreSearch } from "#lib/storeSearch.ts";
 
@@ -20,7 +20,7 @@
   );
 
   let results = $derived(
-    filterAndRankGames(collections, searchQuery(), compareAlphabetical),
+    filterAndRankGames(collections, searchQuery(), () => 0),
   );
 </script>
 

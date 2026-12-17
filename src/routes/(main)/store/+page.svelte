@@ -39,12 +39,7 @@
     similarTo,
     storeCollections,
   } from "#lib/discover.ts";
-  import {
-    carousel,
-    collections as pinnedCollections,
-    featured,
-    popular,
-  } from "#lib/featured.ts";
+  import { carousel, featured, popular } from "#lib/featured.ts";
   import { storeItemUrl, tagUrl } from "#lib/routes.ts";
   import { filterAndRankGames } from "#lib/search.ts";
   import { gameComparator, STORE_SORT_OPTIONS } from "#lib/sorting.ts";
@@ -110,9 +105,7 @@
     resolveCollections(storage.collections, catalogById),
   );
 
-  let collections = $derived(
-    storeCollections(allCollections, pinnedCollections, storage.installed),
-  );
+  let collections = $derived(storeCollections(allCollections));
 
   const pickRandom = (e: MouseEvent & { currentTarget: HTMLElement }) => {
     if (storage.catalog.length === 0) return;

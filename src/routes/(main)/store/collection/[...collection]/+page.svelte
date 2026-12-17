@@ -16,6 +16,7 @@
         .map((itemId) => storage.catalog.find((item) => item.id === itemId))
         .filter(isDefined),
       searchQuery(),
+      () => 0,
     ),
   );
 </script>
