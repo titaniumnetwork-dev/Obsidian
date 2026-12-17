@@ -4,6 +4,7 @@
   import { gameComparator } from "#lib/sorting.js";
   import { storage } from "#lib/storage.svelte.js";
   import { libraryItemUrl } from "#lib/routes.js";
+  import { revealNextAtTop, takeRevealAtTop } from "#lib/sidebarReveal.js";
   import { afterNavigate, goto } from "$app/navigation";
   import { page } from "$app/state";
   import { untrack } from "svelte";
@@ -55,8 +56,6 @@
     );
   }
 
-  let revealAtTop = false;
-
   function openRandom(e) {
     const choices = storage.library.filter(
       (item) => libraryItemUrl(item.id) !== page.url.pathname,
@@ -64,7 +63,7 @@
     if (choices.length === 0) return;
 
     const icon = e.currentTarget.children[0];
-    revealAtTop = true;
+    revealNextAtTop();
     icon.classList.add("animate-shake");
     setTimeout(() => {
       icon.classList.remove("animate-shake");
@@ -85,8 +84,7 @@
   });
 
   afterNavigate(() => {
-    const block = revealAtTop ? "start" : "nearest";
-    revealAtTop = false;
+    const block = takeRevealAtTop() ? "start" : "nearest";
     requestAnimationFrame(() => {
       sidebarScrollEl
         ?.querySelector('[data-current="true"]')

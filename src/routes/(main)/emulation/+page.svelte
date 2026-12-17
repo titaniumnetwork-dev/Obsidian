@@ -1,18 +1,17 @@
 <script>
+  import NoResults from "#lib/components/ui/NoResults.svelte";
   import Head from "#lib/components/Head.svelte";
-  import { Search, SearchX, X } from "#lib/components/icons";
+  import { Search, X } from "#lib/components/icons";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
   import { companies, emulators } from "#lib/emulators";
-  import { openLink } from "#lib/links";
   import { emuItemUrl } from "#lib/routes.js";
   import { filterAndRankEmulators } from "#lib/search.js";
   import { removeURLParam, setURLParam } from "#lib/utils";
   import { page } from "$app/state";
-  import { SiDiscord } from "@icons-pack/svelte-simple-icons";
 
   let searchQuery = $state(page.data.search || "");
   let filterCompany = $state("");
@@ -114,23 +113,8 @@
   </div>
 </div>
 {#if filteredEmulators.length === 0}
-  <div
-    class="flex flex-col gap-4 h-full w-full justify-center items-center px-4 py-8"
-  >
-    <div class="flex flex-col gap-2 max-w-sm items-center">
-      <SearchX class="mb-2" size="32" />
-      <p class="text-base font-medium text-center">
-        <Obfuscate text="No results found" />
-      </p>
-      <p class="text-muted text-sm text-center text-balance">
-        <Obfuscate
-          text="Try checking for typos or adjusting your search terms. Join our Discord server to request an emulator."
-        />
-      </p>
-    </div>
-    <Button onclick={() => openLink("discord")}>
-      <SiDiscord title="" size="16" />
-      <span><Obfuscate text="Join Discord Server" /></span>
-    </Button>
-  </div>
+  <NoResults
+    description="Try checking for typos or adjusting your search terms. Join our Discord server to request an emulator."
+    discord
+  />
 {/if}

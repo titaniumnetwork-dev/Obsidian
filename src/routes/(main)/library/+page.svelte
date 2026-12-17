@@ -1,4 +1,5 @@
 <script>
+  import NoResults from "#lib/components/ui/NoResults.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import Head from "#lib/components/Head.svelte";
   import {
@@ -6,7 +7,6 @@
     Dice5,
     Ghost,
     Search,
-    SearchX,
     Store,
     Tag,
     X,
@@ -25,6 +25,7 @@
   import { gameComparator } from "#lib/sorting.js";
   import { storage } from "#lib/storage.svelte.js";
   import { getTagId, resolveTag } from "#lib/tags.js";
+  import { revealNextAtTop } from "#lib/sidebarReveal.js";
   import { removeURLParam, setURLParam } from "#lib/utils.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
@@ -98,6 +99,7 @@
     e.target.children[0].classList.add("animate-shake");
     setTimeout(() => {
       e.target.children[0].classList.remove("animate-shake");
+      revealNextAtTop();
       goto(
         libraryItemUrl(
           sortedLibrary[Math.floor(Math.random() * sortedLibrary.length)].id,
@@ -260,25 +262,16 @@
 {/if}
 <Cards data={sortedLibrary} />
 {#if storage.library.length > 0 && sortedLibrary.length === 0}
-  <div
-    class="flex flex-col gap-4 h-full w-full justify-center items-center px-4 py-8"
+  <NoResults
+    description="Try checking for typos or adjusting your search terms. Can't find what you're looking for?"
   >
-    <div class="flex flex-col gap-2 max-w-sm items-center">
-      <SearchX class="mb-2" size="32" />
-      <p class="text-base font-medium text-center">
-        <Obfuscate text="No results found" />
-      </p>
-      <p class="text-muted text-sm text-center text-balance">
-        <Obfuscate
-          text="Try checking for typos or adjusting your search terms. Can't find what you're looking for?"
-        />
-      </p>
-    </div>
-    <Button href={"/store?search=" + encodeURIComponent(searchQuery)}>
-      <Store size="16" />
-      <span><Obfuscate text="Search the Store" /></span>
-    </Button>
-  </div>
+    {#snippet action()}
+      <Button href={"/store?search=" + encodeURIComponent(searchQuery)}>
+        <Store size="16" />
+        <span><Obfuscate text="Search the Store" /></span>
+      </Button>
+    {/snippet}
+  </NoResults>
 {/if}
 {#if storage.library.length === 0}
   <div
