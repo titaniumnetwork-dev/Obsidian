@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, type MessageKey } from "#lib/i18n.svelte.ts";
   import { unlockTheme } from "#lib/unlockTheme.ts";
   import { Key, Moon, Sparkles, Sun } from "#lib/components/icons/index.ts";
   import ChoiceTile from "#lib/components/ui/ChoiceTile.svelte";
@@ -152,13 +153,29 @@
 
   const hiddenThemeCount = themes.filter((theme) => theme.hidden).length;
 
-  const roundings = ["Sharp", "Default", "Soft"];
+  const themeLabels: Record<string, MessageKey> = {
+    Automatic: "settings.appearance.themeAutomatic",
+    Dark: "settings.appearance.themeDark",
+    Light: "settings.appearance.themeLight",
+  };
 
-  const cardStyles = [
-    { value: "compact", label: "Compact" },
-    { value: "default", label: "Default" },
-    { value: "showcase", label: "Showcase" },
-  ];
+  function themeLabel(name: string) {
+    const key = themeLabels[name];
+    return key ? t(key) : name;
+  }
+
+  const roundings = ["Sharp", "Default", "Soft"];
+  const roundingLabels: Record<string, MessageKey> = {
+    Sharp: "settings.appearance.sharp",
+    Default: "common.default",
+    Soft: "settings.appearance.soft",
+  };
+
+  const cardStyles = $derived([
+    { value: "compact", label: t("common.compact") },
+    { value: "default", label: t("common.default") },
+    { value: "showcase", label: t("settings.appearance.showcase") },
+  ]);
 
   const visibleThemes = $derived(themes.filter((theme) => !theme.hidden));
   const unlockedThemes = $derived(
@@ -209,13 +226,13 @@
             </div>
           {/if}
         {/snippet}
-        {#snippet label()}{theme.name}{/snippet}
+        {#snippet label()}{themeLabel(theme.name)}{/snippet}
         {#snippet badge()}
           {#if theme.hidden}
             <Sparkles
               size="12"
               class="shrink-0 text-primary"
-              aria-label="Secret theme"
+              aria-label={t("settings.appearance.secretTheme")}
             />
           {/if}
         {/snippet}
@@ -249,16 +266,16 @@
 {/snippet}
 
 <div class="flex flex-col gap-6">
-  <SettingGroup title="Look">
+  <SettingGroup title={t("settings.appearance.look")}>
     <SettingRow id="setting-themes" layout="stacked">
       {#snippet title()}
         <span class="flex items-center gap-2">
-          Themes
+          {t("settings.appearance.themes")}
           {#if !storage.hiddenThemes.includes("Truffle")}
             <button
               onclick={() => unlockTheme("Truffle")}
               class="cursor-pointer"
-              aria-label="Secret Key"
+              aria-label={t("settings.appearance.secretKey")}
             >
               <Key class="text-muted" size="14" />
             </button>
@@ -266,14 +283,20 @@
         </span>
       {/snippet}
       {#snippet description()}
-        Change the look of Obsidian{#if unlockedThemes.length > 0}. You found
-          {unlockedThemes.length} of {hiddenThemeCount} secret themes.{/if}
+        {unlockedThemes.length > 0
+          ? t("settings.appearance.themesDescriptionFound", {
+              found: unlockedThemes.length,
+              total: hiddenThemeCount,
+            })
+          : t("settings.appearance.themesDescription")}
       {/snippet}
       {@render themeGrid([...visibleThemes, ...unlockedThemes])}
     </SettingRow>
     <SettingRow id="setting-rounding" layout="wide">
-      {#snippet title()}Rounding{/snippet}
-      {#snippet description()}Change the rounding of everything{/snippet}
+      {#snippet title()}{t("settings.appearance.rounding")}{/snippet}
+      {#snippet description()}{t(
+          "settings.appearance.roundingDescription",
+        )}{/snippet}
       <div class="grid grid-cols-3 gap-2 w-full md:w-96">
         {#each roundings as rounding (rounding)}
           <ChoiceTile
@@ -291,17 +314,19 @@
                 ></div>
               </div>
             {/snippet}
-            {#snippet label()}{rounding}{/snippet}
+            {#snippet label()}{t(roundingLabels[rounding])}{/snippet}
           </ChoiceTile>
         {/each}
       </div>
     </SettingRow>
   </SettingGroup>
 
-  <SettingGroup title="Library">
+  <SettingGroup title={t("common.library")}>
     <SettingRow id="setting-cards" layout="wide">
-      {#snippet title()}Cards{/snippet}
-      {#snippet description()}Change the card style to your liking{/snippet}
+      {#snippet title()}{t("settings.appearance.cards")}{/snippet}
+      {#snippet description()}{t(
+          "settings.appearance.cardsDescription",
+        )}{/snippet}
       <div class="grid grid-cols-3 gap-2 w-full md:w-96">
         {#each cardStyles as style (style.value)}
           <ChoiceTile
@@ -315,12 +340,12 @@
       </div>
     </SettingRow>
     <SettingRow id="setting-favorites-on-top" layout="inline">
-      {#snippet title()}Favorites on Top{/snippet}
+      {#snippet title()}{t("settings.appearance.favoritesOnTop")}{/snippet}
       {#snippet description()}
-        Show your favorites in their own section at the top of the library
+        {t("settings.appearance.favoritesOnTopDescription")}
       {/snippet}
       <Switch
-        aria-label="Favorites on Top"
+        aria-label={t("settings.appearance.favoritesOnTop")}
         checked={storage.settings.libraryFavoritesFirst}
         onchange={(e) =>
           storage.updateSetting(
@@ -331,10 +356,12 @@
     </SettingRow>
   </SettingGroup>
 
-  <SettingGroup title="Advanced">
+  <SettingGroup title={t("settings.appearance.advanced")}>
     <SettingRow id="setting-custom-css" layout="stacked">
-      {#snippet title()}Custom CSS{/snippet}
-      {#snippet description()}Ultimate customizability{/snippet}
+      {#snippet title()}{t("settings.appearance.customCss")}{/snippet}
+      {#snippet description()}{t(
+          "settings.appearance.customCssDescription",
+        )}{/snippet}
       <div
         class="editor-container w-full min-w-0 min-h-64 rounded-lg overflow-hidden border border-border bg-card"
       >

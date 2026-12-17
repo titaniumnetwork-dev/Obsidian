@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { ChevronRight } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
@@ -12,9 +13,9 @@
 
 {#if collections.length > 0}
   <section class="flex flex-col gap-3">
-    <SectionHeader title="Collections">
+    <SectionHeader title={t("common.collections")}>
       <Button variant="link" size="sm" href="/store/collections">
-        <span><Obfuscate text="See all collections" /></span>
+        <span><Obfuscate text={t("store.seeAllCollections")} /></span>
         <ChevronRight size="16" />
       </Button>
     </SectionHeader>

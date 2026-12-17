@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { unlockTheme } from "#lib/unlockTheme.ts";
   import { onMount } from "svelte";
 
@@ -430,7 +431,7 @@
   <canvas
     bind:this={canvas}
     class="block w-full touch-none cursor-pointer"
-    aria-label="Snail runner. Press space or tap to jump."
+    aria-label={t("errors.snailRunnerPressSpaceOr")}
     onpointerdown={(e) => {
       e.preventDefault();
       press();
@@ -443,7 +444,7 @@
     class="pointer-events-none absolute top-1 right-2 flex gap-4 text-sm tabular-nums"
   >
     {#if best > 0}
-      <span>Best {best}</span>
+      <span>{t("errorGame.best", { score: best })}</span>
     {/if}
     {#if phase !== "idle"}
       <span
@@ -463,13 +464,22 @@
     >
       {#if phase === "over"}
         <p class="font-medium">
-          {newBest ? `New best: ${score}` : `Score: ${score}`}
+          {newBest
+            ? t("errorGame.newBest", { score })
+            : t("errorGame.score", { score })}
         </p>
       {/if}
       <p class="text-muted">
-        <span class="hidden sm:inline">Press space or tap to</span>
-        <span class="sm:hidden">Tap to</span>
-        {phase === "over" ? "try again" : "start"}
+        <span class="hidden sm:inline">
+          {phase === "over"
+            ? t("errorGame.pressToRetry")
+            : t("errorGame.pressToStart")}
+        </span>
+        <span class="sm:hidden">
+          {phase === "over"
+            ? t("errorGame.tapToRetry")
+            : t("errorGame.tapToStart")}
+        </span>
       </p>
     </div>
   {/if}

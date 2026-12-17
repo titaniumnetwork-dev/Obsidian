@@ -2,6 +2,7 @@
   import Button from "#lib/components/ui/Button.svelte";
   import Head from "#lib/components/Head.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
+  import { t } from "#lib/i18n.svelte.ts";
   import { settingsTabs } from "#lib/settingsTabs.ts";
   import { page } from "$app/state";
 
@@ -12,7 +13,11 @@
   );
 </script>
 
-<Head title={activeTab ? activeTab.name + " Settings" : "Settings"} />
+<Head
+  title={activeTab
+    ? t("settings.pageTitle", { name: t(activeTab.name) })
+    : t("nav.settings")}
+/>
 
 <div
   data-settings-tabs
@@ -28,7 +33,7 @@
       class="shrink-0"
     >
       <tab.icon size="16" active={isActive} />
-      <span><Obfuscate text={tab.name} /></span>
+      <span><Obfuscate text={t(tab.name)} /></span>
     </Button>
   {/each}
 </div>
@@ -36,7 +41,7 @@
 <main class="flex flex-col gap-6 px-4 pb-4 pt-2 md:p-6 w-full">
   {#if activeTab}
     <h1 class="hidden md:block text-2xl font-semibold">
-      <Obfuscate text={activeTab.name} />
+      <Obfuscate text={t(activeTab.name)} />
     </h1>
   {/if}
   {@render children()}

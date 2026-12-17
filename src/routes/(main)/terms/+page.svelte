@@ -1,129 +1,116 @@
 <script lang="ts">
+  import { i18n, t } from "#lib/i18n.svelte.ts";
   import Head from "#lib/components/Head.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import { getLink, openLink } from "#lib/links.ts";
 
-  let updated = new Date(1788130714213);
+  let updated = new Date(1797508800000);
 </script>
 
-<Head title="Obsidian" />
+<Head title={t("legal.terms.p1")} />
 
 <div class="p-4 flex flex-col gap-4 text-sm">
   <div class="flex flex-col gap-1">
     <h1 class="text-2xl font-semibold">
-      <Obfuscate text="Terms of Service" />
+      <Obfuscate text={t("legal.terms.p1")} />
     </h1>
     <p class="text-muted">
       <Obfuscate
-        text={`Last updated on ${updated.toLocaleDateString("en-US", {
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-        })}`}
+        text={t("legal.lastUpdated", {
+          date: updated.toLocaleDateString(i18n.locale, {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          }),
+        })}
       />
     </p>
   </div>
   <p>
-    <Obfuscate
-      text="Welcome to Obsidian. By accessing or using our website and playing games, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use our site."
-    />
+    <Obfuscate text={t("legal.terms.p2")} />
   </p>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="1. Local Use" />
+    <Obfuscate text={t("legal.terms.p3")} />
   </h2>
   <p>
-    <Obfuscate
-      text="Obsidian is designed to run primarily in your browser with local device storage for preferences and saved game data."
-    />
+    <Obfuscate text={t("legal.terms.p4")} />
   </p>
   <ul class="list-disc pl-6 flex flex-col gap-2">
     <li>
-      <p class="font-medium"><Obfuscate text="Data Responsibility:" /></p>
-      <Obfuscate
-        text="You are responsible for the browser data stored on your device, including local settings and save data."
-      />
+      <p class="font-medium"><Obfuscate text={t("legal.terms.p5")} /></p>
+      <Obfuscate text={t("legal.terms.p6")} />
     </li>
     <li>
-      <p class="font-medium"><Obfuscate text="Prohibited Actions:" /></p>
-      <Obfuscate
-        text="You may not use the site to violate laws, abuse platform security, or interfere with other users' experience."
-      />
+      <p class="font-medium"><Obfuscate text={t("legal.terms.p7")} /></p>
+      <Obfuscate text={t("legal.terms.p8")} />
     </li>
   </ul>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="2. Use of the Site and Conduct" />
+    <Obfuscate text={t("legal.terms.p9")} />
   </h2>
   <p>
-    <Obfuscate
-      text="You agree to use the site only for lawful purposes. Prohibited behavior includes, but is not limited to:"
-    />
+    <Obfuscate text={t("legal.terms.p10")} />
   </p>
   <ul class="list-disc pl-6 flex flex-col gap-2">
     <li>
-      <Obfuscate
-        text="Attempting to bypass site security or access unauthorized areas."
-      />
+      <Obfuscate text={t("legal.terms.p11")} />
     </li>
     <li>
-      <Obfuscate
-        text="Using automated systems (bots, scrapers) to access the site."
-      />
+      <Obfuscate text={t("legal.terms.p12")} />
     </li>
     <li>
-      <Obfuscate
-        text="Harassing or interfering with other users' enjoyment of the site."
-      />
+      <Obfuscate text={t("legal.terms.p13")} />
     </li>
     <li>
-      <Obfuscate
-        text="Exploiting bugs or vulnerabilities to gain an unfair advantage in games."
-      />
+      <Obfuscate text={t("legal.terms.p14")} />
     </li>
   </ul>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="3. Intellectual Property" />
+    <Obfuscate text={t("legal.terms.p15")} />
   </h2>
   <p>
-    <Obfuscate
-      text="The games, software, and assets on this site are the property of their respective owners. Obsidian does not claim ownership over third-party games or characters. Your use of the site does not grant you any ownership rights."
-    />
+    <Obfuscate text={t("legal.terms.p16")} />
   </p>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="4. Access and Availability" />
+    <Obfuscate text={t("legal.terms.p17")} />
   </h2>
   <p>
-    <Obfuscate
-      text="We reserve the right to restrict or terminate access to the site at our sole discretion, without notice, for any reason, including breach of these Terms of Service."
-    />
+    <Obfuscate text={t("legal.terms.p18")} />
   </p>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="5. Disclaimer of Warranties" />
+    <Obfuscate text={t("legal.terms.p19")} />
   </h2>
   <p>
-    <Obfuscate
-      text={`Obsidian is provided "as is". We make no warranties regarding the availability of the site, the accuracy of game data, or the safety of synced storage. We are not responsible for any loss of data, including game saves or progress.`}
-    />
+    <Obfuscate text={t("legal.terms.p20")} />
   </p>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="6. Limitation of Liability" />
+    <Obfuscate text={t("legal.terms.p21")} />
   </h2>
   <p>
-    <Obfuscate
-      text="In no event shall Obsidian or its operators be liable for any damages arising out of your use or inability to use the site."
-    />
+    <Obfuscate text={t("legal.terms.p22")} />
   </p>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="7. Contact Us" />
+    <Obfuscate text={t("legal.terms.p23")} />
   </h2>
   <p>
-    <Obfuscate
-      text="If you have any questions, concerns, or requests regarding these Terms of Service, please contact us at "
-    /><button
+    <Obfuscate text={t("legal.terms.p24")} />
+  </p>
+  <h2 class="text-base font-semibold pt-2">
+    <Obfuscate text={t("legal.terms.p25")} />
+  </h2>
+  <p>
+    <Obfuscate text={t("legal.terms.p26")} />
+  </p>
+  <h2 class="text-base font-semibold pt-2">
+    <Obfuscate text={t("legal.terms.p27")} />
+  </h2>
+  <p>
+    <Obfuscate text={t("legal.terms.p28")} /><button
       type="button"
       class="hover:underline cursor-pointer"
       onclick={() => openLink("email")}
     >
       <Obfuscate text={getLink("email")} />
-    </button>.
+    </button><Obfuscate text="." />
   </p>
 </div>

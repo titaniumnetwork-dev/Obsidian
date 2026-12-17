@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import Button from "#lib/components/ui/Button.svelte";
   import Logo from "#lib/assets/logo.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -57,16 +58,16 @@
         class="text-muted hover:text-foreground hover:underline cursor-pointer"
         onclick={() => openLink("email")}
       >
-        <Obfuscate text="Contact" />
+        <Obfuscate text={t("footer.contact")} />
       </button>
       <a class="text-muted hover:text-foreground hover:underline" href="/terms">
-        Terms of Service
+        {t("footer.terms")}
       </a>
       <a
         class="text-muted hover:text-foreground hover:underline"
         href="/privacy"
       >
-        Privacy Policy
+        {t("footer.privacy")}
       </a>
       <a class="text-muted hover:text-foreground hover:underline" href="/dmca">
         DMCA

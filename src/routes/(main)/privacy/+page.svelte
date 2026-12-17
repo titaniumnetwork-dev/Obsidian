@@ -1,125 +1,124 @@
 <script lang="ts">
+  import { i18n, t } from "#lib/i18n.svelte.ts";
   import Head from "#lib/components/Head.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import { getLink, openLink } from "#lib/links.ts";
 
-  let updated = new Date(1788130714213);
+  let updated = new Date(1797508800000);
 </script>
 
-<Head title="Obsidian" />
+<Head title={t("legal.privacy.p1")} />
 
 <div class="p-4 flex flex-col gap-4 text-sm">
   <div class="flex flex-col gap-1">
-    <h1 class="text-2xl font-semibold"><Obfuscate text="Privacy Policy" /></h1>
+    <h1 class="text-2xl font-semibold">
+      <Obfuscate text={t("legal.privacy.p1")} />
+    </h1>
     <p class="text-muted">
       <Obfuscate
-        text={`Last updated on ${updated.toLocaleDateString("en-US", {
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-        })}`}
+        text={t("legal.lastUpdated", {
+          date: updated.toLocaleDateString(i18n.locale, {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          }),
+        })}
       />
     </p>
   </div>
   <p>
-    <Obfuscate
-      text="Welcome to Obsidian. We respect your privacy and are committed to protecting it. This Privacy Policy explains how we handle information when you visit our website and use our services while playing games locally in your browser."
-    />
+    <Obfuscate text={t("legal.privacy.p2")} />
   </p>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="1. Information We Collect" />
+    <Obfuscate text={t("legal.privacy.p3")} />
   </h2>
   <p>
-    <Obfuscate
-      text="We collect information to provide a better experience and to keep your preferences and local game data available when you use the site."
-    />
+    <Obfuscate text={t("legal.privacy.p4")} />
   </p>
   <ul class="list-disc pl-6 flex flex-col gap-2">
     <li>
       <p class="font-medium">
-        <Obfuscate text="Local Settings and Game Data:" />
+        <Obfuscate text={t("legal.privacy.p5")} />
       </p>
-      <Obfuscate
-        text="We store browser-local preferences such as themes, favorites, keybinds, and game save metadata in your browser so the site can function smoothly without requiring an account."
-      />
+      <Obfuscate text={t("legal.privacy.p6")} />
     </li>
     <li>
-      <p class="font-medium"><Obfuscate text="Log Data:" /></p>
-      <Obfuscate
-        text="Like most websites, our servers automatically record basic information that your browser sends. This may include your IP address, browser type, device type, and the pages you visit."
-      />
+      <p class="font-medium"><Obfuscate text={t("legal.privacy.p7")} /></p>
+      <Obfuscate text={t("legal.privacy.p8")} />
     </li>
     <li>
-      <p class="font-medium"><Obfuscate text="Third-Party Content:" /></p>
-      <Obfuscate
-        text="Our website hosts various third-party games and emulators. These third parties may use their own cookies or tracking scripts. We do not control these third-party trackers."
-      />
+      <p class="font-medium"><Obfuscate text={t("legal.privacy.p9")} /></p>
+      <Obfuscate text={t("legal.privacy.p10")} />
+    </li>
+    <li>
+      <p class="font-medium"><Obfuscate text={t("legal.privacy.p11")} /></p>
+      <Obfuscate text={t("legal.privacy.p12")} />
+    </li>
+    <li>
+      <p class="font-medium"><Obfuscate text={t("legal.privacy.p13")} /></p>
+      <Obfuscate text={t("legal.privacy.p14")} />
     </li>
   </ul>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="2. Cookies and Local Storage" />
+    <Obfuscate text={t("legal.privacy.p15")} />
   </h2>
   <p>
-    <Obfuscate
-      text="We use browser storage and cookies to remember your preferences on this device."
-    />
+    <Obfuscate text={t("legal.privacy.p16")} />
   </p>
   <ul class="list-disc pl-6 flex flex-col gap-2">
     <li>
-      <p class="font-medium"><Obfuscate text="Local Storage:" /></p>
-      <Obfuscate
-        text="We save your settings and game-related state in local browser storage so your customizations remain available without an account."
-      />
+      <p class="font-medium"><Obfuscate text={t("legal.privacy.p17")} /></p>
+      <Obfuscate text={t("legal.privacy.p18")} />
     </li>
     <li>
-      <p class="font-medium"><Obfuscate text="Third-Party Content:" /></p>
-      <Obfuscate
-        text="Our website hosts various third-party games and emulators. These third parties may use their own cookies or tracking scripts. We do not control these third-party trackers."
-      />
+      <p class="font-medium"><Obfuscate text={t("legal.privacy.p19")} /></p>
+      <Obfuscate text={t("legal.privacy.p20")} />
+    </li>
+    <li>
+      <p class="font-medium"><Obfuscate text={t("legal.privacy.p21")} /></p>
+      <Obfuscate text={t("legal.privacy.p22")} />
     </li>
   </ul>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="3. Children's Privacy" />
+    <Obfuscate text={t("legal.privacy.p23")} />
   </h2>
   <p>
-    <Obfuscate
-      text="Obsidian is designed to be accessible to users of all ages. We do not knowingly collect personal information from children under the age of 13 without parental consent. If you believe a child under 13 has provided us with personal information, please contact us immediately so we can take appropriate action."
-    />
+    <Obfuscate text={t("legal.privacy.p24")} />
   </p>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="4. How to Manage Your Data" />
+    <Obfuscate text={t("legal.privacy.p25")} />
   </h2>
-  <p><Obfuscate text="You have control over your information:" /></p>
+  <p><Obfuscate text={t("legal.privacy.p26")} /></p>
   <ul class="list-disc pl-6 flex flex-col gap-2">
     <li>
-      <p class="font-medium"><Obfuscate text="Managing Local Data:" /></p>
-      <Obfuscate
-        text="You can clear your browser storage to remove saved preferences and local game data."
-      />
+      <p class="font-medium"><Obfuscate text={t("legal.privacy.p27")} /></p>
+      <Obfuscate text={t("legal.privacy.p28")} />
     </li>
     <li>
-      <p class="font-medium"><Obfuscate text="Contact:" /></p>
-      <Obfuscate
-        text="If you have questions about local data or privacy, contact us using the address below."
-      />
+      <p class="font-medium"><Obfuscate text={t("legal.privacy.p29")} /></p>
+      <Obfuscate text={t("legal.privacy.p30")} />
+    </li>
+    <li>
+      <p class="font-medium"><Obfuscate text={t("legal.privacy.p31")} /></p>
+      <Obfuscate text={t("legal.privacy.p32")} />
+    </li>
+    <li>
+      <p class="font-medium"><Obfuscate text={t("legal.privacy.p33")} /></p>
+      <Obfuscate text={t("legal.privacy.p34")} />
     </li>
   </ul>
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="5. Changes to This Policy" />
+    <Obfuscate text={t("legal.privacy.p35")} />
   </h2>
   <p>
-    <Obfuscate
-      text="We may update this Privacy Policy from time to time. Any changes will be reflected on this page with an updated date at the top."
-    />
+    <Obfuscate text={t("legal.privacy.p36")} />
   </p>
 
   <h2 class="text-base font-semibold pt-2">
-    <Obfuscate text="6. Contact Us" />
+    <Obfuscate text={t("legal.privacy.p37")} />
   </h2>
   <p>
-    <Obfuscate
-      text="If you have any questions, concerns, or requests regarding this Privacy Policy, please contact us at "
-    /><button
+    <Obfuscate text={t("legal.privacy.p38")} /><button
       type="button"
       class="hover:underline cursor-pointer"
       onclick={() => openLink("email")}

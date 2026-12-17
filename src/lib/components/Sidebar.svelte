@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import Logo from "#lib/assets/logo.svelte";
   import { Dice5, Sidebar } from "#lib/components/icons/index.ts";
   import { isDefined } from "#lib/guards.ts";
@@ -120,7 +121,7 @@
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Home Logo"
+          aria-label={t("sidebar.homeLogo")}
           href={storage.settings.libraryMode ? "/library" : "/"}
           onpointerdown={() =>
             sidebarScrollEl?.scrollTo({ top: 0, behavior: "smooth" })}
@@ -138,7 +139,7 @@
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Random"
+            aria-label={t("sidebar.random")}
             disabled={storage.library.length === 0}
             onclick={openRandom}
             class="text-muted hover:not-disabled:text-foreground"
@@ -155,7 +156,7 @@
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Toggle Sidebar"
+            aria-label={t("sidebar.toggleSidebar")}
             onclick={toggleSidebar}
             class="text-muted hover:text-foreground"
           >
@@ -174,11 +175,11 @@
       <SidebarNav />
     </div>
     <SidebarGameSection
-      title="Currently Playing"
+      title={t("sidebar.currentlyPlaying")}
       items={currentlyPlayingData}
       running
     />
-    <SidebarGameSection title="Favorites" items={favoritesData} />
-    <SidebarGameSection title="Library" items={filteredLibrary} />
+    <SidebarGameSection title={t("sidebar.favorites")} items={favoritesData} />
+    <SidebarGameSection title={t("common.library")} items={filteredLibrary} />
   </div>
 </div>

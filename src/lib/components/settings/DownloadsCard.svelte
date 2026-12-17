@@ -37,6 +37,7 @@
 </script>
 
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { artFallback } from "#lib/art.ts";
   import {
     Download,
@@ -136,11 +137,14 @@
   }
 
   function getProgressLabel(active: DownloadTask) {
-    if (active.status === "preparing") return "Preparing...";
-    if (active.downloadingRuntime) return "Downloading runtime...";
+    if (active.status === "preparing") return t("downloads.preparing");
+    if (active.downloadingRuntime) return t("downloads.downloadingRuntime");
     const pct = progressPercent(active);
     return active.totalBytes > 0
-      ? `${pct}% of ${formatBytes(active.totalBytes)}`
+      ? t("downloads.progressOf", {
+          percent: pct,
+          size: formatBytes(active.totalBytes),
+        })
       : `${pct}%`;
   }
 
@@ -196,15 +200,15 @@
         onclick={() => gameDownload.downloadGame(game, downloadedKey)}
       >
         <RotateCw size="14" />
-        <span>Update</span>
+        <span>{t("game.update")}</span>
       </Button>
     {/if}
     <Button
       variant="outline"
       size="icon-sm"
       onclick={() => gameDownload.removeDownload(id, downloadedKey)}
-      title="Remove download"
-      aria-label="Remove download"
+      title={t("downloads.removeDownload")}
+      aria-label={t("downloads.removeDownload")}
     >
       <Trash size="14" />
     </Button>
@@ -268,8 +272,8 @@
       size="icon-sm"
       disabled={item.active.canceling}
       onclick={() => gameDownload.cancelDownload(id, item.versionKey)}
-      title="Cancel download"
-      aria-label="Cancel download"
+      title={t("downloads.cancelDownload")}
+      aria-label={t("downloads.cancelDownload")}
     >
       <X size="14" />
     </Button>
@@ -281,22 +285,22 @@
 {#snippet removeAll()}
   {#if groups.length > 0}
     <ConfirmDialog
-      title="Remove all downloads?"
-      description="Removes all offline games from your browser. Your library and saves stay intact."
-      confirmLabel="Remove all"
+      title={t("downloads.removeAllDownloads")}
+      description={t("downloads.removesAllOfflineGamesFrom")}
+      confirmLabel={t("downloads.removeAll")}
       onconfirm={clearAllDownloads}
     >
       {#snippet trigger()}
         <Button variant="outline" size="sm" disabled={clearingDownloads}>
           <Trash size="14" />
-          <span>Remove all</span>
+          <span>{t("downloads.removeAll")}</span>
         </Button>
       {/snippet}
     </ConfirmDialog>
   {/if}
 {/snippet}
 
-<SettingGroup {id} title="Downloads" action={removeAll}>
+<SettingGroup {id} title={t("common.downloads")} action={removeAll}>
   {#each groups as { id, game, items, totalSize } (id)}
     {#if items.length === 1}
       <div class="px-4 py-3 flex items-center gap-3">
@@ -316,8 +320,9 @@
             <p class="text-xs text-muted tabular-nums">
               {[
                 totalSize > 0 && formatBytes(totalSize),
-                `${items.length} versions`,
-                downloading > 0 && `${downloading} downloading`,
+                t("downloads.versionCount", { count: items.length }),
+                downloading > 0 &&
+                  t("downloads.downloadingCount", { count: downloading }),
               ]
                 .filter(Boolean)
                 .join(" - ")}
@@ -327,8 +332,8 @@
             variant="outline"
             size="icon-sm"
             onclick={() => gameDownload.removeDownload(id)}
-            title="Remove all versions"
-            aria-label="Remove all versions"
+            title={t("downloads.removeAllVersions")}
+            aria-label={t("downloads.removeAllVersions")}
           >
             <Trash size="14" />
           </Button>
@@ -353,9 +358,7 @@
     <div class="p-4 flex items-center gap-3 text-muted">
       <Download size="16" class="shrink-0" />
       <p>
-        <Obfuscate
-          text="Download a game from its page to play it offline. It will show up here."
-        />
+        <Obfuscate text={t("downloads.downloadAGameFromIts")} />
       </p>
     </div>
   {/if}

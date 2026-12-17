@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import { tagUrl } from "#lib/routes.ts";
   import SectionHeader from "./SectionHeader.svelte";
@@ -27,12 +28,12 @@
 </script>
 
 <section class="flex flex-col gap-3">
-  <SectionHeader title="Browse by genre" />
+  <SectionHeader title={t("store.browseByGenre")} />
   <div
     class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3 px-4"
   >
     {#each available as genre (genre.tag)}
-      {@const count = counts.get(genre.tag)}
+      {@const count = counts.get(genre.tag) ?? 0}
       <a
         href={tagUrl(genre.tag)}
         class="group/genre flex flex-col items-center justify-center gap-1.5 px-2 py-4 sm:py-5 rounded-xl border border-border bg-card hover:bg-secondary transition-colors text-center"
@@ -45,7 +46,7 @@
           <Obfuscate text={genre.title} />
         </span>
         <span class="text-xs text-muted">
-          <Obfuscate text={count + (count === 1 ? " title" : " titles")} />
+          <Obfuscate text={t("store.titleCount", { count })} />
         </span>
       </a>
     {/each}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import CollectionCard from "#lib/components/store/CollectionCard.svelte";
   import SectionHeader from "#lib/components/store/SectionHeader.svelte";
   import NoResults from "#lib/components/ui/NoResults.svelte";
@@ -26,7 +27,7 @@
 
 {#if results.length > 0}
   <section class="flex flex-col gap-3">
-    <SectionHeader title="Collections" />
+    <SectionHeader title={t("common.collections")} />
     <div
       class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 px-4 pb-4"
     >
@@ -36,8 +37,5 @@
     </div>
   </section>
 {:else if collections.length > 0}
-  <NoResults
-    description="Try checking for typos or adjusting your search terms. Join our Discord server to suggest a collection."
-    discord
-  />
+  <NoResults description={t("store.tryCheckingForTyposOr2")} discord />
 {/if}

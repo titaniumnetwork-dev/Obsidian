@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import NoResults from "#lib/components/ui/NoResults.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -137,15 +138,15 @@
     value: GameType | "all";
     param: string | null;
     label: string;
-  }[] = [
-    { value: "all", param: null, label: "All" },
+  }[] = $derived([
+    { value: "all", param: null, label: t("library.all") },
     { value: "HTML", param: "0", label: "HTML" },
-    { value: "Flash", param: "1", label: "Flash" },
-    { value: "Emulation", param: "2", label: "Emulation" },
-  ];
+    { value: "Flash", param: "1", label: t("common.flash") },
+    { value: "Emulation", param: "2", label: t("common.emulation") },
+  ]);
 </script>
 
-<Head title="Library" />
+<Head title={t("common.library")} />
 
 <div
   class="flex flex-col lg:flex-row lg:items-center gap-2 p-4 lg:justify-between bg-background sticky top-0 z-10 max-md:-mt-safe-top max-md:pt-[calc(1rem+var(--spacing-safe-top))] max-md:-top-safe-top"
@@ -161,7 +162,7 @@
             ? setURLParam("search", e.currentTarget.value)
             : removeURLParam("search")}
         bind:value={searchQuery}
-        placeholder="Search library"
+        placeholder={t("library.searchLibrary")}
       />
       {#if searchQuery.length > 0}
         <InputGroupAddon>
@@ -178,7 +179,9 @@
       {#snippet trigger()}
         <Tag size="16" class="shrink-0" />
         {#if tagFilter.length === 0}
-          <span class="hidden sm:inline"><Obfuscate text="Select Tags" /></span>
+          <span class="hidden sm:inline">
+            <Obfuscate text={t("library.selectTags")} />
+          </span>
         {:else if !allTagsSelected}
           <span class="max-w-20 sm:max-w-none truncate">
             <Obfuscate
@@ -205,7 +208,7 @@
             removeURLParam("tags");
           }}
         >
-          <Obfuscate text="All Tags" />
+          <Obfuscate text={t("library.allTags")} />
         </Checkbox>
         {#each storage.tags as tag (tag)}
           <Checkbox
@@ -227,7 +230,7 @@
         variant="outline"
         size="icon"
         onclick={(e) => pickRandom(e)}
-        aria-label="Random"
+        aria-label={t("library.random")}
         class="shrink-0"
       >
         <Dice5 class="pointer-events-none" size="16" />
@@ -261,11 +264,9 @@
   {#if !storage.libraryModeDismissed}
     <Card class="flex-col sm:flex-row sm:items-center mx-4 mb-4" size="sm">
       <div class="flex flex-col gap-1 min-w-0">
-        <p class="font-medium"><Obfuscate text="Library Mode" /></p>
+        <p class="font-medium"><Obfuscate text={t("library.libraryMode")} /></p>
         <p class="text-sm text-muted">
-          <Obfuscate
-            text="Hide the home page and jump straight into your games! Turn off anytime in settings."
-          />
+          <Obfuscate text={t("library.hideTheHomePageAnd")} />
         </p>
       </div>
       <div class="flex gap-2 w-full sm:w-auto sm:ml-auto shrink-0">
@@ -276,14 +277,14 @@
               storage.setLibraryModeDismissed(true));
           }}
         >
-          <span><Obfuscate text="Enable" /></span>
+          <span><Obfuscate text={t("common.enable")} /></span>
         </Button>
         <Button
           variant="outline"
           class="bg-secondary flex-1 sm:flex-initial justify-center"
           onclick={() => storage.setLibraryModeDismissed(true)}
         >
-          <span><Obfuscate text="Dismiss" /></span>
+          <span><Obfuscate text={t("common.dismiss")} /></span>
         </Button>
       </div>
     </Card>
@@ -291,20 +292,18 @@
 {/if}
 {#if favoriteItems.length}
   <div class="mx-4 mb-4 py-4 rounded-xl border border-border bg-card">
-    <Cards data={favoriteItems} title="Favorites" />
+    <Cards data={favoriteItems} title={t("library.favorites")} />
   </div>
 {/if}
 <div class={favoriteItems.length ? "px-[calc(1rem+1px)]" : ""}>
   <Cards data={otherItems} />
 </div>
 {#if storage.library.length > 0 && sortedLibrary.length === 0}
-  <NoResults
-    description="Try checking for typos or adjusting your search terms. Can't find what you're looking for?"
-  >
+  <NoResults description={t("library.tryCheckingForTyposOr")}>
     {#snippet action()}
       <Button href={"/store?search=" + encodeURIComponent(searchQuery)}>
         <Store size="16" />
-        <span><Obfuscate text="Search the Store" /></span>
+        <span><Obfuscate text={t("library.searchTheStore")} /></span>
       </Button>
     {/snippet}
   </NoResults>
@@ -316,17 +315,15 @@
     <div class="flex flex-col gap-2 max-w-sm items-center">
       <Ghost class="mb-2" size="32" />
       <p class="text-base font-medium text-center">
-        <Obfuscate text="Nothing in your library" />
+        <Obfuscate text={t("library.nothingInYourLibrary")} />
       </p>
       <p class="text-muted text-sm text-center text-balance">
-        <Obfuscate
-          text="It looks a little quiet here. Browse the store to discover your next favorite game and start building your collection."
-        />
+        <Obfuscate text={t("library.itLooksALittleQuiet")} />
       </p>
     </div>
     <Button href="/store">
       <Store size="16" />
-      <span><Obfuscate text="Browse Store" /></span>
+      <span><Obfuscate text={t("library.browseStore")} /></span>
     </Button>
   </div>
 {/if}

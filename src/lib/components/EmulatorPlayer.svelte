@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import {
     Maximize,
     RotateCw,
@@ -101,8 +102,8 @@
           <p class="text-sm text-muted">
             <Obfuscate
               text={isDragging
-                ? "Drop file here"
-                : "Click to upload or drag and drop a file here"}
+                ? t("emulation.dropFile")
+                : t("emulation.uploadHint")}
             />
           </p>
         </div>
@@ -126,37 +127,37 @@
       <Button
         variant="overlay"
         onclick={() => frame?.requestFullscreen()}
-        title="Fullscreen"
-        aria-label="Fullscreen"
+        title={t("common.fullscreen")}
+        aria-label={t("common.fullscreen")}
         class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 justify-center"
       >
         <Maximize size="16" />
         <span class="group-data-[overlay-style=compact]:hidden">
-          <Obfuscate text="Fullscreen" />
+          <Obfuscate text={t("common.fullscreen")} />
         </span>
       </Button>
       <Button
         variant="overlay"
         onclick={() => frame?.contentWindow?.location.reload()}
-        title="Reload"
-        aria-label="Reload"
+        title={t("common.reload")}
+        aria-label={t("common.reload")}
         class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 justify-center"
       >
         <RotateCw size="16" />
         <span class="group-data-[overlay-style=compact]:hidden">
-          <Obfuscate text="Reload" />
+          <Obfuscate text={t("common.reload")} />
         </span>
       </Button>
       <Button
         variant="overlay"
         onclick={exit}
-        title="Exit"
-        aria-label="Exit"
+        title={t("emulation.exit")}
+        aria-label={t("emulation.exit")}
         class="group-data-[overlay-style=compact]:w-9 group-data-[overlay-style=default]:px-2.5 justify-center"
       >
         <X size="16" />
         <span class="group-data-[overlay-style=compact]:hidden">
-          <Obfuscate text="Exit" />
+          <Obfuscate text={t("emulation.exit")} />
         </span>
       </Button>
     </div>
@@ -167,7 +168,7 @@
   >
     <iframe
       bind:this={frame}
-      title="Content Frame"
+      title={t("emulation.contentFrame")}
       class={"bg-background select-none max-h-full max-w-full " + aspectRatio}
       {src}
       allow="display-capture; autoplay; gamepad"

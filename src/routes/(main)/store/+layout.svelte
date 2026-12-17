@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import MenuItem from "#lib/components/ui/MenuItem.svelte";
   import Ruffle from "#lib/assets/emulation/ruffle.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -41,15 +42,19 @@
   );
 
   const searchPlaceholder = $derived.by(() => {
-    if (currentTag) return `Search ${currentTag}`;
-    if (currentPath === "/store/flash") return "Search Flash";
-    if (currentPath === "/store/retro") return "Search retro";
-    if (currentPath === "/store/collections") return "Search collections";
+    if (currentTag) return t("store.searchIn", { name: currentTag });
+    if (currentPath === "/store/flash") return t("store.searchFlash");
+    if (currentPath === "/store/retro") return t("store.searchRetro");
+    if (currentPath === "/store/collections") {
+      return t("store.searchCollections");
+    }
     if (currentPath.startsWith("/store/collection/")) {
       const title = storage.collections[page.data.collection]?.title;
-      return title ? `Search ${title}` : "Search collection";
+      return title
+        ? t("store.searchIn", { name: title })
+        : t("store.searchCollection");
     }
-    return "Search store";
+    return t("store.searchStore");
   });
 
   setStoreSearch(() => searchQuery);
@@ -61,7 +66,7 @@
   });
 </script>
 
-<Head title="Store" />
+<Head title={t("common.store")} />
 
 <svelte:window bind:online />
 
@@ -102,7 +107,7 @@
         class="shrink-0"
       >
         <Store size="16" active={currentPath === "/store"} />
-        <span><Obfuscate text="Store" /></span>
+        <span><Obfuscate text={t("common.store")} /></span>
       </Button>
       <Button
         variant="outline"
@@ -111,7 +116,7 @@
         class="shrink-0"
       >
         <Ruffle class="size-4" />
-        <span><Obfuscate text="Flash" /></span>
+        <span><Obfuscate text={t("common.flash")} /></span>
       </Button>
       <Button
         variant="outline"
@@ -120,7 +125,7 @@
         class="shrink-0"
       >
         <Gamepad size="16" active={currentPath === "/store/retro"} />
-        <span><Obfuscate text="Retro" /></span>
+        <span><Obfuscate text={t("common.retro")} /></span>
       </Button>
       <Button
         variant="outline"
@@ -134,7 +139,7 @@
           size="16"
           active={currentPath.startsWith("/store/collection")}
         />
-        <span><Obfuscate text="Collections" /></span>
+        <span><Obfuscate text={t("common.collections")} /></span>
       </Button>
       <Button
         variant="outline"
@@ -144,7 +149,7 @@
         class="[anchor-name:--tags-button] shrink-0"
       >
         <Tag size="16" active={isTagsOpen || Boolean(currentTag)} />
-        <span><Obfuscate text={currentTag ?? "Tags"} /></span>
+        <span><Obfuscate text={currentTag ?? t("common.tags")} /></span>
         <ChevronDown size="16" />
       </Button>
       <div

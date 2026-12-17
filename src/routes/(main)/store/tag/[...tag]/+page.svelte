@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import NoResults from "#lib/components/ui/NoResults.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import { filterAndRankGames } from "#lib/search.ts";
@@ -21,8 +22,5 @@
 
 <Cards title={data.tag} data={sortedLibrary} link="/store/" buttons="store" />
 {#if !sortedLibrary.length}
-  <NoResults
-    description="Try checking for typos or adjusting your search terms. Join our Discord server to request a game."
-    discord
-  />
+  <NoResults description={t("store.tryCheckingForTyposOr")} discord />
 {/if}

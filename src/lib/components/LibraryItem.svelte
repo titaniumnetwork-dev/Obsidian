@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import Pill from "#lib/components/ui/Pill.svelte";
   import MenuItem from "#lib/components/ui/MenuItem.svelte";
   import { ART_PLACEHOLDER } from "#lib/art.ts";
@@ -200,12 +201,12 @@
                 class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
               >
                 <Pause size="20" />
-                <span><Obfuscate text="Resume" /></span>
+                <span><Obfuscate text={t("common.resume")} /></span>
               </Button>
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Close"
+                aria-label={t("common.close")}
                 onclick={() => storage.quitActive(game.id)}
                 class="rounded-full shrink-0"
               >
@@ -226,7 +227,9 @@
                 {/if}
                 <span>
                   <Obfuscate
-                    text={needsVersionChoice ? "Choose a version" : "Play"}
+                    text={needsVersionChoice
+                      ? t("versions.choose")
+                      : t("common.play")}
                   />
                 </span>
               </Button>
@@ -244,7 +247,7 @@
                   disabled={activeDownload.canceling}
                   onclick={() =>
                     gameDownload.cancelDownload(game.id, effectiveVersion?.key)}
-                  aria-label="Cancel download"
+                  aria-label={t("game.cancelDownload")}
                   class="size-6 rounded-full flex items-center justify-center hover:bg-secondary cursor-pointer disabled:opacity-50 disabled:cursor-default transition-colors shrink-0"
                 >
                   <X size="16" />
@@ -259,7 +262,7 @@
                   class="rounded-full shrink-0"
                 >
                   <RotateCw size="16" />
-                  <span><Obfuscate text="Update" /></span>
+                  <span><Obfuscate text={t("game.update")} /></span>
                 </Button>
               {:else}
                 <div
@@ -267,7 +270,7 @@
                 >
                   <Check size="16" class="shrink-0" />
                   <span class="hidden sm:inline">
-                    <Obfuscate text="Downloaded" />
+                    <Obfuscate text={t("game.downloaded")} />
                   </span>
                   <span class="text-xs text-muted">
                     <Obfuscate text={formatBytes(downloadedMeta?.size ?? 0)} />
@@ -278,7 +281,7 @@
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Download"
+                aria-label={t("common.download")}
                 onclick={() =>
                   gameDownload.downloadGame(game, savedVersion?.key)}
                 class="rounded-full shrink-0"
@@ -289,7 +292,7 @@
             <Button
               variant="outline"
               size="icon"
-              aria-label="Share"
+              aria-label={t("common.share")}
               onclick={async () =>
                 await navigator.share({
                   title: game.title,
@@ -303,7 +306,7 @@
               variant="outline"
               size="icon"
               popovertarget="options"
-              aria-label="Options"
+              aria-label={t("game.options")}
               class="[anchor-name:--options-button] rounded-full shrink-0"
             >
               <Ellipsis size="16" />
@@ -323,7 +326,7 @@
                   }}
                 >
                   <Star size="16" variant="solid" />
-                  <span><Obfuscate text="Remove Favorite" /></span>
+                  <span><Obfuscate text={t("common.removeFavorite")} /></span>
                 </MenuItem>
               {:else}
                 <MenuItem
@@ -333,7 +336,7 @@
                   }}
                 >
                   <Star size="16" />
-                  <span><Obfuscate text="Add Favorite" /></span>
+                  <span><Obfuscate text={t("common.addFavorite")} /></span>
                 </MenuItem>
               {/if}
               {#if isCurrentVersionDownloaded}
@@ -347,7 +350,7 @@
                   }}
                 >
                   <Trash size="16" />
-                  <span><Obfuscate text="Remove Download" /></span>
+                  <span><Obfuscate text={t("game.removeDownload")} /></span>
                 </MenuItem>
               {:else if hasAnyDownloaded}
                 <MenuItem
@@ -357,19 +360,21 @@
                   }}
                 >
                   <Trash size="16" />
-                  <span><Obfuscate text="Remove Downloads" /></span>
+                  <span><Obfuscate text={t("game.removeDownloads")} /></span>
                 </MenuItem>
               {/if}
               <ConfirmDialog
-                title="Remove from Library?"
-                description="This will permanently remove this game. All data and stats will be deleted."
-                confirmLabel="Remove"
+                title={t("game.removeFromLibrary")}
+                description={t("game.thisWillPermanentlyRemoveThis")}
+                confirmLabel={t("common.remove")}
                 onconfirm={removeFromLibrary}
               >
                 {#snippet trigger()}
                   <MenuItem>
                     <Trash size="16" />
-                    <span><Obfuscate text="Remove from Library" /></span>
+                    <span>
+                      <Obfuscate text={t("common.removeFromLibrary")} />
+                    </span>
                   </MenuItem>
                 {/snippet}
               </ConfirmDialog>
@@ -383,7 +388,7 @@
               class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
             >
               <Plus size="20" />
-              <span><Obfuscate text="Add to Library" /></span>
+              <span><Obfuscate text={t("common.addToLibrary")} /></span>
             </Button>
           {/if}
         </div>
@@ -399,7 +404,7 @@
               <Obfuscate
                 text={storage.playTime[game.id]?.lastPlayed
                   ? formatLastPlayed(storage.playTime[game.id]?.lastPlayed)
-                  : "Never Played"}
+                  : t("game.neverPlayed")}
               />
             </span>
           </Button>
@@ -412,7 +417,7 @@
               <Obfuscate
                 text={storage.playTime[game.id]?.playTime
                   ? formatPlaytime(storage.playTime[game.id]?.playTime)
-                  : "No Playtime"}
+                  : t("game.noPlaytime")}
               />
             </span>
           </Button>
@@ -440,7 +445,7 @@
           >
             <div class="px-2 py-1 flex flex-col">
               <span class="text-xs text-muted">
-                <Obfuscate text="Developer" />
+                <Obfuscate text={t("common.developer")} />
               </span>
               <span class="text-sm font-medium">
                 <Obfuscate text={game.developer} />
@@ -450,7 +455,7 @@
               <div class="border-t border-border/60 my-0.5"></div>
               <div class="px-2 py-1 flex flex-col">
                 <span class="text-xs text-muted">
-                  <Obfuscate text="Porter" />
+                  <Obfuscate text={t("game.porter")} />
                 </span>
                 <span class="text-sm font-medium">
                   <Obfuscate text={porterName} />
@@ -469,10 +474,10 @@
               <span>
                 <Obfuscate
                   text={!isInstalled
-                    ? "Multiple Versions"
+                    ? t("versions.multiple")
                     : effectiveVersion
                       ? effectiveVersion.label
-                      : "Choose a version"}
+                      : t("versions.choose")}
                 />
               </span>
               <ChevronDown size="14" class="text-muted" />
@@ -507,7 +512,7 @@
                         />{#if ver.recommended}{" "}<span
                             class="text-xs text-muted font-normal"
                           >
-                            <Obfuscate text="(recommended)" />
+                            <Obfuscate text={t("game.recommended")} />
                           </span>{/if}
                       </p>
                       {#if ver.description}
@@ -521,7 +526,7 @@
                         <span
                           class="h-5 px-2 rounded-full bg-input/30 border border-input text-[11px] font-medium flex items-center"
                         >
-                          <Obfuscate text="Downloaded" />
+                          <Obfuscate text={t("game.downloaded")} />
                         </span>
                       {/if}
                       <span class="size-3.5 flex items-center justify-center">
@@ -539,7 +544,7 @@
                       />{#if ver.recommended}{" "}<span
                           class="text-xs text-muted font-normal"
                         >
-                          <Obfuscate text="(recommended)" />
+                          <Obfuscate text={t("game.recommended")} />
                         </span>{/if}
                     </p>
                     {#if ver.description}

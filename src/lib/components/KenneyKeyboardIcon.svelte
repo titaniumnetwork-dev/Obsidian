@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { onMount } from "svelte";
 
   let { key = "Escape", size = "w-6 h-6" }: { key?: string; size?: string } =
@@ -122,7 +123,7 @@
 
 <span
   role="img"
-  aria-label="Key"
+  aria-label={t("keys.key")}
   class="{size} inline-block shrink-0 bg-current select-none"
   style="mask: url('{imagePath}') center / contain no-repeat"
 ></span>

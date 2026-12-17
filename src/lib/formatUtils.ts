@@ -1,3 +1,4 @@
+import { i18n, t } from "#lib/i18n.svelte.ts";
 export function formatLastPlayed(date: number | string | Date) {
   const d = new Date(date);
   const now = new Date();
@@ -6,11 +7,13 @@ export function formatLastPlayed(date: number | string | Date) {
     (now.setHours(0, 0, 0, 0) - d.setHours(0, 0, 0, 0)) / 86400000,
   );
 
-  if (diffDays === 0) return "Today";
-  if (diffDays === 1) return "Yesterday";
-  if (diffDays <= 30 && diffDays > 1) return `${diffDays} days ago`;
+  if (diffDays === 0) return t("common.today");
+  if (diffDays === 1) return t("common.yesterday");
+  if (diffDays <= 30 && diffDays > 1) {
+    return t("time.daysAgo", { count: diffDays });
+  }
 
-  return d.toLocaleDateString("en-US", {
+  return d.toLocaleDateString(i18n.locale, {
     month: "short",
     day: "numeric",
     year: d.getFullYear() === now.getFullYear() ? undefined : "numeric",
@@ -23,14 +26,9 @@ export function formatPlaytime(time: number) {
   const minutes = Math.floor((totalSec % 3600) / 60);
   const seconds = totalSec % 60;
 
-  if (hours > 0) {
-    return `${hours} Hour${hours === 1 ? "" : "s"}`;
-  }
-  if (minutes > 0) {
-    return `${minutes} Minute${minutes === 1 ? "" : "s"}`;
-  }
-
-  return `${seconds} Second${seconds === 1 ? "" : "s"}`;
+  if (hours > 0) return t("time.hours", { count: hours });
+  if (minutes > 0) return t("time.minutes", { count: minutes });
+  return t("time.seconds", { count: seconds });
 }
 
 export function formatBytes(bytes: number) {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import {
     backupParts,
     exportBackup,
@@ -26,9 +27,9 @@
     class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
   >
     <div class="min-w-0 flex flex-col gap-0.5">
-      <p class="font-medium">Backup file</p>
+      <p class="font-medium">{t("backup.file")}</p>
       <p class="text-muted">
-        Export what you pick to a file, or import it on another browser.
+        {t("backup.fileDescription")}
       </p>
     </div>
     <div class="grid grid-cols-2 gap-2 shrink-0">
@@ -39,7 +40,7 @@
         onclick={() => input?.click()}
       >
         <Upload size="16" />
-        <span>Import</span>
+        <span>{t("common.import")}</span>
       </Button>
       <Button
         class="justify-center"
@@ -47,7 +48,7 @@
         onclick={() => exportBackup(selected)}
       >
         <Download size="16" />
-        <span>Export</span>
+        <span>{t("common.export")}</span>
       </Button>
     </div>
   </div>
@@ -60,8 +61,8 @@
         class="items-start gap-3 rounded-lg border border-border px-3 py-2.5 [&>span:first-child]:mt-0.5"
       >
         <span class="flex flex-col">
-          <span class="font-medium">{part.label}</span>
-          <span class="text-xs text-muted">{part.description}</span>
+          <span class="font-medium">{t(part.label)}</span>
+          <span class="text-xs text-muted">{t(part.description)}</span>
         </span>
       </Checkbox>
     {/each}

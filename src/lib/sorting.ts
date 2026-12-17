@@ -1,4 +1,5 @@
 import { compareAlphabetical as byTitle } from "#lib/search.ts";
+import type { MessageKey } from "#lib/i18n.svelte.ts";
 import type { CatalogItem, PlayTimeEntry } from "#lib/types.ts";
 
 export type SortMode =
@@ -6,26 +7,26 @@ export type SortMode =
 
 export interface SortOption {
   value: SortMode;
-  label: string;
+  label: MessageKey;
 }
 
 type Comparator = (a: CatalogItem, b: CatalogItem) => number;
 
 export const SORT_OPTIONS: SortOption[] = [
-  { value: "alphabetical", label: "Name" },
-  { value: "alphabetical_reverse", label: "Name (Z-A)" },
-  { value: "recent", label: "Recently Played" },
-  { value: "most_played", label: "Most Played" },
+  { value: "alphabetical", label: "sort.name" },
+  { value: "alphabetical_reverse", label: "sort.nameReverse" },
+  { value: "recent", label: "sort.recent" },
+  { value: "most_played", label: "sort.mostPlayed" },
 ];
 
 export const STORE_SORT_OPTIONS: SortOption[] = [
-  { value: "alphabetical", label: "Name" },
-  { value: "alphabetical_reverse", label: "Name (Z-A)" },
-  { value: "newest", label: "Recently Added" },
+  { value: "alphabetical", label: "sort.name" },
+  { value: "alphabetical_reverse", label: "sort.nameReverse" },
+  { value: "newest", label: "sort.newest" },
 ];
 
 export function sortLabel(value: string, options = SORT_OPTIONS) {
-  return options.find((option) => option.value === value)?.label ?? "";
+  return options.find((option) => option.value === value)?.label;
 }
 
 export function gameComparator(

@@ -3,12 +3,14 @@ import {
   fetchClientCollections,
   fetchClientPorters,
 } from "#lib/clientCatalog.ts";
+import { initI18n } from "#lib/i18n.svelte.ts";
 import { isMainDomain } from "#lib/site.ts";
 import { browser } from "$app/env";
 
 export const prerender = "auto";
 
 export async function load({ fetch, url }) {
+  const ready = browser ? initI18n() : undefined;
   const gateEnabled = !isMainDomain(url.hostname);
   let gateAccepted = !gateEnabled;
 
@@ -19,6 +21,7 @@ export async function load({ fetch, url }) {
   }
 
   if (!browser || !gateAccepted) {
+    await ready;
     return {
       gateEnabled,
       catalogData: [],
@@ -31,6 +34,7 @@ export async function load({ fetch, url }) {
     fetchClientCatalog(fetch),
     fetchClientCollections(fetch),
     fetchClientPorters(fetch),
+    ready,
   ]);
 
   return {

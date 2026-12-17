@@ -1,3 +1,4 @@
+import type { MessageKey } from "#lib/i18n.svelte.ts";
 import { OFFLINE_STATUS_KEY } from "#lib/offlineStatus.ts";
 import { storage } from "#lib/storage.svelte.ts";
 import { refreshAll } from "$app/navigation";
@@ -85,16 +86,24 @@ async function runExport(fileName: string, options: object) {
 
 export const backupParts: {
   id: BackupPart;
-  label: string;
-  description: string;
+  label: MessageKey;
+  description: MessageKey;
 }[] = [
   {
     id: "library",
-    label: "Library",
-    description: "Installed, favorites, and play time",
+    label: "common.library",
+    description: "backup.libraryDescription",
   },
-  { id: "settings", label: "Settings", description: "Preferences and themes" },
-  { id: "saves", label: "Save data", description: "Save files and progress" },
+  {
+    id: "settings",
+    label: "common.settings",
+    description: "backup.settingsDescription",
+  },
+  {
+    id: "saves",
+    label: "backup.saves",
+    description: "backup.savesDescription",
+  },
 ];
 
 function partOptions(parts: BackupPart[]) {

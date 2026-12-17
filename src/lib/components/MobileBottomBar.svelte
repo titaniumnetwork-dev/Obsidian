@@ -8,12 +8,13 @@
     type Icon,
   } from "#lib/components/icons/index.ts";
   import { ROUTES, canonicalPath } from "#lib/routes.ts";
+  import { t, type MessageKey } from "#lib/i18n.svelte.ts";
   import { storage } from "#lib/storage.svelte.ts";
   import { page } from "$app/state";
   import Obfuscate from "./Obfuscate.svelte";
 
   interface Tab {
-    name: string;
+    name: MessageKey;
     href: string;
     canonical: string;
     prefix?: string;
@@ -21,22 +22,22 @@
   }
 
   const tabs: Tab[] = [
-    { name: "Home", href: "/", canonical: "/", icon: Home },
+    { name: "nav.home", href: "/", canonical: "/", icon: Home },
     {
-      name: "Library",
+      name: "nav.library",
       href: "/library",
       canonical: "/library",
       icon: LayoutGrid,
     },
-    { name: "Store", href: "/store", canonical: "/store", icon: Store },
+    { name: "nav.store", href: "/store", canonical: "/store", icon: Store },
     {
-      name: "Emulation",
+      name: "nav.emulation",
       href: ROUTES.emulation,
       canonical: "/emulation",
       icon: Gamepad,
     },
     {
-      name: "Settings",
+      name: "nav.settings",
       href: "/settings/general",
       canonical: "/settings/general",
       prefix: "/settings",
@@ -62,7 +63,7 @@
 </script>
 
 <nav
-  aria-label="Mobile Navigation"
+  aria-label={t("nav.mobileNavigation")}
   class="md:hidden pointer-events-none absolute inset-x-0 bottom-nav-bottom z-30 flex justify-center px-3"
 >
   <div
@@ -88,7 +89,7 @@
         data-hidden={hidden}
       >
         <tab.icon class="shrink-0" size="22" active={isActive} />
-        <span class="sr-only"><Obfuscate text={tab.name} /></span>
+        <span class="sr-only"><Obfuscate text={t(tab.name)} /></span>
       </a>
     {/each}
   </div>

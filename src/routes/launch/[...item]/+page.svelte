@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { i18n, t, type MessageKey } from "#lib/i18n.svelte.ts";
   import MenuItem from "#lib/components/ui/MenuItem.svelte";
   import { artFallback } from "#lib/art.ts";
   import Head from "#lib/components/Head.svelte";
@@ -92,12 +93,12 @@
     };
   });
 
-  const SHADERS = [
-    ["disabled", "None"],
-    ["4xScaleHQ.glslp", "Smooth"],
+  const SHADERS = $derived([
+    ["disabled", t("launch.shaderNone")],
+    ["4xScaleHQ.glslp", t("launch.shaderSmooth")],
     ["crt-aperture.glslp", "CRT"],
     ["crt-geom.glslp", "CRT TV"],
-  ];
+  ]);
 
   let frame = $state<HTMLIFrameElement | null>(null);
   let activeControllerType = $state("xbox");
@@ -128,12 +129,18 @@
     const hours = Math.floor(sessionSeconds / 3600);
     const minutes = Math.floor((sessionSeconds % 3600) / 60);
     const seconds = sessionSeconds % 60;
+    const unit = (value: number, name: string) =>
+      new Intl.NumberFormat(i18n.locale, {
+        style: "unit",
+        unit: name,
+        unitDisplay: "short",
+      }).format(value);
     const parts = [
-      hours && `${hours} hr`,
-      (hours || minutes) && `${minutes} min`,
-      `${seconds} sec`,
+      hours && unit(hours, "hour"),
+      (hours || minutes) && unit(minutes, "minute"),
+      unit(seconds, "second"),
     ].filter(Boolean);
-    return `${parts.join(" ")} this session`;
+    return t("launch.thisSession", { time: parts.join(" ") });
   });
 
   $effect(() => {
@@ -900,11 +907,18 @@
   onpagehide={() => discordPresence.clearOnPageHide()}
 />
 
+{#snippet shortcutHint(key: MessageKey)}
+  {@const [before, after] = t(key).split("{keys}")}
+  {#if before?.trim()}<span>{before.trim()}</span>{/if}
+  <ShortcutKeys shortcut={storage.settings.overlayShortcut} size="size-7" />
+  {#if after?.trim()}<span>{after.trim()}</span>{/if}
+{/snippet}
+
 {#if overlayOpen}
   <button
     type="button"
     tabindex="-1"
-    aria-label="Resume"
+    aria-label={t("common.resume")}
     onclick={closeOverlay}
     class="fixed inset-0 z-10 cursor-default bg-background/30 backdrop-blur-md transition-opacity duration-200 starting:opacity-0"
   ></button>
@@ -914,7 +928,7 @@
   <Button
     variant="overlay"
     size="icon"
-    aria-label="Show Controls"
+    aria-label={t("launch.showControls")}
     onclick={openOverlay}
     class="fixed top-[calc(0.75rem+var(--spacing-safe-top))] right-3 z-20 hidden pointer-coarse:flex"
   >
@@ -928,9 +942,7 @@
     transition:fade={{ duration: 200 }}
     class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-2 rounded-xl bg-card border border-border shadow-lg text-sm whitespace-nowrap pointer-coarse:hidden"
   >
-    <span>Press</span>
-    <ShortcutKeys shortcut={storage.settings.overlayShortcut} size="size-7" />
-    <span>for controls</span>
+    {@render shortcutHint("launch.controlsHint")}
   </div>
 {/if}
 
@@ -955,7 +967,7 @@
       {/if}
       <div class="min-w-0 flex flex-col gap-0.5">
         <p class="font-medium truncate">
-          <Obfuscate text={game?.title ?? "Offline"} />
+          <Obfuscate text={game?.title ?? t("common.offline")} />
         </p>
         <p class="text-xs text-muted flex items-center gap-1">
           <Clock size="12" />
@@ -966,7 +978,7 @@
     <div class="flex gap-2">
       <Button class="flex-1 justify-center" onclick={closeOverlay}>
         <Pause size="16" />
-        <span><Obfuscate text="Resume" /></span>
+        <span><Obfuscate text={t("common.resume")} /></span>
       </Button>
       {#if canQuit}
         <Button
@@ -975,7 +987,7 @@
           onclick={quitGame}
         >
           <X size="16" />
-          <span><Obfuscate text="Quit" /></span>
+          <span><Obfuscate text={t("common.quit")} /></span>
         </Button>
       {/if}
     </div>
@@ -993,7 +1005,7 @@
         />
         <p class="truncate"><Obfuscate text={game.title} /></p>
       {:else}
-        <p class="truncate"><Obfuscate text="Offline" /></p>
+        <p class="truncate"><Obfuscate text={t("common.offline")} /></p>
       {/if}
     </div>
   {/if}
@@ -1005,13 +1017,13 @@
         variant="overlay"
         popovertarget="emulation"
         disabled={!canPlay}
-        aria-label="System options"
+        aria-label={t("launch.systemOptions")}
         data-active={isEmulationOpen}
         class="[anchor-name:--emulation-button] {toolbarButton}"
       >
         <Gamepad size="16" />
         <span class={toolbarLabel}>
-          <Obfuscate text="Emulation" />
+          <Obfuscate text={t("common.emulation")} />
         </span>
       </Button>
       <div
@@ -1028,7 +1040,7 @@
           }}
         >
           <Save size="16" />
-          <span><Obfuscate text="Save" /></span>
+          <span><Obfuscate text={t("common.save")} /></span>
         </MenuItem>
         <MenuItem
           onclick={() => {
@@ -1037,7 +1049,7 @@
           }}
         >
           <FolderOpen size="16" />
-          <span><Obfuscate text="Load Save" /></span>
+          <span><Obfuscate text={t("launch.loadSave")} /></span>
         </MenuItem>
         <MenuItem
           popovertarget="shaders"
@@ -1046,7 +1058,7 @@
         >
           <span class="flex items-center gap-2">
             <SwatchBook size="16" />
-            <span><Obfuscate text="Shaders" /></span>
+            <span><Obfuscate text={t("launch.shaders")} /></span>
           </span>
           <ChevronRight size="16" />
         </MenuItem>
@@ -1077,7 +1089,7 @@
       variant="overlay"
       popovertarget="keybinds"
       disabled={!canPlay}
-      aria-label="Input mapping"
+      aria-label={t("launch.inputMapping")}
       data-active={isKeybindsOpen}
       class="[anchor-name:--keybinds-button] {toolbarButton} {isGamepadConnected
         ? 'group-data-[overlay-style=compact]:w-auto group-data-[overlay-style=compact]:px-2'
@@ -1088,7 +1100,7 @@
         <Gamepad2 size="16" />
       {/if}
       <span class={toolbarLabel}>
-        <Obfuscate text="Keybinds" />
+        <Obfuscate text={t("common.keybinds")} />
       </span>
     </Button>
     <div
@@ -1111,9 +1123,9 @@
             <Obfuscate
               text={bindingModal.step === "trigger"
                 ? bindingModal.type === "keyboard"
-                  ? "Press key"
-                  : "Press controller input"
-                : "Press target key"}
+                  ? t("launch.pressKey")
+                  : t("launch.pressControllerInput")
+                : t("launch.pressTargetKey")}
             />
           </p>
           <div class="flex items-center gap-2.5">
@@ -1149,7 +1161,7 @@
             </div>
           </div>
           <p class="text-xs text-muted">
-            <Obfuscate text="Press Esc to cancel" />
+            <Obfuscate text={t("launch.pressEscToCancel")} />
           </p>
         </div>
       {:else}
@@ -1161,7 +1173,7 @@
             class="flex-1 justify-center"
           >
             <Keyboard size="16" />
-            <span><Obfuscate text="Keyboard" /></span>
+            <span><Obfuscate text={t("launch.keyboard")} /></span>
             {#if keybinds.length > 0}
               <span
                 class="text-xs size-5 flex items-center justify-center rounded-full bg-current/15"
@@ -1177,7 +1189,7 @@
             class="flex-1 justify-center"
           >
             <Gamepad2 size="16" />
-            <span><Obfuscate text="Controller" /></span>
+            <span><Obfuscate text={t("launch.controller")} /></span>
             {#if gamepadBinds.length > 0}
               <span
                 class="text-xs size-5 flex items-center justify-center rounded-full bg-current/15"
@@ -1192,7 +1204,9 @@
             class="flex flex-col items-center justify-center p-4 text-center gap-1.5"
           >
             <Gamepad2 size="24" />
-            <p class="text-sm"><Obfuscate text="No controller detected" /></p>
+            <p class="text-sm">
+              <Obfuscate text={t("launch.noControllerDetected")} />
+            </p>
           </div>
         {:else if activeBinds.length === 0}
           <div
@@ -1200,11 +1214,13 @@
           >
             {#if controlsTab === "keyboard"}
               <Keyboard size="24" />
-              <p class="text-sm"><Obfuscate text="No custom keybinds" /></p>
+              <p class="text-sm">
+                <Obfuscate text={t("launch.noCustomKeybinds")} />
+              </p>
             {:else}
               <Gamepad2 size="24" />
               <p class="text-sm">
-                <Obfuscate text="No controller keybinds" />
+                <Obfuscate text={t("launch.noControllerKeybinds")} />
               </p>
             {/if}
           </div>
@@ -1248,7 +1264,7 @@
                   size="icon-sm"
                   class="shrink-0"
                   onclick={() => removeBind(bind.id)}
-                  aria-label="Remove entry"
+                  aria-label={t("launch.removeEntry")}
                 >
                   <Trash size="14" />
                 </Button>
@@ -1264,11 +1280,11 @@
             onclick={() => startBinding({ type: controlsTab, step: "trigger" })}
           >
             <Plus size="16" />
-            <span><Obfuscate text="Add Keybind" /></span>
+            <span><Obfuscate text={t("launch.addKeybind")} /></span>
           </Button>
           {#if activeBinds.length > 0}
             <Button variant="outline" onclick={clearBinds}>
-              <span><Obfuscate text="Clear" /></span>
+              <span><Obfuscate text={t("common.clear")} /></span>
             </Button>
           {/if}
         </div>
@@ -1282,19 +1298,19 @@
         closeOverlay();
       }}
       disabled={!canPlay}
-      aria-label="Fullscreen"
+      aria-label={t("common.fullscreen")}
       class={toolbarButton}
     >
       <Maximize size="16" />
       <span class={toolbarLabel}>
-        <Obfuscate text="Fullscreen" />
+        <Obfuscate text={t("common.fullscreen")} />
       </span>
     </Button>
     <Button
       variant="overlay"
       popovertarget="recording"
       disabled={!canPlay}
-      aria-label={mediaRecorder ? "Recording" : "Record"}
+      aria-label={mediaRecorder ? t("launch.recording") : t("launch.record")}
       data-active={isRecordingOpen}
       class="[anchor-name:--recording-button] {toolbarButton}"
     >
@@ -1306,7 +1322,9 @@
         <Video size="16" />
       {/if}
       <span class={toolbarLabel}>
-        <Obfuscate text={mediaRecorder ? "Recording" : "Record"} />
+        <Obfuscate
+          text={mediaRecorder ? t("launch.recording") : t("launch.record")}
+        />
       </span>
     </Button>
     <div
@@ -1324,13 +1342,13 @@
           }}
         >
           <Download size="16" />
-          <span><Obfuscate text="Download Recording" /></span>
+          <span><Obfuscate text={t("launch.downloadRecording")} /></span>
         </MenuItem>
       {/if}
       {#if mediaRecorder}
         <MenuItem onclick={() => mediaRecorder?.stop()}>
           <X size="16" />
-          <span><Obfuscate text="Stop Recording" /></span>
+          <span><Obfuscate text={t("launch.stopRecording")} /></span>
         </MenuItem>
       {:else}
         <MenuItem
@@ -1340,7 +1358,7 @@
           }}
         >
           <Disc size="16" />
-          <span><Obfuscate text="Start Recording" /></span>
+          <span><Obfuscate text={t("launch.startRecording")} /></span>
         </MenuItem>
       {/if}
     </div>
@@ -1351,24 +1369,24 @@
         frame?.contentWindow?.location.reload();
       }}
       disabled={!canPlay}
-      aria-label="Reload"
+      aria-label={t("common.reload")}
       class={toolbarButton}
     >
       <RotateCw size="16" />
       <span class={toolbarLabel}>
-        <Obfuscate text="Reload" />
+        <Obfuscate text={t("common.reload")} />
       </span>
     </Button>
     {#if canQuit && !overlayMode}
       <Button
         variant="overlay"
         onclick={quitGame}
-        aria-label="Close"
+        aria-label={t("common.close")}
         class={toolbarButton}
       >
         <X size="16" />
         <span class={toolbarLabel}>
-          <Obfuscate text="Quit" />
+          <Obfuscate text={t("common.quit")} />
         </span>
       </Button>
     {/if}
@@ -1377,8 +1395,7 @@
     <p
       class="mt-auto pt-2 flex items-center gap-1.5 text-xs text-muted pointer-coarse:hidden"
     >
-      <ShortcutKeys shortcut={storage.settings.overlayShortcut} size="size-7" />
-      <span>to close</span>
+      {@render shortcutHint("launch.closeHint")}
     </p>
   {/if}
 </div>
@@ -1391,7 +1408,7 @@
   {#if canPlay && !frameReady}
     <div
       role="status"
-      aria-label="Loading"
+      aria-label={t("common.loading")}
       out:fade={{ duration: 250 }}
       class="absolute inset-0 z-10 bg-background flex flex-col items-center justify-center gap-5 p-6"
     >
@@ -1420,7 +1437,7 @@
     <iframe
       bind:this={frame}
       onload={frameLoaded}
-      title="Content Frame"
+      title={t("launch.contentFrame")}
       class="bg-background select-none max-h-full max-w-full {aspectRatio}"
       src={framePath}
       allow="display-capture; autoplay; gamepad"
@@ -1430,10 +1447,10 @@
   {:else if showOffline}
     <Offline
       class="max-h-full max-w-full"
-      title={game ? "Item not downloaded" : "You're offline"}
+      title={game ? t("launch.notDownloaded") : t("offline.title")}
       description={game
-        ? "Connect to the internet or download this item from your library to play offline."
-        : "Check your internet connection and try again."}
+        ? t("launch.notDownloadedDescription")
+        : t("offline.description")}
     />
   {/if}
 </div>

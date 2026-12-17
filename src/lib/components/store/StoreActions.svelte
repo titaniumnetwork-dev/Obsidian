@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { Check, Eye, Plus } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
@@ -16,7 +17,7 @@
   {#if storage.installed.includes(item.id)}
     <Button href={libraryItemUrl(item.id)} class="rounded-full px-4">
       <Check size="16" />
-      <span><Obfuscate text="View in Library" /></span>
+      <span><Obfuscate text={t("store.viewInLibrary")} /></span>
     </Button>
   {:else}
     <Button
@@ -28,7 +29,7 @@
       class="rounded-full px-4"
     >
       <Plus size="16" />
-      <span><Obfuscate text="Add to Library" /></span>
+      <span><Obfuscate text={t("common.addToLibrary")} /></span>
     </Button>
     <Button
       variant="secondary"
@@ -36,7 +37,7 @@
       class="rounded-full px-4 hover:bg-[color-mix(in_oklab,var(--color-secondary),var(--color-foreground)_12%)]"
     >
       <Eye size="16" />
-      <span><Obfuscate text="View" /></span>
+      <span><Obfuscate text={t("common.view")} /></span>
     </Button>
   {/if}
 </div>

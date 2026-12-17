@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { artFallback } from "#lib/art.ts";
   import { ChevronRight } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -50,8 +51,7 @@
     </span>
     <span class="text-xs text-muted">
       <Obfuscate
-        text={collection.items.length +
-          (collection.items.length === 1 ? " title" : " titles")}
+        text={t("store.titleCount", { count: collection.items.length })}
       />
     </span>
   </div>

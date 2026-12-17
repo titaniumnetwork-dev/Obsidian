@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import Pill from "#lib/components/ui/Pill.svelte";
   import { artFallback } from "#lib/art.ts";
   import {
@@ -63,7 +64,7 @@
       {/if}
       {#if newBadge === true}
         <Pill size="sm" class="shrink-0">
-          <Obfuscate text="New" />
+          <Obfuscate text={t("card.new")} />
         </Pill>
       {/if}
     </div>
@@ -89,64 +90,64 @@
         {#if storage.installed.includes(data.id)}
           <ContextMenuItem onclick={() => goto(libraryItemUrl(data.id))}>
             <Check size="16" />
-            <span><Obfuscate text="View in Library" /></span>
+            <span><Obfuscate text={t("card.viewInLibrary")} /></span>
           </ContextMenuItem>
           <ConfirmDialog
-            title="Remove from Library?"
-            description="This will permanently remove this game. All data and stats will be deleted."
-            confirmLabel="Remove"
+            title={t("card.removeFromLibrary")}
+            description={t("card.thisWillPermanentlyRemoveThis")}
+            confirmLabel={t("common.remove")}
             onconfirm={() => storage.uninstall(data.id)}
           >
             {#snippet trigger()}
               <ContextMenuItem>
                 <Trash size="16" />
-                <span><Obfuscate text="Remove from Library" /></span>
+                <span><Obfuscate text={t("common.removeFromLibrary")} /></span>
               </ContextMenuItem>
             {/snippet}
           </ConfirmDialog>
         {:else}
           <ContextMenuItem onclick={() => storage.install(data.id)}>
             <Plus size="16" />
-            <span><Obfuscate text="Add to Library" /></span>
+            <span><Obfuscate text={t("common.addToLibrary")} /></span>
           </ContextMenuItem>
         {/if}
       {:else}
         {#if storage.active[data.id]}
           <ContextMenuItem onclick={() => storage.resumeActive(data.id)}>
             <Pause size="16" />
-            <span><Obfuscate text="Resume" /></span>
+            <span><Obfuscate text={t("common.resume")} /></span>
           </ContextMenuItem>
           <ContextMenuItem onclick={() => storage.quitActive(data.id)}>
             <X size="16" />
-            <span><Obfuscate text="Quit" /></span>
+            <span><Obfuscate text={t("common.quit")} /></span>
           </ContextMenuItem>
         {:else}
           <ContextMenuItem onclick={() => storage.setActive(data.id)}>
             <Play size="16" />
-            <span><Obfuscate text="Play" /></span>
+            <span><Obfuscate text={t("common.play")} /></span>
           </ContextMenuItem>
         {/if}
         {#if storage.favorites.includes(data.id)}
           <ContextMenuItem onclick={() => storage.removeFavorite(data.id)}>
             <Star size="16" variant="solid" />
-            <span><Obfuscate text="Remove Favorite" /></span>
+            <span><Obfuscate text={t("common.removeFavorite")} /></span>
           </ContextMenuItem>
         {:else}
           <ContextMenuItem onclick={() => storage.addFavorite(data.id)}>
             <Star size="16" />
-            <span><Obfuscate text="Add Favorite" /></span>
+            <span><Obfuscate text={t("common.addFavorite")} /></span>
           </ContextMenuItem>
         {/if}
         <ConfirmDialog
-          title="Remove from Library?"
-          description="This will permanently remove this game. All data and stats will be deleted."
-          confirmLabel="Remove"
+          title={t("card.removeFromLibrary")}
+          description={t("card.thisWillPermanentlyRemoveThis")}
+          confirmLabel={t("common.remove")}
           onconfirm={() => storage.uninstall(data.id)}
         >
           {#snippet trigger()}
             <ContextMenuItem>
               <Trash size="16" />
-              <span><Obfuscate text="Remove from Library" /></span>
+              <span><Obfuscate text={t("common.removeFromLibrary")} /></span>
             </ContextMenuItem>
           {/snippet}
         </ConfirmDialog>
@@ -170,14 +171,14 @@
           {#if storage.active[data.id]}
             <div class="flex gap-2">
               <button
-                aria-label="Hold"
+                aria-label={t("card.hold")}
                 onclick={(e) => storage.resumeActive(data.id)}
                 class="cursor-pointer"
               >
                 <Pause size="16" />
               </button>
               <button
-                aria-label="Close"
+                aria-label={t("common.close")}
                 onclick={(e) => storage.quitActive(data.id)}
                 class="cursor-pointer"
               >
@@ -186,7 +187,7 @@
             </div>
           {:else}
             <button
-              aria-label="Open"
+              aria-label={t("common.open")}
               onclick={(e) => storage.setActive(data.id)}
               class="cursor-pointer"
             >
@@ -199,14 +200,14 @@
             {#if storage.active[data.id]}
               <div class="flex gap-2">
                 <button
-                  aria-label="Hold"
+                  aria-label={t("card.hold")}
                   onclick={(e) => storage.resumeActive(data.id)}
                   class="cursor-pointer"
                 >
                   <Pause size="16" />
                 </button>
                 <button
-                  aria-label="Close"
+                  aria-label={t("common.close")}
                   onclick={(e) => storage.quitActive(data.id)}
                   class="cursor-pointer"
                 >
@@ -215,7 +216,7 @@
               </div>
             {:else}
               <button
-                aria-label="Open"
+                aria-label={t("common.open")}
                 onclick={(e) => storage.setActive(data.id)}
                 class="cursor-pointer"
               >
@@ -224,7 +225,7 @@
             {/if}
           {:else}
             <button
-              aria-label="Save"
+              aria-label={t("common.save")}
               onclick={() => storage.install(data.id)}
               class="cursor-pointer"
             >

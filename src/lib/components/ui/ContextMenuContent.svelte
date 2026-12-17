@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { tick, type Snippet } from "svelte";
   import { getContextMenu } from "./context.ts";
 
@@ -82,7 +83,7 @@
 <div
   role="menu"
   aria-orientation="vertical"
-  aria-label="Context Menu"
+  aria-label={t("ui.contextMenu")}
   inert={!ctx.isOpen}
   bind:this={menuEl}
   class="fixed z-50 min-w-36 overflow-y-auto bg-card border border-input rounded-lg shadow-md p-1 flex flex-col

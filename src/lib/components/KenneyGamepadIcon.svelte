@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import type { GamepadAxis } from "#lib/types.ts";
 
   interface ControllerMap {
@@ -160,7 +161,7 @@
 
 <img
   src={imagePath}
-  alt="Button"
+  alt={t("keys.button")}
   class="{size} object-contain select-none"
   style="filter: grayscale(100%) brightness(0) invert(1);"
   draggable="false"

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, type MessageKey } from "#lib/i18n.svelte.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import SortMenu from "#lib/components/SortMenu.svelte";
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
@@ -9,45 +10,49 @@
   const toolbarButtons: {
     key:
       "sidebarCollapseButton" | "sidebarSearchButton" | "sidebarRandomButton";
-    title: string;
-    description: string;
+    title: MessageKey;
+    description: MessageKey;
   }[] = [
     {
       key: "sidebarCollapseButton",
-      title: "Collapse Button",
-      description: "Show the button that collapses and expands the sidebar",
+      title: "settings.sidebar.collapseButton",
+      description: "settings.sidebar.collapseButtonDescription",
     },
     {
       key: "sidebarSearchButton",
-      title: "Search Button",
-      description: "Show the button that searches your library and the store",
+      title: "settings.sidebar.searchButton",
+      description: "settings.sidebar.searchButtonDescription",
     },
     {
       key: "sidebarRandomButton",
-      title: "Random Button",
-      description: "Show a button that opens a random title from your library",
+      title: "settings.sidebar.randomButton",
+      description: "settings.sidebar.randomButtonDescription",
     },
   ];
 </script>
 
 <div class="flex flex-col gap-6">
-  <SettingGroup title="Layout">
+  <SettingGroup title={t("settings.sidebar.layout")}>
     <SettingRow id="setting-collapsed" layout="inline">
-      {#snippet title()}<Obfuscate text="Collapsed" />{/snippet}
+      {#snippet title()}<Obfuscate
+          text={t("settings.sidebar.collapsed")}
+        />{/snippet}
       {#snippet description()}
-        <Obfuscate text="Choose between the full sidebar or a compact layout" />
+        <Obfuscate text={t("settings.sidebar.chooseBetweenTheFullSidebar")} />
       {/snippet}
       <Switch
-        aria-label="Collapsed Sidebar"
+        aria-label={t("settings.sidebar.collapsedSidebar")}
         checked={storage.settings.sidebarCollapsed}
         onchange={(e) =>
           storage.updateSetting("sidebarCollapsed", e.currentTarget.checked)}
       />
     </SettingRow>
     <SettingRow id="setting-sidebar-sort">
-      {#snippet title()}<Obfuscate text="Sort" />{/snippet}
+      {#snippet title()}<Obfuscate
+          text={t("settings.sidebar.sort")}
+        />{/snippet}
       {#snippet description()}
-        <Obfuscate text="Change the sort order of the items in the sidebar" />
+        <Obfuscate text={t("settings.sidebar.changeTheSortOrderOf")} />
       {/snippet}
       <SortMenu
         align="start"
@@ -57,15 +62,15 @@
       />
     </SettingRow>
   </SettingGroup>
-  <SettingGroup title="Toolbar">
+  <SettingGroup title={t("settings.sidebar.toolbar")}>
     {#each toolbarButtons as button (button.key)}
       <SettingRow id="setting-{button.key}" layout="inline">
-        {#snippet title()}<Obfuscate text={button.title} />{/snippet}
+        {#snippet title()}<Obfuscate text={t(button.title)} />{/snippet}
         {#snippet description()}<Obfuscate
-            text={button.description}
+            text={t(button.description)}
           />{/snippet}
         <Switch
-          aria-label={button.title}
+          aria-label={t(button.title)}
           checked={storage.settings[button.key]}
           onchange={(e) =>
             storage.updateSetting(button.key, e.currentTarget.checked)}

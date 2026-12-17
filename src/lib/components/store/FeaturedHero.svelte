@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import Pill from "#lib/components/ui/Pill.svelte";
   import { ART_PLACEHOLDER, artFallback } from "#lib/art.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -31,7 +32,7 @@
 
 {#if current}
   <section
-    aria-label="Featured"
+    aria-label={t("store.featured")}
     class="flex flex-col gap-2 sm:gap-3 px-4"
     onmouseenter={() => (paused = true)}
     onmouseleave={() => (paused = false)}

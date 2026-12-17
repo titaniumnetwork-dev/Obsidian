@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { artFallback } from "#lib/art.ts";
   import { Pause, Play, Star, Trash, X } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -70,39 +71,41 @@
             {#if running}
               <ContextMenuItem onclick={() => storage.resumeActive(item.id)}>
                 <Pause size="16" />
-                <span><Obfuscate text="Resume" /></span>
+                <span><Obfuscate text={t("common.resume")} /></span>
               </ContextMenuItem>
               <ContextMenuItem onclick={() => storage.quitActive(item.id)}>
                 <X size="16" />
-                <span><Obfuscate text="Quit" /></span>
+                <span><Obfuscate text={t("common.quit")} /></span>
               </ContextMenuItem>
             {:else}
               <ContextMenuItem onclick={() => storage.setActive(item.id)}>
                 <Play size="16" />
-                <span><Obfuscate text="Play" /></span>
+                <span><Obfuscate text={t("common.play")} /></span>
               </ContextMenuItem>
             {/if}
             {#if favorite}
               <ContextMenuItem onclick={() => storage.removeFavorite(item.id)}>
                 <Star size="16" variant="solid" />
-                <span><Obfuscate text="Remove Favorite" /></span>
+                <span><Obfuscate text={t("common.removeFavorite")} /></span>
               </ContextMenuItem>
             {:else}
               <ContextMenuItem onclick={() => storage.addFavorite(item.id)}>
                 <Star size="16" />
-                <span><Obfuscate text="Add Favorite" /></span>
+                <span><Obfuscate text={t("common.addFavorite")} /></span>
               </ContextMenuItem>
             {/if}
             <ConfirmDialog
-              title="Remove from Library?"
-              description="This will permanently remove this game. All data and stats will be deleted."
-              confirmLabel="Remove"
+              title={t("sidebar.removeFromLibrary")}
+              description={t("sidebar.thisWillPermanentlyRemoveThis")}
+              confirmLabel={t("common.remove")}
               onconfirm={() => remove(item.id)}
             >
               {#snippet trigger()}
                 <ContextMenuItem>
                   <Trash size="16" />
-                  <span><Obfuscate text="Remove from Library" /></span>
+                  <span>
+                    <Obfuscate text={t("common.removeFromLibrary")} />
+                  </span>
                 </ContextMenuItem>
               {/snippet}
             </ConfirmDialog>

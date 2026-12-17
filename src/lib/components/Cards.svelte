@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { ChevronRight } from "#lib/components/icons/index.ts";
   import { storage } from "#lib/storage.svelte.ts";
   import Card from "./Card.svelte";
@@ -58,7 +59,7 @@
             <Obfuscate text={title} />
           </h2>
           <Button variant="link" href={viewAll}>
-            <span><Obfuscate text="View All" /></span>
+            <span><Obfuscate text={t("card.viewAll")} /></span>
             <ChevronRight size="16" />
           </Button>
         </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { i18n, resolveLocale, setLocale, t } from "#lib/i18n.svelte.ts";
   import {
     handleBeforeUnload,
     handlePanicKey,
@@ -30,6 +31,12 @@
   import { Toaster } from "svelte-sonner";
 
   let { children, data } = $props();
+
+  $effect(() => {
+    if (!storage.isLoaded) return;
+    const locale = resolveLocale(storage.settings.language);
+    if (locale !== untrack(() => i18n.locale)) setLocale(locale);
+  });
 
   $effect.pre(() => {
     const collectionsData = data.collectionsData;
@@ -237,14 +244,14 @@
   >
     <Card class="w-full max-w-sm shadow-md items-center text-center gap-5">
       <div class="text-lg font-semibold text-foreground tracking-tight">
-        Workspace
+        {t("gate.title")}
       </div>
       <Button
         type="button"
         onclick={handleAcceptGate}
         class="w-full h-10 px-4 justify-center font-medium"
       >
-        Continue
+        {t("gate.continue")}
       </Button>
     </Card>
   </main>

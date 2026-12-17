@@ -108,6 +108,7 @@ export type Settings = {
   keepAwake: boolean;
   ads: boolean;
   discordPresence: boolean;
+  language: string;
 };
 
 export interface ActiveSession {
@@ -186,6 +187,7 @@ class StorageManager {
     keepAwake: false,
     ads: true,
     discordPresence: true,
+    language: "auto",
   });
   favorites = $state<string[]>([]);
   downloaded = $state<Record<string, DownloadedVersions>>({});

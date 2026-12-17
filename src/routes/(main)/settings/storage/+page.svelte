@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
   import { checkArtCacheReady } from "#lib/artCache.ts";
   import BackupCard from "#lib/components/settings/BackupCard.svelte";
@@ -112,15 +113,15 @@
 
   const usageItems: UsageItem[] = $derived([
     {
-      label: "Downloads",
+      label: t("common.downloads"),
       bytes: totalDownloadedBytes(storage.downloaded),
       note:
         downloadCount === 0
-          ? "Nothing downloaded"
-          : `${downloadCount} downloaded`,
+          ? t("settings.storage.nothingDownloaded")
+          : t("settings.storage.downloadedCount", { count: downloadCount }),
     },
     {
-      label: "Art",
+      label: t("settings.storage.art"),
       bytes: artStatus.bytes,
       hidden: artHidden,
       state:
@@ -130,17 +131,20 @@
             ? "ready"
             : "pending",
       note: storage.artSyncing
-        ? "Syncing"
+        ? t("settings.storage.syncing")
         : artStatus.checking
-          ? "Checking"
+          ? t("settings.storage.checking")
           : artStatus.ready
-            ? "Ready offline"
+            ? t("settings.storage.readyOffline")
             : storage.catalog.length === 0 && artStatus.total === 0
-              ? "Waiting for catalog"
-              : `${artStatus.cached} of ${artStatus.total} cached`,
+              ? t("settings.storage.waitingForCatalog")
+              : t("settings.storage.cachedOf", {
+                  cached: artStatus.cached,
+                  total: artStatus.total,
+                }),
     },
     {
-      label: "Site files",
+      label: t("settings.storage.siteFiles"),
       bytes: siteStatus.bytes,
       hidden: siteHidden,
       state: siteStatus.checking
@@ -149,12 +153,15 @@
           ? "ready"
           : "pending",
       note: siteStatus.checking
-        ? "Checking"
+        ? t("settings.storage.checking")
         : siteStatus.ready
-          ? "Ready offline"
+          ? t("settings.storage.readyOffline")
           : siteStatus.total === 0
-            ? "Offline cache not active"
-            : `${siteStatus.cached} of ${siteStatus.total} cached`,
+            ? t("settings.storage.cacheInactive")
+            : t("settings.storage.cachedOf", {
+                cached: siteStatus.cached,
+                total: siteStatus.total,
+              }),
     },
   ]);
 </script>
@@ -162,13 +169,13 @@
 <svelte:window bind:online />
 
 <div class="flex flex-col gap-6">
-  <SettingGroup id="setting-offline" title="Offline">
+  <SettingGroup id="setting-offline" title={t("common.offline")}>
     <StorageUsage items={usageItems} />
   </SettingGroup>
 
   <DownloadsCard {online} id="setting-downloads" />
 
-  <SettingGroup id="setting-backups" title="Backups">
+  <SettingGroup id="setting-backups" title={t("settings.storage.backups")}>
     <BackupCard />
   </SettingGroup>
 </div>

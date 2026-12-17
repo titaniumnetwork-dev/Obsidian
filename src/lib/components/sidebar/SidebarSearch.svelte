@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { artFallback } from "#lib/art.ts";
   import {
     Calculator,
@@ -181,7 +182,7 @@
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Search"
+        aria-label={t("common.search")}
         class="text-muted outline-none"
       >
         <Search size="16" />
@@ -192,8 +193,8 @@
     <CommandInput
       bind:value={searchQuery}
       placeholder={online
-        ? "Search library, store, settings, and math"
-        : "Search library, settings, and math"}
+        ? t("search.placeholder")
+        : t("search.placeholderOffline")}
     >
       {#snippet hint()}
         <KenneyKeyboardIcon
@@ -206,11 +207,11 @@
     <CommandList>
       {#if trimmedQuery && !mathResult && !searchingLibrary.length && !searchingSettings.length && (!online || !searchingStore.length)}
         <CommandEmpty>
-          <Obfuscate text="No results found" />
+          <Obfuscate text={t("search.noResultsFound")} />
         </CommandEmpty>
       {/if}
       {#if mathResult}
-        <CommandGroup heading="Math">
+        <CommandGroup heading={t("search.math")}>
           <CommandItem class="justify-between" onselect={handleCopy}>
             <div class="flex items-center gap-2">
               <Calculator class="text-muted shrink-0" size="16" />
@@ -231,7 +232,7 @@
       {/if}
       {#if !searchQuery}
         {#if currentlyPlayingDataSearch.length}
-          <CommandGroup heading="Currently Playing">
+          <CommandGroup heading={t("search.currentlyPlaying")}>
             {#each currentlyPlayingDataSearch as game (game.id)}
               <CommandItem
                 class="justify-between"
@@ -252,7 +253,7 @@
           </CommandGroup>
         {/if}
         {#if recentlyPlayed.length}
-          <CommandGroup heading="Recent">
+          <CommandGroup heading={t("search.recent")}>
             {#each recentlyPlayed as game (game.id)}
               <CommandItem
                 class="justify-between"
@@ -277,7 +278,7 @@
           </CommandGroup>
         {/if}
         {#if favoritesDataSearch.length}
-          <CommandGroup heading="Favorites">
+          <CommandGroup heading={t("search.favorites")}>
             {#each favoritesDataSearch as game (game.id)}
               <CommandItem
                 onselect={(e, ctx) => {
@@ -293,12 +294,12 @@
         {/if}
         {#if !currentlyPlayingDataSearch.length && !recentlyPlayed.length && !favoritesDataSearch.length}
           <CommandEmpty>
-            <Obfuscate text="No recent activity" />
+            <Obfuscate text={t("search.noRecentActivity")} />
           </CommandEmpty>
         {/if}
       {/if}
       {#if trimmedQuery && searchingLibrary.length > 0}
-        <CommandGroup heading="Library">
+        <CommandGroup heading={t("common.library")}>
           {#each searchingLibrary as game (game.id)}
             <CommandItem
               class="justify-between"
@@ -324,7 +325,7 @@
         </CommandGroup>
       {/if}
       {#if online && trimmedQuery && searchingStore.length > 0}
-        <CommandGroup heading="Store">
+        <CommandGroup heading={t("common.store")}>
           {#each searchingStore as game (game.id)}
             <CommandItem
               class="justify-between"
@@ -350,7 +351,7 @@
         </CommandGroup>
       {/if}
       {#if searchingSettings.length > 0}
-        <CommandGroup heading="Settings">
+        <CommandGroup heading={t("common.settings")}>
           {#each searchingSettings as entry (entry.href)}
             <CommandItem
               class="justify-between"

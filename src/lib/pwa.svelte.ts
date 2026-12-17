@@ -1,3 +1,4 @@
+import { t } from "#lib/i18n.svelte.ts";
 import { BadgeCheck } from "#lib/components/icons/index.ts";
 import { storage } from "#lib/storage.svelte.ts";
 import { goto } from "$app/navigation";
@@ -26,11 +27,11 @@ if (typeof window !== "undefined") {
       goto("/library");
     }
     storage.setLibraryModeDismissed(true);
-    toast("App Installed", {
-      description: "Library mode automatically enabled.",
+    toast(t("toasts.appInstalled"), {
+      description: t("toasts.appInstalledDescription"),
       icon: BadgeCheck,
       action: {
-        label: "Settings",
+        label: t("common.settings"),
         onClick: () => goto("/settings/general"),
       },
     });

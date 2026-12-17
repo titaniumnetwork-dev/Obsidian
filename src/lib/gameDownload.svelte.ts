@@ -1,3 +1,4 @@
+import { t } from "#lib/i18n.svelte.ts";
 import {
   Ban,
   Check,
@@ -305,16 +306,16 @@ class GameDownloadManager {
     if (this.active[taskKey] || this.#pending.has(taskKey)) return;
 
     if (!navigator.onLine) {
-      toast("You're Offline", {
-        description: "Connect to the internet to download this game.",
+      toast(t("toasts.offline"), {
+        description: t("toasts.offlineDescription"),
         icon: WifiOff,
       });
       return;
     }
 
     if (!("caches" in window)) {
-      toast("Download Unavailable", {
-        description: "Offline downloads are not supported in this browser.",
+      toast(t("toasts.downloadUnavailable"), {
+        description: t("toasts.browserUnsupported"),
         icon: Ban,
       });
       return;
@@ -372,8 +373,8 @@ class GameDownloadManager {
               quota - usage < totalBytes * 1.15
             ) {
               handledError = true;
-              toast("Not Enough Storage", {
-                description: "Free up space before downloading this game.",
+              toast(t("toasts.notEnoughStorage"), {
+                description: t("toasts.notEnoughStorageDescription"),
                 icon: HardDrive,
               });
               return;
@@ -393,8 +394,8 @@ class GameDownloadManager {
           const emu = emulators.find((item) => item.id === gameEmulator);
           if (!emu?.core) {
             handledError = true;
-            toast("Download Unavailable", {
-              description: "Unsupported emulator core for offline download.",
+            toast(t("toasts.downloadUnavailable"), {
+              description: t("toasts.coreUnsupported"),
               icon: Ban,
             });
             return;
@@ -410,11 +411,11 @@ class GameDownloadManager {
           const runtimeFiles = await this.getRuntimeFiles(runtime, core);
           if (runtimeFiles.length === 0) {
             handledError = true;
-            toast("Offline Service Not Ready", {
-              description: "Reload the page and try again.",
+            toast(t("toasts.serviceNotReady"), {
+              description: t("toasts.serviceNotReadyDescription"),
               icon: Refresh,
               action: {
-                label: "Reload",
+                label: t("common.reload"),
                 onClick: () => window.location.reload(),
               },
             });
@@ -542,10 +543,10 @@ class GameDownloadManager {
             ? `${game.title} (${resolvedVersion.label})`
             : game.title;
 
-        toast("Downloaded Successfully", {
+        toast(t("toasts.downloaded"), {
           description: titleText
-            ? `${titleText} is ready to play offline`
-            : "Ready to play offline",
+            ? t("toasts.readyOffline", { title: titleText })
+            : t("toasts.readyOfflineGeneric"),
           icon: Check,
         });
       } catch (err) {
@@ -581,8 +582,8 @@ class GameDownloadManager {
           (err as Error)?.name !== "AbortError" &&
           !handledError
         ) {
-          toast("Download Failed", {
-            description: "Failed to download game for offline play",
+          toast(t("toasts.downloadFailed"), {
+            description: t("toasts.downloadFailedDescription"),
             icon: Warning,
           });
         }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import EmulatorPlayer from "#lib/components/EmulatorPlayer.svelte";
   import Head from "#lib/components/Head.svelte";
   import { emulators } from "#lib/emulators.ts";
@@ -14,7 +15,7 @@
   <EmulatorPlayer
     {emulator}
     src="/launch-emu"
-    poweredBy="Emulation powered by EmulatorJS"
-    uploadLabel={`Upload ${emulator.title} ROM`}
+    poweredBy={t("emulation.poweredBy", { name: "EmulatorJS" })}
+    uploadLabel={t("emulation.uploadRom", { name: emulator.title })}
   />
 {/key}

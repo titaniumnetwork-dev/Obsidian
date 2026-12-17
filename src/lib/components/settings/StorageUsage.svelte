@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { Check, LoaderCircle } from "#lib/components/icons/index.ts";
   import { formatBytes } from "#lib/formatUtils.ts";
 
@@ -29,13 +30,13 @@
 <div class="p-4 flex flex-col gap-4">
   <div class="flex items-baseline gap-2 flex-wrap">
     <p class="text-2xl font-semibold tabular-nums">{formatBytes(total)}</p>
-    <p class="text-muted">saved on this device</p>
+    <p class="text-muted">{t("storage.savedOnDevice")}</p>
   </div>
 
   <div
     class="h-2 w-full rounded-full bg-secondary overflow-hidden flex gap-0.5"
     role="img"
-    aria-label="Storage used by downloads, art, and site files"
+    aria-label={t("storage.storageUsedByDownloadsArt")}
   >
     {#each items as item, i (item.label)}
       {#if item.bytes > 0}

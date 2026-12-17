@@ -1,3 +1,5 @@
+import { storedLocale } from "#lib/i18n.svelte.ts";
+
 interface EmulatorJSInstance {
   getBaseFileName(): string;
   storage: {
@@ -26,6 +28,7 @@ declare global {
     EJS_startOnLoaded?: boolean;
     EJS_threads?: boolean;
     EJS_volume?: number;
+    EJS_language?: string;
     EJS_defaultOptions?: Record<string, string>;
     EJS_onGameStart?: () => void;
   }
@@ -68,6 +71,7 @@ export function startEmulatorJS({
   window.EJS_startOnLoaded = true;
   window.EJS_threads = threads;
   window.EJS_volume = 1;
+  window.EJS_language = storedLocale();
   window.EJS_defaultOptions = { "save-state-location": "browser" };
   window.EJS_onGameStart = () => void loadSave();
 

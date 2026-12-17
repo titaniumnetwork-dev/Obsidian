@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import Logo from "#lib/assets/logo.svelte";
   import KenneyKeyboardIcon from "#lib/components/KenneyKeyboardIcon.svelte";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -99,10 +100,14 @@
 {/snippet}
 
 <div class="flex flex-col gap-6">
-  <SettingGroup title="Tab">
+  <SettingGroup title={t("settings.cloaking.tab")}>
     <SettingRow id="setting-tab-mask" layout="stacked">
-      {#snippet title()}<Obfuscate text="Tab Mask" />{/snippet}
-      {#snippet description()}<Obfuscate text="Disguise your tab" />{/snippet}
+      {#snippet title()}<Obfuscate
+          text={t("settings.cloaking.tabMask")}
+        />{/snippet}
+      {#snippet description()}<Obfuscate
+          text={t("settings.cloaking.disguiseYourTab")}
+        />{/snippet}
       <div
         class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"
         role="group"
@@ -115,7 +120,7 @@
           {#snippet preview()}
             {@render tabPreview(null, "Obsidian")}
           {/snippet}
-          {#snippet label()}None{/snippet}
+          {#snippet label()}{t("settings.cloaking.none")}{/snippet}
         </ChoiceTile>
         {#each maskTemplates as mask (mask.title)}
           <ChoiceTile
@@ -132,30 +137,34 @@
       </div>
     </SettingRow>
     <SettingRow id="setting-custom-mask" layout="wide">
-      {#snippet title()}Custom{/snippet}
-      {#snippet description()}Use any title and icon URL{/snippet}
+      {#snippet title()}{t("settings.cloaking.custom")}{/snippet}
+      {#snippet description()}{t(
+          "settings.cloaking.customDescription",
+        )}{/snippet}
       <div class="w-full md:max-w-md flex flex-col sm:flex-row gap-2">
         <Input
           value={storage.settings.maskTitle}
           oninput={(e) =>
             storage.updateSetting("maskTitle", e.currentTarget.value)}
-          placeholder="Title"
+          placeholder={t("common.title")}
         />
         <Input
           value={storage.settings.maskIcon}
           oninput={(e) =>
             storage.updateSetting("maskIcon", e.currentTarget.value)}
-          placeholder="Icon"
+          placeholder={t("settings.cloaking.icon")}
         />
       </div>
     </SettingRow>
     <SettingRow id="setting-auto-mask" layout="inline">
-      {#snippet title()}<Obfuscate text="Auto Mask" />{/snippet}
+      {#snippet title()}<Obfuscate
+          text={t("settings.cloaking.autoMask")}
+        />{/snippet}
       {#snippet description()}
-        <Obfuscate text="Apply tab masking on another website" />
+        <Obfuscate text={t("settings.cloaking.applyTabMaskingOnAnother")} />
       {/snippet}
       <Switch
-        aria-label="Auto Mask"
+        aria-label={t("settings.cloaking.autoMask")}
         checked={storage.settings.autoMask}
         onchange={(e) =>
           storage.updateSetting("autoMask", e.currentTarget.checked)}
@@ -164,11 +173,15 @@
     </SettingRow>
   </SettingGroup>
 
-  <SettingGroup title="Protection">
+  <SettingGroup title={t("settings.cloaking.protection")}>
     <SettingRow id="setting-panic-key" layout="wide">
-      {#snippet title()}<Obfuscate text="Panic Key" />{/snippet}
+      {#snippet title()}<Obfuscate
+          text={t("settings.cloaking.panicKey")}
+        />{/snippet}
       {#snippet description()}
-        <Obfuscate text="Quickly redirect to another website" />
+        <Obfuscate
+          text={t("settings.cloaking.quicklyRedirectToAnotherWebsite")}
+        />
       {/snippet}
       <div class="w-full md:max-w-md flex items-center gap-2">
         <Button
@@ -180,11 +193,13 @@
           class="outline-none shrink-0"
         >
           {#if binding}
-            <span><Obfuscate text="Waiting for key..." /></span>
+            <span>
+              <Obfuscate text={t("settings.cloaking.waitingForKey")} />
+            </span>
           {:else if storage.settings.panicKey.length > 0}
             <KenneyKeyboardIcon key={storage.settings.panicKey} />
           {:else}
-            <Obfuscate text="Choose Key" />
+            <Obfuscate text={t("settings.cloaking.chooseKey")} />
           {/if}
         </Button>
         <Input
@@ -192,29 +207,33 @@
           value={storage.settings.panicURL}
           oninput={(e) =>
             storage.updateSetting("panicURL", e.currentTarget.value)}
-          placeholder="URL"
+          placeholder={t("settings.cloaking.url")}
         />
       </div>
     </SettingRow>
     <SettingRow id="setting-close-prevention" layout="inline">
-      {#snippet title()}<Obfuscate text="Close Prevention" />{/snippet}
+      {#snippet title()}<Obfuscate
+          text={t("settings.cloaking.closePrevention")}
+        />{/snippet}
       {#snippet description()}
-        <Obfuscate text="Prevent the tab from being closed" />
+        <Obfuscate text={t("settings.cloaking.preventTheTabFromBeing")} />
       {/snippet}
       <Switch
-        aria-label="Close Prevention"
+        aria-label={t("settings.cloaking.closePrevention")}
         checked={storage.settings.closePrevention}
         onchange={(e) =>
           storage.updateSetting("closePrevention", e.currentTarget.checked)}
       />
     </SettingRow>
     <SettingRow id="setting-about-blank-cloak" layout="inline">
-      {#snippet title()}<Obfuscate text="about:blank Cloak" />{/snippet}
+      {#snippet title()}<Obfuscate
+          text={t("settings.cloaking.aboutBlankCloak")}
+        />{/snippet}
       {#snippet description()}
-        <Obfuscate text="Open Obsidian in an about:blank window" />
+        <Obfuscate text={t("settings.cloaking.openObsidianInAnAbout")} />
       {/snippet}
       <Button variant="outline" onclick={aboutBlankCloak}>
-        <Obfuscate text="Open" />
+        <Obfuscate text={t("common.open")} />
       </Button>
     </SettingRow>
   </SettingGroup>

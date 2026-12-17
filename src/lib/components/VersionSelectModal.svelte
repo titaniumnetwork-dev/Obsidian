@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { artFallback } from "#lib/art.ts";
   import { Check, Play, X } from "#lib/components/icons/index.ts";
   import Button from "#lib/components/ui/Button.svelte";
@@ -166,7 +167,7 @@
           id="version-dialog-title"
           class="font-semibold leading-tight truncate"
         >
-          Choose a version
+          {t("versions.choose")}
         </p>
         <p class="text-sm text-muted truncate">
           <Obfuscate text={renderedGame.title} />
@@ -176,7 +177,7 @@
         variant="ghost"
         size="icon-sm"
         onclick={closeModal}
-        aria-label="Close"
+        aria-label={t("common.close")}
         class="shrink-0 self-start text-muted hover:text-foreground"
       >
         <X size="16" />
@@ -210,12 +211,12 @@
               <span class="text-sm font-medium">{ver.label}</span>
               {#if ver.recommended}
                 <Pill size="sm" class="group-selected/ver:bg-input">
-                  Recommended
+                  {t("game.recommended")}
                 </Pill>
               {/if}
               {#if isDownloaded}
                 <Pill size="sm" class="group-selected/ver:bg-input">
-                  Offline
+                  {t("common.offline")}
                 </Pill>
               {/if}
             </span>
@@ -235,7 +236,7 @@
         onchange={saveRememberChoice}
         class="-ml-2 min-w-0"
       >
-        Remember my choice
+        {t("versions.remember")}
       </Checkbox>
       <Button
         disabled={!selectedVersion || !isAvailable(selectedVersion)}
@@ -243,7 +244,7 @@
         class="shrink-0 px-4 justify-center"
       >
         <Play size="16" />
-        <span>Play</span>
+        <span>{t("common.play")}</span>
       </Button>
     </div>
   {/if}

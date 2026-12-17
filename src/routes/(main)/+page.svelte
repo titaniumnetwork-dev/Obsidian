@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { artFallback } from "#lib/art.ts";
   import Logo from "#lib/assets/logo.svelte";
   import Cards from "#lib/components/Cards.svelte";
@@ -119,19 +120,21 @@
         <p class="max-w-lg text-sm md:text-base text-muted md:text-foreground">
           <Obfuscate
             class="pointer-events-none"
-            text="An unblocked games website with full web ports, preserved Flash titles, and retro console emulators. Your save data and playtime are stored locally."
+            text={t("home.anUnblockedGamesWebsiteWith")}
           />
         </p>
         <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pt-1">
           <Button href="/store" class="col-span-2 justify-center sm:w-auto">
             <Store size="16" />
             <span>
-              <Obfuscate text={`Browse ${storage.catalog.length} Games`} />
+              <Obfuscate
+                text={t("home.browseGames", { count: storage.catalog.length })}
+              />
             </span>
           </Button>
           <Button variant="outline" href="/library" class="justify-center">
             <Library size="16" />
-            <span><Obfuscate text="Your Library" /></span>
+            <span><Obfuscate text={t("home.yourLibrary")} /></span>
           </Button>
           <Button
             variant="outline"
@@ -139,7 +142,7 @@
             class="justify-center"
           >
             <Gamepad size="16" />
-            <span><Obfuscate text="Emulation" /></span>
+            <span><Obfuscate text={t("common.emulation")} /></span>
           </Button>
         </div>
       </div>
@@ -169,7 +172,9 @@
                 size="sm"
                 class="absolute top-1.5 left-1.5 pointer-events-none"
               >
-                <Obfuscate text={running ? "Playing now" : "Jump back in"} />
+                <Obfuscate
+                  text={running ? t("home.playingNow") : t("home.jumpBackIn")}
+                />
               </Pill>
               <div
                 class="relative w-full pointer-events-none flex items-end gap-3 p-2 sm:p-2.5"
@@ -185,10 +190,10 @@
                 >
                   {#if running}
                     <Pause size="16" />
-                    <span><Obfuscate text="Resume" /></span>
+                    <span><Obfuscate text={t("common.resume")} /></span>
                   {:else}
                     <Play size="16" />
-                    <span><Obfuscate text="Play" /></span>
+                    <span><Obfuscate text={t("common.play")} /></span>
                   {/if}
                 </Button>
               </div>
@@ -218,10 +223,10 @@
                   class="absolute top-1.5 left-1.5 max-w-[calc(100%-0.75rem)] pointer-events-none"
                 >
                   <span class="truncate xl:hidden">
-                    <Obfuscate text="Today" />
+                    <Obfuscate text={t("common.today")} />
                   </span>
                   <span class="truncate hidden xl:inline">
-                    <Obfuscate text="Pick of the day" />
+                    <Obfuscate text={t("home.pickOfTheDay")} />
                   </span>
                 </Pill>
               </div>
@@ -286,7 +291,7 @@
   </div>
   <div>
     <Cards
-      title="Featured"
+      title={t("home.featured")}
       data={featuredData}
       buttons="store"
       link="/store/"
@@ -296,7 +301,7 @@
   <NativeBanner />
   <div>
     <Cards
-      title="Recently added"
+      title={t("home.recentlyAdded")}
       data={recentlyAddedData}
       buttons="store"
       link="/store/"
@@ -308,12 +313,10 @@
     {#if pwa.installPrompt}
       <div class="flex flex-col gap-1 min-w-0">
         <p class="font-medium">
-          <Obfuscate text="Install Obsidian as an app" />
+          <Obfuscate text={t("home.installObsidianAsAnApp")} />
         </p>
         <p class="text-sm text-muted">
-          <Obfuscate
-            text="Launch full-screen from your desktop or home screen without browser tabs."
-          />
+          <Obfuscate text={t("home.launchFullScreenFromYour")} />
         </p>
       </div>
       <Button
@@ -321,19 +324,17 @@
         onclick={installApp}
       >
         <Download size="16" />
-        <span><Obfuscate text="Install App" /></span>
+        <span><Obfuscate text={t("home.installApp")} /></span>
       </Button>
     {:else}
       <div class="flex items-start sm:items-center gap-4 min-w-0">
         <MessageSquare class="shrink-0 mt-0.5 sm:mt-0" />
         <div class="flex flex-col gap-1 min-w-0">
           <p class="font-medium">
-            <Obfuscate text="Join the TN Community" />
+            <Obfuscate text={t("home.joinTheTnCommunity")} />
           </p>
           <p class="text-sm text-muted">
-            <Obfuscate
-              text="Request games, report bugs, or hang out with other players in the TitaniumNetwork Discord."
-            />
+            <Obfuscate text={t("home.requestGamesReportBugsOr")} />
           </p>
         </div>
       </div>
@@ -342,7 +343,7 @@
         class="w-full sm:w-auto sm:ml-auto justify-center shrink-0"
       >
         <SiDiscord title="" size={16} />
-        <span><Obfuscate text="Join Discord Server" /></span>
+        <span><Obfuscate text={t("home.joinDiscordServer")} /></span>
       </Button>
     {/if}
   </Card>

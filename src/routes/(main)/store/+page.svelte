@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import NoResults from "#lib/components/ui/NoResults.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import {
@@ -50,26 +51,26 @@
 
   const searchQuery = getStoreSearch();
 
-  const GENRES = [
-    { tag: "Action", title: "Action", icon: Sword },
-    { tag: "Platformer", title: "Platformers", icon: Footprints },
-    { tag: "Roguelite", title: "Roguelites", icon: Dice5 },
-    { tag: "Shooter", title: "Shooters", icon: Crosshair },
-    { tag: "Horror", title: "Horror", icon: Ghost },
-    { tag: "Puzzle", title: "Puzzles", icon: Puzzle },
-    { tag: "Strategy", title: "Strategy", icon: Castle },
-    { tag: "Racing", title: "Racing", icon: CarFront },
-    { tag: "Arcade", title: "Arcade", icon: Joystick },
-    { tag: "Simulation", title: "Simulation", icon: Factory },
-    { tag: "RPG", title: "RPG", icon: Shield },
-    { tag: "Retro", title: "Retro", icon: Gamepad2 },
-  ];
+  const GENRES = $derived([
+    { tag: "Action", title: t("genres.action"), icon: Sword },
+    { tag: "Platformer", title: t("genres.platformers"), icon: Footprints },
+    { tag: "Roguelite", title: t("genres.roguelites"), icon: Dice5 },
+    { tag: "Shooter", title: t("genres.shooters"), icon: Crosshair },
+    { tag: "Horror", title: t("genres.horror"), icon: Ghost },
+    { tag: "Puzzle", title: t("genres.puzzles"), icon: Puzzle },
+    { tag: "Strategy", title: t("genres.strategy"), icon: Castle },
+    { tag: "Racing", title: t("genres.racing"), icon: CarFront },
+    { tag: "Arcade", title: t("genres.arcade"), icon: Joystick },
+    { tag: "Simulation", title: t("genres.simulation"), icon: Factory },
+    { tag: "RPG", title: t("genres.rpg"), icon: Shield },
+    { tag: "Retro", title: t("genres.retro"), icon: Gamepad2 },
+  ]);
 
-  const POPULAR = [
-    { tag: "Action", title: "Action" },
-    { tag: "Puzzle", title: "Puzzles" },
-    { tag: "Horror", title: "Horror" },
-  ];
+  const POPULAR = $derived([
+    { tag: "Action", title: t("genres.action") },
+    { tag: "Puzzle", title: t("genres.puzzles") },
+    { tag: "Horror", title: t("genres.horror") },
+  ]);
 
   let catalogById = $derived(
     new Map(storage.catalog.map((item) => [item.id, item])),
@@ -171,35 +172,39 @@
     <div class="flex flex-col gap-8 mt-2">
       {#if recentSource}
         <Shelf
-          title={"Because you play " + recentSource.title}
+          title={t("store.becauseYouPlay", { title: recentSource.title })}
           items={becauseData}
         />
       {/if}
       <PickOfTheDay catalog={storage.catalog} />
-      <Shelf title="Recently added" items={recentlyAddedData} newCount={4} />
+      <Shelf
+        title={t("store.recentlyAdded")}
+        items={recentlyAddedData}
+        newCount={4}
+      />
       <GenreGrid genres={GENRES} catalog={storage.catalog} />
       <Shelf
-        title={"Popular in " + popularRows[0].title}
+        title={t("store.popularIn", { name: popularRows[0].title })}
         items={popularRows[0].items}
         href={tagUrl(popularRows[0].tag)}
-        linkText={"See all " + popularRows[0].title}
+        linkText={t("store.seeAllIn", { name: popularRows[0].title })}
       />
       <CollectionGrid {collections} />
       {#each popularRows.slice(1) as row (row.tag)}
         <Shelf
-          title={"Popular in " + row.title}
+          title={t("store.popularIn", { name: row.title })}
           items={row.items}
           href={tagUrl(row.tag)}
-          linkText={"See all " + row.title}
+          linkText={t("store.seeAllIn", { name: row.title })}
         />
       {/each}
       <Card class="flex-col sm:flex-row sm:items-center mx-4" size="sm">
         <div class="flex flex-col gap-1 min-w-0">
           <p class="font-medium">
-            <Obfuscate text="Not sure what to play?" />
+            <Obfuscate text={t("store.notSureWhatToPlay")} />
           </p>
           <p class="text-sm text-muted">
-            <Obfuscate text="Roll a random pick from the whole catalog." />
+            <Obfuscate text={t("store.rollARandomPickFrom")} />
           </p>
         </div>
         <Button
@@ -208,13 +213,13 @@
         >
           <Dice5 size="16" />
           <span class="pointer-events-none">
-            <Obfuscate text="Random pick" />
+            <Obfuscate text={t("store.randomPick")} />
           </span>
         </Button>
       </Card>
       <section class="flex flex-col gap-3">
         <SectionHeader
-          title="All games"
+          title={t("store.allGames")}
           subtitle={storage.catalog.length + " titles"}
         >
           <SortMenu
@@ -246,8 +251,5 @@
   {/if}
 </div>
 {#if storage.catalog.length > 0 && sortedLibrary.length === 0}
-  <NoResults
-    description="Try checking for typos or adjusting your search terms. Join our Discord server to request a game."
-    discord
-  />
+  <NoResults description={t("store.tryCheckingForTyposOr")} discord />
 {/if}

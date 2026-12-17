@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import AlertDialog from "./AlertDialog.svelte";
   import AlertDialogClose from "./AlertDialogClose.svelte";
@@ -40,7 +41,7 @@
           size="sm"
           class="outline-none flex-1 justify-center"
         >
-          <Obfuscate text="Cancel" />
+          <Obfuscate text={t("common.cancel")} />
         </Button>
       </AlertDialogClose>
       <AlertDialogClose>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import Segmented from "#lib/components/ui/Segmented.svelte";
   import Pill from "#lib/components/ui/Pill.svelte";
   import Logo from "#lib/assets/logo.svelte";
@@ -190,7 +191,7 @@
 
 <svelte:window onclick={handleClickOutside} />
 
-<Head title="Creator" />
+<Head title={t("creator.title")} />
 
 <div
   class="flex flex-col lg:flex-row w-full h-full min-h-0 overflow-y-auto lg:overflow-hidden"
@@ -204,22 +205,23 @@
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Home Logo"
+            aria-label={t("sidebar.homeLogo")}
             href={storage.settings.libraryMode ? "/library" : "/"}
           >
             <Logo class="size-5" />
           </Button>
           <p class="text-sm font-medium">
-            <Obfuscate text="Game"></Obfuscate> Creator
+            <Obfuscate text={t("creator.heading")} />
           </p>
         </div>
       </div>
     </div>
     <div class="flex flex-col gap-2 overflow-y-auto p-2 pt-0 *:shrink-0">
-      <Input bind:value={title} placeholder="Title" />
-      <Input bind:value={developer} placeholder="Developer" />
-      <Textarea bind:value={description} placeholder="Description"></Textarea>
-      <Input bind:value={version} placeholder="Version (Optional)" />
+      <Input bind:value={title} placeholder={t("common.title")} />
+      <Input bind:value={developer} placeholder={t("common.developer")} />
+      <Textarea bind:value={description} placeholder={t("creator.description")}
+      ></Textarea>
+      <Input bind:value={version} placeholder={t("creator.versionOptional")} />
       <details
         class="relative bg-input/30 rounded-lg border border-input h-9"
         bind:this={tagsNode}
@@ -229,13 +231,17 @@
         >
           {#if tags.length === 0}
             <Tag size="16" />
-            <span>Select Tags</span>
+            <span>{t("library.selectTags")}</span>
             <ChevronDown size="16" />
           {:else if allTagsSelected}
             <Tag size="16" />
           {:else}
             <Tag size="16" />
-            <span> {tags.length > 1 ? tags.length + " Tags" : tags[0]}</span>
+            <span>
+              {tags.length > 1
+                ? t("creator.tagCount", { count: tags.length })
+                : tags[0]}
+            </span>
             <ChevronDown size="16" />
           {/if}
         </summary>
@@ -246,7 +252,7 @@
             onclick={(e) => (tags = [])}
             class="rounded-md flex items-center px-2 py-1.5 gap-1.5 cursor-pointer hover:bg-secondary text-sm transition-colors"
           >
-            <p class="select-none">None</p>
+            <p class="select-none">{t("settings.cloaking.none")}</p>
           </button>
           {#each storage.tags as tag}
             <label
@@ -279,19 +285,19 @@
         </div>
       </details>
       <Segmented
-        class="grid grid-cols-3 shrink-0"
+        class="shrink-0 *:flex-auto *:justify-center *:whitespace-nowrap"
         options={[
           { value: "HTML" },
           { value: "Flash" },
-          { value: "Emulation" },
+          { value: "Emulation", label: t("common.emulation") },
         ]}
         value={type}
         onchange={(value) => (type = value)}
       />
       {#if type === "HTML"}
-        <Input bind:value={path} placeholder="Index file path" />
+        <Input bind:value={path} placeholder={t("creator.indexPath")} />
       {:else if type === "Emulation"}
-        <Input bind:value={rom} placeholder="Rom file path" />
+        <Input bind:value={rom} placeholder={t("creator.romPath")} />
         <details
           class="relative bg-input/30 rounded-lg border border-input h-9"
           bind:this={emulatorNode}
@@ -303,7 +309,7 @@
             {#if emulator}
               {emulators.filter((emu) => emu.id === emulator)[0].title}
             {:else}
-              Select Emulator
+              {t("creator.selectEmulator")}
             {/if}
             <ChevronDown size="16" />
           </summary>
@@ -314,7 +320,7 @@
               onclick={(e) => (emulator = "")}
               class="rounded-md flex items-center px-2 py-1.5 gap-1.5 cursor-pointer hover:bg-secondary text-sm transition-colors"
             >
-              <p class="select-none">Clear</p>
+              <p class="select-none">{t("common.clear")}</p>
             </button>
             {#each emulators as eachEmulator}
               <label
@@ -351,7 +357,7 @@
             )?.click()}
         >
           <Upload class="pointer-events-none" size="16" />
-          <span class="pointer-events-none">Upload Hero</span>
+          <span class="pointer-events-none">{t("creator.uploadHero")}</span>
         </Button>
         <input
           class="hidden"
@@ -378,7 +384,7 @@
             )?.click()}
         >
           <Upload class="pointer-events-none" size="16" />
-          <span class="pointer-events-none">Upload Cover</span>
+          <span class="pointer-events-none">{t("creator.uploadCover")}</span>
         </Button>
         <input
           class="hidden"
@@ -405,7 +411,7 @@
             )?.click()}
         >
           <Upload class="pointer-events-none" size="16" />
-          <span class="pointer-events-none">Upload Icon</span>
+          <span class="pointer-events-none">{t("creator.uploadIcon")}</span>
         </Button>
         <input
           class="hidden"
@@ -422,7 +428,7 @@
           }}
         />
       </div>
-      <p class="text-sm">JSON Data</p>
+      <p class="text-sm">{t("creator.jsonData")}</p>
       <Textarea readonly value={JSON.stringify(generateData, null, 2)}
       ></Textarea>
       {#if hero && cover && icon}
@@ -432,12 +438,12 @@
           class="justify-center"
         >
           <Download size="16" />
-          <span>Download Image Assets</span>
+          <span>{t("creator.downloadAssets")}</span>
         </Button>
       {/if}
       <Button variant="outline" onclick={reset} class="justify-center">
         <RefreshCcw size="16" />
-        <span>Reset All</span>
+        <span>{t("creator.resetAll")}</span>
       </Button>
     </div>
   </div>
@@ -456,7 +462,7 @@
               style={"--icon: url('" + icon + "')"}
             ></div>
             <span class="overflow-hidden text-ellipsis">
-              {title || "Title"}
+              {title || t("common.title")}
             </span>
           </div>
         </div>
@@ -473,7 +479,7 @@
             <div
               class="text-nowrap overflow-hidden text-ellipsis text-sm cursor-pointer pt-2 pr-2 flex-1"
             >
-              {title || "Title"}
+              {title || t("common.title")}
             </div>
           </div>
         </div>
@@ -499,7 +505,7 @@
               <h1
                 class="text-3xl sm:text-5xl md:text-6xl font-bold mb-4 md:w-2/3 wrap-break-word"
               >
-                {title || "Title"}
+                {title || t("common.title")}
               </h1>
               <div
                 class="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-2"
@@ -509,12 +515,12 @@
                     class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full cursor-default"
                   >
                     <Play size="20" />
-                    <span>Play</span>
+                    <span>{t("common.play")}</span>
                   </Button>
                   <Button
                     variant="outline"
                     size="icon"
-                    aria-label="Share"
+                    aria-label={t("common.share")}
                     class="rounded-full cursor-default shrink-0"
                   >
                     <ShareNodes size="16" />
@@ -522,7 +528,7 @@
                   <Button
                     variant="outline"
                     size="icon"
-                    aria-label="Options"
+                    aria-label={t("game.options")}
                     class="rounded-full cursor-default shrink-0"
                   >
                     <Ellipsis size="16" />
@@ -536,21 +542,21 @@
                     class="whitespace-nowrap cursor-default shrink-0"
                   >
                     <Clock size="16" />
-                    <span>Last Played</span>
+                    <span>{t("creator.lastPlayed")}</span>
                   </Button>
                   <Button
                     variant="outline"
                     class="whitespace-nowrap cursor-default shrink-0"
                   >
                     <ChartPie size="16" />
-                    <span>Playtime</span>
+                    <span>{t("creator.playtime")}</span>
                   </Button>
                   <Button
                     variant="outline"
                     class="whitespace-nowrap cursor-default shrink-0"
                   >
                     <User size="16" />
-                    <span>{developer || "Developer"}</span>
+                    <span>{developer || t("common.developer")}</span>
                   </Button>
                   {#if version}
                     <Button
@@ -578,7 +584,7 @@
             </div>
           </div>
           <div class="w-full md:w-2/3 md:ml-4">
-            <p>{description || "Description"}</p>
+            <p>{description || t("creator.description")}</p>
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { fetchClientCatalog } from "#lib/clientCatalog.ts";
+import { initI18n } from "#lib/i18n.svelte.ts";
 import { browser } from "$app/env";
 
 export async function load({ fetch }) {
@@ -8,7 +9,10 @@ export async function load({ fetch }) {
     };
   }
 
-  const catalogData = await fetchClientCatalog(fetch);
+  const [catalogData] = await Promise.all([
+    fetchClientCatalog(fetch),
+    initI18n(),
+  ]);
 
   return {
     catalogData,

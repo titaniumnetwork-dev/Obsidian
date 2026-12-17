@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import { WifiOff } from "#lib/components/icons/index.ts";
   import type { Snippet } from "svelte";
   import Obfuscate from "./Obfuscate.svelte";
@@ -6,8 +7,8 @@
 
   let {
     class: className,
-    title = "You're offline",
-    description = "Check your internet connection and try again.",
+    title,
+    description,
     children,
   }: {
     class?: string;
@@ -25,9 +26,11 @@
 >
   <div class="flex flex-col gap-2 max-w-sm items-center">
     <WifiOff class="mb-2" size="32" />
-    <p class="text-base font-medium text-center"><Obfuscate text={title} /></p>
+    <p class="text-base font-medium text-center">
+      <Obfuscate text={title ?? t("offline.title")} />
+    </p>
     <p class="text-muted text-sm text-center text-balance">
-      <Obfuscate text={description} />
+      <Obfuscate text={description ?? t("offline.description")} />
     </p>
   </div>
   {#if children}

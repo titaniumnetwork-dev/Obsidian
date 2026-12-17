@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import type { Snippet } from "svelte";
   import { SearchX } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -7,7 +8,7 @@
   import Button from "./Button.svelte";
 
   let {
-    title = "No results found",
+    title,
     description,
     discord = false,
     action,
@@ -25,7 +26,7 @@
   <div class="flex flex-col gap-2 max-w-sm items-center">
     <SearchX class="mb-2" size="32" />
     <p class="text-base font-medium text-center">
-      <Obfuscate text={title} />
+      <Obfuscate text={title ?? t("ui.noResults")} />
     </p>
     {#if description}
       <p class="text-muted text-sm text-center text-balance">
@@ -36,7 +37,7 @@
   {#if discord}
     <Button onclick={() => openLink("discord")}>
       <SiDiscord title="" size={16} />
-      <span><Obfuscate text="Join Discord Server" /></span>
+      <span><Obfuscate text={t("ui.joinDiscordServer")} /></span>
     </Button>
   {/if}
   {@render action?.()}

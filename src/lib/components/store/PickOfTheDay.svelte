@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import Pill from "#lib/components/ui/Pill.svelte";
   import { ART_PLACEHOLDER } from "#lib/art.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -27,7 +28,7 @@
 
 {#if item}
   <section class="flex flex-col gap-3">
-    <SectionHeader title="Pick of the day" subtitle={dateLabel} />
+    <SectionHeader title={t("store.pickOfTheDay")} subtitle={dateLabel} />
     <div
       style={`--hero: url('/cdn/assets/assets/${item.id}/hero.webp'); --art: url("${ART_PLACEHOLDER}")`}
       class="relative mx-4 min-h-64 sm:h-64 rounded-xl overflow-hidden flex flex-col justify-end [background:var(--hero)_center_40%/cover,var(--art),var(--color-secondary)]"

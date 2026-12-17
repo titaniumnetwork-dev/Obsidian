@@ -10,20 +10,26 @@
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import { ROUTES, canonicalPath } from "#lib/routes.ts";
   import { settingsTabs } from "#lib/settingsTabs.ts";
+  import { t, type MessageKey } from "#lib/i18n.svelte.ts";
   import { storage } from "#lib/storage.svelte.ts";
   import { page } from "$app/state";
 
-  const tabs = [
-    { name: "Home", href: "/", canonical: "/", icon: Home },
+  const tabs: {
+    name: MessageKey;
+    href: string;
+    canonical: string;
+    icon: typeof Home;
+  }[] = [
+    { name: "nav.home", href: "/", canonical: "/", icon: Home },
     {
-      name: "Library",
+      name: "nav.library",
       href: "/library",
       canonical: "/library",
       icon: LayoutGrid,
     },
-    { name: "Store", href: "/store", canonical: "/store", icon: Store },
+    { name: "nav.store", href: "/store", canonical: "/store", icon: Store },
     {
-      name: "Emulation",
+      name: "nav.emulation",
       href: ROUTES.emulation,
       canonical: "/emulation",
       icon: Gamepad,
@@ -52,7 +58,7 @@
       >
         <tab.icon class="shrink-0" size="16" active={isActive} />
         <span class="group-data-[collapsed=true]:hidden">
-          <Obfuscate text={tab.name} />
+          <Obfuscate text={t(tab.name)} />
         </span>
       </a>
     {/if}
@@ -67,7 +73,7 @@
       <div class="flex items-center gap-2">
         <Settings size="16" active={inSettings} />
         <span class="group-data-[collapsed=true]:hidden">
-          <Obfuscate text="Settings" />
+          <Obfuscate text={t("nav.settings")} />
         </span>
       </div>
       <ChevronRight
@@ -92,7 +98,7 @@
             class="shrink-0 group-data-[collapsed=false]:hidden"
           />
           <span class="group-data-[collapsed=true]:hidden">
-            <Obfuscate text={settingsTab.name} />
+            <Obfuscate text={t(settingsTab.name)} />
           </span>
         </a>
       {/each}

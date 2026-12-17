@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "#lib/i18n.svelte.ts";
   import Card from "#lib/components/Card.svelte";
   import { ChevronRight } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
@@ -12,7 +13,7 @@
     subtitle,
     items,
     href,
-    linkText = "See all",
+    linkText,
     newCount = 0,
   }: {
     title: string;
@@ -29,7 +30,7 @@
     <SectionHeader {title} {subtitle}>
       {#if href}
         <Button variant="link" size="sm" {href}>
-          <span><Obfuscate text={linkText} /></span>
+          <span><Obfuscate text={linkText ?? t("common.seeAll")} /></span>
           <ChevronRight size="16" />
         </Button>
       {/if}

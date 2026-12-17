@@ -1,12 +1,26 @@
 <script lang="ts">
+  import {
+    AUTO_LOCALE,
+    LOCALES,
+    localeName,
+    resolveLocale,
+    t,
+  } from "#lib/i18n.svelte.ts";
   import { artFallback } from "#lib/art.ts";
   import { isAdDomain } from "#lib/ads.ts";
   import { aspects } from "#lib/aspects.ts";
-  import { ExternalLink, Gamepad } from "#lib/components/icons/index.ts";
+  import {
+    ChevronDown,
+    ExternalLink,
+    Gamepad,
+    Languages,
+  } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import ShortcutKeys from "#lib/components/ShortcutKeys.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import ChoiceTile from "#lib/components/ui/ChoiceTile.svelte";
+  import Dropdown from "#lib/components/ui/Dropdown.svelte";
+  import DropdownItem from "#lib/components/ui/DropdownItem.svelte";
   import Segmented from "#lib/components/ui/Segmented.svelte";
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
   import SettingRow from "#lib/components/ui/SettingRow.svelte";
@@ -21,6 +35,13 @@
   import { untrack } from "svelte";
 
   let online = $state(true);
+
+  const languageSetting = $derived(storage.settings.language || AUTO_LOCALE);
+  const automaticLanguage = $derived(
+    t("settings.general.languageAutomatic", {
+      name: localeName(resolveLocale(AUTO_LOCALE)),
+    }),
+  );
 
   $effect(() => {
     if (!online) return;
@@ -51,16 +72,17 @@
     }
   });
 
-  const aspectOptions = [
-    { value: "", label: "Default" },
+  const aspectOptions = $derived([
+    { value: "", label: t("common.default") },
     ...aspects.map((aspect) => ({ value: aspect.value, label: aspect.name })),
-  ];
+  ]);
 
-  const overlayOptions: { value: Settings["overlay"]; label: string }[] = [
-    { value: "default", label: "Default" },
-    { value: "compact", label: "Compact" },
-    { value: "overlay", label: "Overlay" },
-  ];
+  const overlayOptions: { value: Settings["overlay"]; label: string }[] =
+    $derived([
+      { value: "default", label: t("common.default") },
+      { value: "compact", label: t("common.compact") },
+      { value: "overlay", label: t("common.overlay") },
+    ]);
 
   let bindingShortcut = $state(false);
 
@@ -79,10 +101,11 @@
     bindingShortcut = false;
   }
 
-  const launchOptions: { value: Settings["launch"]; label: string }[] = [
-    { value: "newTab", label: "New Tab" },
-    { value: "currentTab", label: "Current Tab" },
-  ];
+  const launchOptions: { value: Settings["launch"]; label: string }[] =
+    $derived([
+      { value: "newTab", label: t("settings.general.newTab") },
+      { value: "currentTab", label: t("settings.general.currentTab") },
+    ]);
 
   function updateAdsToggle(e: Event & { currentTarget: HTMLInputElement }) {
     storage.updateSetting("ads", e.currentTarget.checked);
@@ -119,35 +142,75 @@
 <svelte:window bind:online onkeydown={handleShortcutKeydown} />
 
 <div class="flex flex-col gap-6">
-  <SettingGroup title="Behavior">
+  <SettingGroup title={t("settings.general.behavior")}>
+    <SettingRow id="setting-language" layout="inline">
+      {#snippet title()}{t("settings.general.language")}{/snippet}
+      {#snippet description()}{t(
+          "settings.general.languageDescription",
+        )}{/snippet}
+      <Dropdown align="end">
+        {#snippet trigger()}
+          <Languages size="16" class="shrink-0" />
+          <span>
+            {languageSetting === AUTO_LOCALE
+              ? automaticLanguage
+              : localeName(languageSetting)}
+          </span>
+          <ChevronDown size="16" class="shrink-0 text-muted" />
+        {/snippet}
+        {#snippet children(close)}
+          <DropdownItem
+            selected={languageSetting === AUTO_LOCALE}
+            onclick={() => {
+              storage.updateSetting("language", AUTO_LOCALE);
+              close();
+            }}
+          >
+            {automaticLanguage}
+          </DropdownItem>
+          {#each LOCALES as locale (locale.code)}
+            <DropdownItem
+              lang={locale.code}
+              selected={languageSetting === locale.code}
+              onclick={() => {
+                storage.updateSetting("language", locale.code);
+                close();
+              }}
+            >
+              {locale.name}
+            </DropdownItem>
+          {/each}
+        {/snippet}
+      </Dropdown>
+    </SettingRow>
     <SettingRow id="setting-library-mode" layout="inline">
-      {#snippet title()}Library Mode{/snippet}
-      {#snippet description()}Make the library page the home page{/snippet}
+      {#snippet title()}{t("settings.general.libraryMode")}{/snippet}
+      {#snippet description()}{t(
+          "settings.general.libraryModeDescription",
+        )}{/snippet}
       <Switch
-        aria-label="Library Mode"
+        aria-label={t("settings.general.libraryMode")}
         checked={storage.settings.libraryMode}
         onchange={(e) =>
           storage.updateSetting("libraryMode", e.currentTarget.checked)}
       />
     </SettingRow>
     <SettingRow id="setting-keep-screen-awake" layout="inline">
-      {#snippet title()}Keep Screen Awake{/snippet}
+      {#snippet title()}{t("settings.general.keepScreenAwake")}{/snippet}
       {#snippet description()}
-        Stop the screen from dimming or locking while Obsidian is open
+        {t("settings.general.keepScreenAwakeDescription")}
       {/snippet}
       <Switch
-        aria-label="Keep Screen Awake"
+        aria-label={t("settings.general.keepScreenAwake")}
         checked={storage.settings.keepAwake}
         onchange={(e) =>
           storage.updateSetting("keepAwake", e.currentTarget.checked)}
       />
     </SettingRow>
     <SettingRow id="setting-launch-mode">
-      {#snippet title()}Launch Mode{/snippet}
+      {#snippet title()}{t("settings.general.launchMode")}{/snippet}
       {#snippet description()}
-        <Obfuscate
-          text="Open games in a new tab or stay in the current tab. Useful for proxying Obsidian."
-        />
+        <Obfuscate text={t("settings.general.openGamesInANew")} />
       {/snippet}
       <Segmented
         options={launchOptions}
@@ -157,11 +220,11 @@
     </SettingRow>
   </SettingGroup>
 
-  <SettingGroup title="Playing">
+  <SettingGroup title={t("settings.general.playing")}>
     <SettingRow id="setting-aspect-ratio">
-      {#snippet title()}Aspect Ratio{/snippet}
+      {#snippet title()}{t("settings.general.aspectRatio")}{/snippet}
       {#snippet description()}
-        <Obfuscate text="Change the size in which the game is rendered" />
+        <Obfuscate text={t("settings.general.changeTheSizeInWhich")} />
       {/snippet}
       <Segmented
         options={aspectOptions}
@@ -170,9 +233,11 @@
       />
     </SettingRow>
     <SettingRow id="setting-game-controls" layout="wide">
-      {#snippet title()}<Obfuscate text="Game Controls" />{/snippet}
+      {#snippet title()}<Obfuscate
+          text={t("settings.general.gameControls")}
+        />{/snippet}
       {#snippet description()}
-        <Obfuscate text="Change the in game controls style" />
+        <Obfuscate text={t("settings.general.changeTheInGameControls")} />
       {/snippet}
       <div class="grid grid-cols-3 gap-2 w-full md:w-96">
         {#each overlayOptions as option (option.value)}
@@ -190,12 +255,12 @@
     </SettingRow>
     {#if storage.settings.overlay === "overlay"}
       <SettingRow id="setting-overlay-shortcut">
-        {#snippet title()}Overlay Shortcut{/snippet}
+        {#snippet title()}{t("settings.general.overlayShortcut")}{/snippet}
         {#snippet description()}
           {#if bindingShortcut}
-            Press the keys you want, or Esc to reset
+            {t("settings.general.overlayShortcutBinding")}
           {:else}
-            Press this while playing to show or hide the controls
+            {t("settings.general.overlayShortcutDescription")}
           {/if}
         {/snippet}
         <Button
@@ -203,11 +268,11 @@
           data-active={bindingShortcut}
           onclick={() => (bindingShortcut = !bindingShortcut)}
           onblur={() => (bindingShortcut = false)}
-          aria-label="Change Overlay Shortcut"
+          aria-label={t("settings.general.changeOverlayShortcut")}
           class="outline-none"
         >
           {#if bindingShortcut}
-            <span>Press keys...</span>
+            <span>{t("settings.general.pressKeys")}</span>
           {:else}
             <ShortcutKeys shortcut={storage.settings.overlayShortcut} />
           {/if}
@@ -225,14 +290,16 @@
         <div class="flex-1 min-w-0 flex flex-col justify-between gap-4">
           <div class="flex items-start justify-between gap-4 [&>input]:mt-0.5">
             <div class="min-w-0 flex flex-col gap-0.5">
-              <p class="font-medium">Discord Rich Presence</p>
+              <p class="font-medium">
+                {t("settings.general.discordRichPresence")}
+              </p>
               <p class="text-muted">
-                <Obfuscate text="Show your active game on Discord" />
+                <Obfuscate text={t("settings.general.showYourActiveGameOn")} />
               </p>
             </div>
             {#if discordPresence.connected}
               <Switch
-                aria-label="Discord Rich Presence"
+                aria-label={t("settings.general.discordRichPresence")}
                 checked={storage.settings.discordPresence}
                 disabled={!online}
                 class={!online ? "disabled:opacity-100" : ""}
@@ -250,7 +317,7 @@
                 class="shrink-0 {!online ? 'disabled:opacity-100' : ''}"
               >
                 <SiDiscord size={16} />
-                <span>Connect Discord</span>
+                <span>{t("settings.general.connectDiscord")}</span>
               </Button>
             {/if}
           </div>
@@ -279,7 +346,7 @@
                 class={!online ? "disabled:opacity-100" : ""}
                 onclick={() => discordPresence.disconnect()}
               >
-                Disconnect
+                {t("settings.general.disconnect")}
               </Button>
             </div>
           {/if}
@@ -291,9 +358,9 @@
             : ''}"
         >
           <div class="flex items-center justify-between text-xs text-muted">
-            <span class="font-semibold">Playing</span>
+            <span class="font-semibold">{t("settings.general.playing")}</span>
             {#if discordPresence.connected && !storage.settings.discordPresence}
-              <span>Disabled</span>
+              <span>{t("common.disabled")}</span>
             {/if}
           </div>
           <div class="flex items-center gap-3">
@@ -331,7 +398,7 @@
           <div
             class="h-7 rounded-md bg-secondary border border-border text-xs font-medium flex items-center justify-center gap-1.5 text-foreground/90"
           >
-            <span>Play on Obsidian</span>
+            <span>{t("settings.general.playOnObsidian")}</span>
             <ExternalLink size="12" />
           </div>
         </div>
@@ -340,17 +407,19 @@
   {/if}
 
   {#if isAdDomain()}
-    <SettingGroup title="Support">
+    <SettingGroup title={t("settings.general.support")}>
       <SettingRow
         id="setting-show-ads"
         layout="inline"
         data-offline={!online}
         class="transition-opacity data-[offline=true]:opacity-50 data-[offline=true]:pointer-events-none"
       >
-        {#snippet title()}Show Ads{/snippet}
-        {#snippet description()}Support Obsidian by showing ads{/snippet}
+        {#snippet title()}{t("settings.general.showAds")}{/snippet}
+        {#snippet description()}{t(
+            "settings.general.showAdsDescription",
+          )}{/snippet}
         <Switch
-          aria-label="Show Ads"
+          aria-label={t("settings.general.showAds")}
           checked={storage.settings.ads}
           disabled={!online}
           class={!online ? "disabled:opacity-100" : ""}
