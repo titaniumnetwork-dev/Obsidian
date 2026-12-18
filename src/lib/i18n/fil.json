@@ -187,7 +187,8 @@
     "recent": "Kamakailan",
     "favorites": "Mga Paborito",
     "placeholder": "Maghanap sa library, tindahan, mga setting, at matematika",
-    "placeholderOffline": "Maghanap ng library, mga setting, at matematika"
+    "placeholderOffline": "Maghanap ng library, mga setting, at matematika",
+    "navigate": "Mag-navigate"
   },
   "card": {
     "new": "Bago",
@@ -207,7 +208,15 @@
     "dropFile": "I-drop ang file dito",
     "uploadHint": "I-click upang mag-upload o mag-drag at mag-drop ng file dito",
     "poweredBy": "Emulation na pinapagana ng {name}",
-    "uploadRom": "Mag-upload ng {name} ROM"
+    "uploadRom": "Mag-upload ng {name} ROM",
+    "recentlyUsed": "Kamakailang ginamit",
+    "systemCount": {
+      "one": "{count} sistema",
+      "other": "{count} na sistema"
+    },
+    "supportedFiles": "Mga sinusuportahang file",
+    "runsLocallyDescription": "Ang iyong file ay bubukas mismo sa browser at hindi kailanman ina-upload.",
+    "moreFrom": "Higit pa mula sa {company}"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "Runner ng kuhol. Pindutin ang space o i-tap para tumalon.",
@@ -565,6 +574,7 @@
       "p21": "Sa ilalim ng Seksyon 512(f) ng DMCA, sinumang sadyang magmisrepresent na ang materyal ay lumalabag, o na ito ay inalis nang hindi sinasadya, ay maaaring managot para sa mga pinsala. Kung hindi ka sigurado kung ang materyal ay lumalabag sa iyong mga karapatan, isaalang-alang ang pakikipag-usap sa isang abogado bago magpadala ng paunawa.",
       "p22": "5. Makipag-ugnayan sa Aming Itinalagang Ahente",
       "p23": "Upang magsumite ng DMCA notice o counter-notice, mangyaring ipadala ang kinakailangang impormasyon sa aming itinalagang copyright agent sa"
-    }
+    },
+    "translationNotice": "Ang pahinang ito ay awtomatikong isinalin. Kung ang pagsasaling ito ay naiiba sa Ingles na bersyon, ang Ingles na bersyon ay nalalapat."
   }
 }

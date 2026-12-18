@@ -187,7 +187,8 @@
     "recent": "Ostatnie",
     "favorites": "Ulubione",
     "placeholder": "Przeszukuj bibliotekę, sklep, ustawienia i matematykę",
-    "placeholderOffline": "Przeszukaj bibliotekę, ustawienia i matematykę"
+    "placeholderOffline": "Przeszukaj bibliotekę, ustawienia i matematykę",
+    "navigate": "Nawiguj"
   },
   "card": {
     "new": "Nowy",
@@ -207,7 +208,17 @@
     "dropFile": "Upuść plik tutaj",
     "uploadHint": "Kliknij, aby przesłać lub przeciągnij i upuść plik tutaj",
     "poweredBy": "Emulacja obsługiwana przez {name}",
-    "uploadRom": "Prześlij {name} ROM"
+    "uploadRom": "Prześlij {name} ROM",
+    "recentlyUsed": "Ostatnio używane",
+    "systemCount": {
+      "few": "{count} systemy",
+      "many": "{count} systemów",
+      "one": "{count} system",
+      "other": "{count} systemów"
+    },
+    "supportedFiles": "Obsługiwane pliki",
+    "runsLocallyDescription": "Twój plik otwiera się bezpośrednio w przeglądarce i nigdy nie jest przesyłany.",
+    "moreFrom": "Więcej od {company}"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "Ślimak biegacz. Naciśnij spację lub dotknij, aby skoczyć.",
@@ -581,6 +592,7 @@
       "p21": "Zgodnie z sekcją 512(f) DMCA każdy, kto świadomie fałszywie oświadczy, że materiał narusza prawa autorskie lub że został usunięty przez pomyłkę, może ponieść odpowiedzialność za szkody. Jeśli nie masz pewności, czy materiał narusza Twoje prawa, przed wysłaniem powiadomienia rozważ rozmowę z prawnikiem.",
       "p22": "5. Skontaktuj się z naszym wyznaczonym agentem",
       "p23": "Aby przesłać DMCA zawiadomienie lub roszczenie wzajemne, prześlij wymagane informacje naszemu wyznaczonemu agentowi ds. praw autorskich pod adresem"
-    }
+    },
+    "translationNotice": "Ta strona została przetłumaczona automatycznie. Jeżeli to tłumaczenie różni się od wersji angielskiej, obowiązuje wersja angielska."
   }
 }

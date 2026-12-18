@@ -187,7 +187,8 @@
     "recent": "En son",
     "favorites": "Favoriler",
     "placeholder": "Kitaplıkta, mağazada, ayarlarda ve matematikte arama yapın",
-    "placeholderOffline": "Kitaplıkta, ayarlarda ve matematikte arama yapın"
+    "placeholderOffline": "Kitaplıkta, ayarlarda ve matematikte arama yapın",
+    "navigate": "Gezin"
   },
   "card": {
     "new": "Yeni",
@@ -207,7 +208,15 @@
     "dropFile": "Dosyayı buraya bırakın",
     "uploadHint": "Bir dosyayı yüklemek için tıklayın veya buraya sürükleyip bırakın",
     "poweredBy": "{name} tarafından desteklenen emülasyon",
-    "uploadRom": "{name} ROM'u yükle"
+    "uploadRom": "{name} ROM'u yükle",
+    "recentlyUsed": "Son kullanılanlar",
+    "systemCount": {
+      "one": "{count} sistem",
+      "other": "{count} sistem"
+    },
+    "supportedFiles": "Desteklenen dosyalar",
+    "runsLocallyDescription": "Dosyanız doğrudan tarayıcıda açılır ve hiçbir zaman yüklenmez.",
+    "moreFrom": "Diğer {company} sistemleri"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "Salyangoz koşucusu. Atlamak için boşluk tuşuna basın veya dokunun.",
@@ -565,6 +574,7 @@
       "p21": "DMCA Bölüm 512(f) uyarınca, materyalin hak ihlalinde bulunduğunu veya yanlışlıkla kaldırıldığını bilerek yanlış beyan eden herhangi bir kişi, zararlardan sorumlu tutulabilir. Materyalin haklarınızı ihlal edip etmediğinden emin değilseniz bildirim göndermeden önce bir avukatla konuşmayı düşünün.",
       "p22": "5. Atanmış Temsilcimizle İletişime Geçin",
       "p23": "Bir DMCA bildirimi veya karşı bildirimi göndermek için lütfen gerekli bilgileri şu adresteki atanmış telif hakkı temsilcimize gönderin:"
-    }
+    },
+    "translationNotice": "Bu sayfa otomatik olarak çevrildi. Bu çevirinin İngilizce versiyondan farklı olması durumunda İngilizce versiyon geçerlidir."
   }
 }

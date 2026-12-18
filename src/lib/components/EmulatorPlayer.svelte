@@ -1,14 +1,21 @@
 <script lang="ts">
   import { t } from "#lib/i18n.svelte.ts";
   import {
+    ArrowLeft,
     Maximize,
     RotateCw,
+    ShieldCheck,
     Upload,
     X,
   } from "#lib/components/icons/index.ts";
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import Button from "#lib/components/ui/Button.svelte";
-  import type { Emulator } from "#lib/emulators.ts";
+  import Card from "#lib/components/ui/Card.svelte";
+  import MenuItem from "#lib/components/ui/MenuItem.svelte";
+  import Pill from "#lib/components/ui/Pill.svelte";
+  import { emulators, formatList, type Emulator } from "#lib/emulators.ts";
+  import { markEmulatorUsed } from "#lib/recentEmulators.ts";
+  import { emuItemUrl, ROUTES } from "#lib/routes.ts";
   import { storage } from "#lib/storage.svelte.ts";
 
   let {
@@ -32,9 +39,16 @@
     storage.settings.overlay === "default" ? "default" : "compact",
   );
   const aspectRatio = $derived(storage.settings.aspect || "h-full w-full");
+  const formats = $derived(formatList(emulator));
+  const related = $derived(
+    emulators.filter(
+      (emu) => emu.company === emulator.company && emu.id !== emulator.id,
+    ),
+  );
 
   function run(file: File | undefined) {
     if (!file) return;
+    markEmulatorUsed(emulator.id);
     playerHidden = false;
     frame?.contentWindow?.postMessage({
       type: "run",
@@ -68,54 +82,95 @@
   }
 </script>
 
-<div class="flex flex-col items-center justify-center px-4 py-4 my-auto">
-  <div
-    class="w-full max-w-xl p-4 sm:p-6 bg-card border border-border rounded-xl flex flex-col gap-4 sm:gap-6"
-  >
-    <div class="flex flex-col gap-4">
-      <div class="flex gap-4 items-center">
-        <emulator.icon class="size-8 shrink-0" />
-        <div class="min-w-0">
-          <p class="font-medium"><Obfuscate text={emulator.title} /></p>
-          <p class="text-sm text-muted">
-            <Obfuscate text={poweredBy} />
-          </p>
-        </div>
+<div class="flex flex-col gap-5 flex-1 p-4">
+  <div class="flex flex-col gap-3">
+    <Button
+      variant="ghost"
+      size="sm"
+      href={ROUTES.emulation}
+      class="self-start -ml-2.5 text-muted"
+    >
+      <ArrowLeft size="16" />
+      <span><Obfuscate text={t("common.emulation")} /></span>
+    </Button>
+    <div class="flex items-center gap-4 min-w-0">
+      <emulator.icon class="size-12 sm:size-14 shrink-0" />
+      <div class="flex flex-col min-w-0">
+        <h1 class="text-xl sm:text-2xl font-semibold truncate">
+          <Obfuscate text={emulator.title} />
+        </h1>
+        <p class="text-sm text-muted truncate">
+          <Obfuscate text={poweredBy} />
+        </p>
       </div>
-      <label
-        data-dragging={isDragging}
-        ondragover={handleDragOver}
-        ondragleave={handleDragLeave}
-        ondrop={handleDrop}
-        class="w-full p-6 sm:p-12 rounded-lg bg-secondary flex flex-col justify-center items-center text-center cursor-pointer gap-4 border border-dashed
- border-transparent data-[dragging=true]:border-input"
-      >
-        <div
-          class="w-10 h-10 rounded-md flex items-center justify-center border border-border"
-        >
-          <Upload size="20" />
-        </div>
-        <div class="flex flex-col items-center gap-2">
-          <h2 class="text-base font-semibold">
-            <Obfuscate text={uploadLabel} />
-          </h2>
-          <p class="text-sm text-muted">
-            <Obfuscate
-              text={isDragging
-                ? t("emulation.dropFile")
-                : t("emulation.uploadHint")}
-            />
-          </p>
-        </div>
-        <input
-          bind:this={uploadButton}
-          onchange={(e) => run(e.currentTarget.files?.[0])}
-          type="file"
-          accept={emulator.accept}
-          class="hidden"
-        />
-      </label>
     </div>
+  </div>
+  <div class="flex flex-col lg:flex-row gap-4 flex-1">
+    <label
+      data-dragging={isDragging}
+      ondragover={handleDragOver}
+      ondragleave={handleDragLeave}
+      ondrop={handleDrop}
+      class="group/drop flex-1 min-h-64 lg:min-h-96 p-6 rounded-xl border border-dashed border-input bg-card flex flex-col justify-center items-center text-center gap-4 cursor-pointer transition-colors hover:bg-secondary has-focus-visible:border-primary data-[dragging=true]:border-primary data-[dragging=true]:bg-secondary"
+    >
+      <div
+        class="size-14 rounded-full bg-secondary flex items-center justify-center group-hover/drop:bg-background group-data-[dragging=true]/drop:bg-background"
+      >
+        <Upload size="24" />
+      </div>
+      <div class="flex flex-col items-center gap-1.5">
+        <h2 class="text-base font-semibold">
+          <Obfuscate text={uploadLabel} />
+        </h2>
+        <p class="text-sm text-muted text-balance">
+          <Obfuscate
+            text={isDragging
+              ? t("emulation.dropFile")
+              : t("emulation.uploadHint")}
+          />
+        </p>
+      </div>
+      <input
+        bind:this={uploadButton}
+        onchange={(e) => run(e.currentTarget.files?.[0])}
+        type="file"
+        accept={emulator.accept}
+        class="sr-only"
+      />
+    </label>
+    <aside class="flex flex-col gap-4 lg:w-80 shrink-0">
+      <Card size="sm">
+        <h2 class="font-medium">
+          <Obfuscate text={t("emulation.supportedFiles")} />
+        </h2>
+        <div class="flex flex-wrap gap-1.5">
+          {#each formats as format (format)}
+            <Pill class="font-mono">{format}</Pill>
+          {/each}
+        </div>
+        <p class="flex gap-2 text-muted">
+          <ShieldCheck size="16" class="shrink-0 mt-0.5" />
+          <Obfuscate text={t("emulation.runsLocallyDescription")} />
+        </p>
+      </Card>
+      {#if related.length > 0}
+        <Card size="sm" class="gap-2">
+          <h2 class="font-medium">
+            <Obfuscate
+              text={t("emulation.moreFrom", { company: emulator.company })}
+            />
+          </h2>
+          <div class="flex flex-col -mx-2">
+            {#each related as emu (emu.id)}
+              <MenuItem href={emuItemUrl(emu.id)}>
+                <emu.icon class="size-6 shrink-0" />
+                <span class="truncate"><Obfuscate text={emu.title} /></span>
+              </MenuItem>
+            {/each}
+          </div>
+        </Card>
+      {/if}
+    </aside>
   </div>
 </div>
 <div class={playerHidden ? " hidden" : ""}>

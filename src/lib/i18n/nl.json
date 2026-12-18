@@ -187,7 +187,8 @@
     "recent": "Recent",
     "favorites": "Favorieten",
     "placeholder": "Zoek in bibliotheek, winkel, instellingen en wiskunde",
-    "placeholderOffline": "Zoek in bibliotheek, instellingen en wiskunde"
+    "placeholderOffline": "Zoek in bibliotheek, instellingen en wiskunde",
+    "navigate": "Navigeren"
   },
   "card": {
     "new": "Nieuw",
@@ -207,7 +208,15 @@
     "dropFile": "Zet het bestand hier neer",
     "uploadHint": "Klik om een ​​bestand hier te uploaden of te slepen en neer te zetten",
     "poweredBy": "Emulatie mogelijk gemaakt door {name}",
-    "uploadRom": "Upload {name} ROM"
+    "uploadRom": "Upload {name} ROM",
+    "recentlyUsed": "Recent gebruikt",
+    "systemCount": {
+      "one": "{count} systeem",
+      "other": "{count} systemen"
+    },
+    "supportedFiles": "Ondersteunde bestanden",
+    "runsLocallyDescription": "Uw bestand wordt rechtstreeks in de browser geopend en wordt nooit geüpload.",
+    "moreFrom": "Meer van {company}"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "Slak loper. Druk op de spatiebalk of tik om te springen.",
@@ -565,6 +574,7 @@
       "p21": "Op grond van Sectie 512(f) van DMCA kan iedereen die willens en wetens een verkeerde voorstelling geeft van het feit dat materiaal inbreuk maakt, of dat het per ongeluk is verwijderd, aansprakelijk zijn voor schadevergoeding. Als u niet zeker weet of materiaal inbreuk maakt op uw rechten, overweeg dan om met een advocaat te praten voordat u een kennisgeving verzendt.",
       "p22": "5. Neem contact op met onze aangewezen agent",
       "p23": "Als u een DMCA kennisgeving of tegenvordering wilt indienen, stuurt u de vereiste informatie naar onze aangewezen auteursrechtagent op"
-    }
+    },
+    "translationNotice": "Deze pagina is automatisch vertaald. Indien deze vertaling afwijkt van de Engelse versie, is de Engelse versie van toepassing."
   }
 }

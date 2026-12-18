@@ -187,7 +187,8 @@
     "recent": "Récent",
     "favorites": "Favoris",
     "placeholder": "Rechercher dans la bibliothèque, le magasin, les paramètres et les mathématiques",
-    "placeholderOffline": "Rechercher dans la bibliothèque, les paramètres et les mathématiques"
+    "placeholderOffline": "Rechercher dans la bibliothèque, les paramètres et les mathématiques",
+    "navigate": "Naviguer"
   },
   "card": {
     "new": "Nouveau",
@@ -207,7 +208,15 @@
     "dropFile": "Déposez le fichier ici",
     "uploadHint": "Cliquez pour télécharger ou glisser-déposer un fichier ici",
     "poweredBy": "Émulation alimentée par {name}",
-    "uploadRom": "Télécharger la ROM {name}"
+    "uploadRom": "Télécharger la ROM {name}",
+    "recentlyUsed": "Récemment utilisé",
+    "systemCount": {
+      "one": "{count} système",
+      "other": "{count} systèmes"
+    },
+    "supportedFiles": "Fichiers pris en charge",
+    "runsLocallyDescription": "Votre fichier s'ouvre directement dans le navigateur et n'est jamais téléchargé.",
+    "moreFrom": "Plus de {company}"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "Coureur d'escargot. Appuyez sur espace ou appuyez pour sauter.",
@@ -565,6 +574,7 @@
       "p21": "En vertu de l'article 512(f) du DMCA, quiconque déclare sciemment à tort qu'un contenu est en infraction ou qu'il a été supprimé par erreur peut être tenu responsable de dommages-intérêts. If you are not sure whether material infringes your rights, consider speaking with a lawyer before sending a notice.",
       "p22": "5. Contactez notre agent désigné",
       "p23": "Pour soumettre un DMCA avis ou contre-avis, veuillez envoyer les informations requises à notre agent des droits d'auteur désigné à l'adresse"
-    }
+    },
+    "translationNotice": "Cette page a été traduite automatiquement. Si cette traduction diffère de la version anglaise, la version anglaise s'applique."
   }
 }

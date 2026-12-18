@@ -305,3 +305,7 @@ export const companies = [
 ];
 
 export const routes = emulators.map((emu) => emu.id);
+
+export function formatList(emulator: Emulator) {
+  return emulator.accept.split(",").map((format) => format.trim());
+}

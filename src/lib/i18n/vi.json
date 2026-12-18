@@ -187,7 +187,8 @@
     "recent": "Gần đây",
     "favorites": "Yêu thích",
     "placeholder": "Tìm kiếm thư viện, cửa hàng, cài đặt và toán học",
-    "placeholderOffline": "Tìm kiếm thư viện, cài đặt và toán học"
+    "placeholderOffline": "Tìm kiếm thư viện, cài đặt và toán học",
+    "navigate": "Điều hướng"
   },
   "card": {
     "new": "Mới",
@@ -207,7 +208,14 @@
     "dropFile": "Thả tập tin vào đây",
     "uploadHint": "Bấm để tải lên hoặc kéo thả file vào đây",
     "poweredBy": "Mô phỏng được cung cấp bởi {name}",
-    "uploadRom": "Tải lên {name} ROM"
+    "uploadRom": "Tải lên {name} ROM",
+    "recentlyUsed": "Được sử dụng gần đây",
+    "systemCount": {
+      "other": "{count} hệ thống"
+    },
+    "supportedFiles": "Các tập tin được hỗ trợ",
+    "runsLocallyDescription": "Tệp của bạn mở ngay trong trình duyệt và không bao giờ được tải lên.",
+    "moreFrom": "Thêm từ {company}"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "Người chạy ốc sên. Nhấn phím cách hoặc nhấn để nhảy.",
@@ -557,6 +565,7 @@
       "p21": "Theo Mục 512(f) của DMCA, bất kỳ ai cố tình xuyên tạc rằng tài liệu đó là vi phạm hoặc tài liệu đó bị xóa do nhầm lẫn, có thể phải chịu trách nhiệm bồi thường thiệt hại. Nếu bạn không chắc liệu tài liệu có vi phạm quyền của mình hay không, hãy cân nhắc việc nói chuyện với luật sư trước khi gửi thông báo.",
       "p22": "5. Liên hệ với đại lý được chỉ định của chúng tôi",
       "p23": "Để gửi thông báo DMCA hoặc thông báo phản đối, vui lòng gửi thông tin được yêu cầu đến đại diện bản quyền được chỉ định của chúng tôi tại"
-    }
+    },
+    "translationNotice": "Trang này được dịch tự động. Nếu bản dịch này khác với bản tiếng Anh thì bản tiếng Anh sẽ được áp dụng."
   }
 }

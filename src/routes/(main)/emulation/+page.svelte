@@ -8,11 +8,15 @@
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
-  import { companies, emulators } from "#lib/emulators.ts";
-  import { emuItemUrl } from "#lib/routes.ts";
+  import EmulatorTile from "#lib/components/EmulatorTile.svelte";
+  import SectionHeader from "#lib/components/store/SectionHeader.svelte";
+  import { companies, emulators, type Emulator } from "#lib/emulators.ts";
+  import { readRecentEmulators } from "#lib/recentEmulators.ts";
   import { filterAndRankEmulators } from "#lib/search.ts";
+  import { isDefined } from "#lib/guards.ts";
   import { removeURLParam, setURLParam } from "#lib/utils.ts";
   import { page } from "$app/state";
+  import { onMount } from "svelte";
 
   let searchQuery = $state(page.data.search || "");
   let filterCompany = $state("");
@@ -31,9 +35,42 @@
       searchQuery,
     ),
   );
+
+  let recentIds = $state<string[]>([]);
+
+  onMount(() => {
+    recentIds = readRecentEmulators();
+  });
+
+  const grouped = $derived(!filterCompany && searchQuery.trim() === "");
+
+  const recent = $derived(
+    recentIds
+      .map((id) => emulators.find((emu) => emu.id === id))
+      .filter(isDefined),
+  );
+
+  const groups = $derived(
+    companies
+      .map((company) => ({
+        company,
+        items: filteredEmulators.filter((emu) => emu.company === company),
+      }))
+      .filter((group) => group.items.length > 0),
+  );
 </script>
 
-<Head title="Obsidian" />
+<Head title={t("nav.emulation")} />
+
+{#snippet grid(items: Emulator[], detail: "company" | "formats")}
+  <div
+    class="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-2 sm:gap-3 px-4"
+  >
+    {#each items as item (item.id)}
+      <EmulatorTile emulator={item} {detail} />
+    {/each}
+  </div>
+{/snippet}
 
 <div
   class="flex flex-col md:flex-row md:items-center gap-2 p-4 bg-background sticky top-0 z-10 max-md:-mt-safe-top max-md:pt-[calc(1rem+var(--spacing-safe-top))] max-md:-top-safe-top"
@@ -87,32 +124,29 @@
     {/each}
   </div>
 </div>
-<div class="flex flex-col px-4">
-  <div
-    class="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3 sm:gap-4"
-  >
-    {#each filteredEmulators as item (item.id)}
-      <a
-        class="w-full cursor-pointer flex flex-col gap-2 bg-card rounded-lg p-2 text-sm border border-border"
-        href={emuItemUrl(item.id)}
-      >
-        <div
-          class="aspect-square bg-secondary rounded-md flex items-center justify-center"
-        >
-          <item.icon class="size-3/5" />
-        </div>
-        <div class="flex flex-col">
-          <span class="font-medium truncate">
-            <Obfuscate text={item.shortTitle || item.title} />
-          </span>
-          <span class="text-xs text-muted">
-            <Obfuscate text={item.company} />
-          </span>
-        </div>
-      </a>
+{#if grouped}
+  <div class="flex flex-col gap-6 pb-6">
+    {#if recent.length > 0}
+      <section class="flex flex-col gap-3">
+        <SectionHeader title={t("emulation.recentlyUsed")} />
+        {@render grid(recent, "company")}
+      </section>
+    {/if}
+    {#each groups as group (group.company)}
+      <section class="flex flex-col gap-3">
+        <SectionHeader
+          title={group.company}
+          subtitle={t("emulation.systemCount", { count: group.items.length })}
+        />
+        {@render grid(group.items, "formats")}
+      </section>
     {/each}
   </div>
-</div>
+{:else if filteredEmulators.length > 0}
+  <div class="pb-6">
+    {@render grid(filteredEmulators, "company")}
+  </div>
+{/if}
 {#if filteredEmulators.length === 0}
   <NoResults description={t("emulation.tryCheckingForTyposOr")} discord />
 {/if}

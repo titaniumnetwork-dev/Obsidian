@@ -187,7 +187,8 @@
     "recent": "Zuletzt",
     "favorites": "Favoriten",
     "placeholder": "Durchsuchen Sie Bibliothek, Geschäft, Einstellungen und Mathematik",
-    "placeholderOffline": "Durchsuchen Sie Bibliothek, Einstellungen und Mathematik"
+    "placeholderOffline": "Durchsuchen Sie Bibliothek, Einstellungen und Mathematik",
+    "navigate": "Navigieren"
   },
   "card": {
     "new": "Neu",
@@ -207,7 +208,15 @@
     "dropFile": "Datei hier ablegen",
     "uploadHint": "Klicken Sie hier, um eine Datei hochzuladen, oder ziehen Sie sie per Drag & Drop",
     "poweredBy": "Emulation unterstützt von {name}",
-    "uploadRom": "{name} ROM hochladen"
+    "uploadRom": "{name} ROM hochladen",
+    "recentlyUsed": "Zuletzt verwendet",
+    "systemCount": {
+      "one": "{count} System",
+      "other": "{count} Systeme"
+    },
+    "supportedFiles": "Unterstützte Dateien",
+    "runsLocallyDescription": "Ihre Datei wird direkt im Browser geöffnet und nie hochgeladen.",
+    "moreFrom": "Mehr von {company}"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "Schneckenläufer. Drücken Sie die Leertaste oder tippen Sie, um zu springen.",
@@ -565,6 +574,7 @@
       "p21": "Gemäß Abschnitt 512(f) des DMCA kann jeder für Schadensersatz haftbar gemacht werden, der wissentlich falsch angibt, dass Material einen Verstoß darstellt oder dass es versehentlich entfernt wurde. Wenn Sie nicht sicher sind, ob Material Ihre Rechte verletzt, sollten Sie vor dem Versenden einer Mitteilung mit einem Anwalt sprechen.",
       "p22": "5. Kontaktieren Sie unseren zuständigen Vertreter",
       "p23": "Um eine DMCA Mitteilung oder Gegendarstellung einzureichen, senden Sie bitte die erforderlichen Informationen an unseren zuständigen Urheberrechtsbeauftragten unter"
-    }
+    },
+    "translationNotice": "Diese Seite wurde automatisch übersetzt. Wenn diese Übersetzung von der englischen Version abweicht, gilt die englische Version."
   }
 }

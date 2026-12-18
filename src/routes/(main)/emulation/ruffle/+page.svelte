@@ -7,7 +7,7 @@
   const ruffle = emulators.find((emu) => emu.id === "ruffle")!;
 </script>
 
-<Head title="Obsidian" />
+<Head title={ruffle.title} />
 
 <EmulatorPlayer
   emulator={ruffle}

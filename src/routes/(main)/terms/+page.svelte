@@ -25,6 +25,11 @@
         })}
       />
     </p>
+    {#if i18n.locale !== "en"}
+      <p class="text-muted">
+        <Obfuscate text={t("legal.translationNotice")} />
+      </p>
+    {/if}
   </div>
   <p>
     <Obfuscate text={t("legal.terms.p2")} />

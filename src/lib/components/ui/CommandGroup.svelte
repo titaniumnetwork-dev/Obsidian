@@ -9,13 +9,13 @@
   }: HTMLAttributes<HTMLDivElement> & { heading?: string } = $props();
 </script>
 
-<div class={className} {...restProps}>
+<div class={className} role="group" aria-label={heading} {...restProps}>
   {#if heading}
     <div class="text-muted text-xs font-medium px-2 py-1.5">
       {heading}
     </div>
   {/if}
-  <div>
+  <div class="flex flex-col">
     {@render children?.()}
   </div>
 </div>

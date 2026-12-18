@@ -183,11 +183,12 @@
     "noResultsFound": "No results found",
     "noRecentActivity": "No recent activity",
     "math": "Math",
-    "currentlyPlaying": "Currently Playing",
+    "currentlyPlaying": "Currently playing",
     "recent": "Recent",
     "favorites": "Favorites",
     "placeholder": "Search library, store, settings, and math",
-    "placeholderOffline": "Search library, settings, and math"
+    "placeholderOffline": "Search library, settings, and math",
+    "navigate": "Navigate"
   },
   "card": {
     "new": "New",
@@ -207,7 +208,15 @@
     "dropFile": "Drop file here",
     "uploadHint": "Click to upload or drag and drop a file here",
     "poweredBy": "Emulation powered by {name}",
-    "uploadRom": "Upload {name} ROM"
+    "uploadRom": "Upload {name} ROM",
+    "recentlyUsed": "Recently used",
+    "systemCount": {
+      "one": "{count} system",
+      "other": "{count} systems"
+    },
+    "supportedFiles": "Supported files",
+    "runsLocallyDescription": "Your file opens right in the browser and is never uploaded.",
+    "moreFrom": "More from {company}"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "Snail runner. Press space or tap to jump.",
@@ -565,6 +574,7 @@
       "p21": "Under Section 512(f) of the DMCA, anyone who knowingly misrepresents that material is infringing, or that it was removed by mistake, may be liable for damages. If you are not sure whether material infringes your rights, consider speaking with a lawyer before sending a notice.",
       "p22": "5. Contact Our Designated Agent",
       "p23": "To submit a DMCA notice or counter-notice, please send the required information to our designated copyright agent at "
-    }
+    },
+    "translationNotice": "This page was translated automatically. If this translation differs from the English version, the English version applies."
   }
 }

@@ -187,7 +187,8 @@
     "recent": "Recenti",
     "favorites": "Preferiti",
     "placeholder": "Cerca nella libreria, nel negozio, nelle impostazioni e nella matematica",
-    "placeholderOffline": "Cerca libreria, impostazioni e matematica"
+    "placeholderOffline": "Cerca libreria, impostazioni e matematica",
+    "navigate": "Naviga"
   },
   "card": {
     "new": "Nuovo",
@@ -207,7 +208,15 @@
     "dropFile": "Rilascia il file qui",
     "uploadHint": "Fare clic per caricare o trascinare e rilasciare un file qui",
     "poweredBy": "Emulazione fornita da {name}",
-    "uploadRom": "Carica {name} ROM"
+    "uploadRom": "Carica {name} ROM",
+    "recentlyUsed": "Usato di recente",
+    "systemCount": {
+      "one": "{count} sistema",
+      "other": "{count} sistemi"
+    },
+    "supportedFiles": "File supportati",
+    "runsLocallyDescription": "Il tuo file si apre direttamente nel browser e non viene mai caricato.",
+    "moreFrom": "Altro da {company}"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "Corridore di lumache. Premi la barra spaziatrice o tocca per saltare.",
@@ -565,6 +574,7 @@
       "p21": "Ai sensi della Sezione 512(f) del DMCA, chiunque dichiari consapevolmente in modo errato che il materiale costituisce violazione o che è stato rimosso per errore, può essere ritenuto responsabile dei danni. Se non sei sicuro che il materiale violi i tuoi diritti, valuta la possibilità di parlare con un avvocato prima di inviare una notifica.",
       "p22": "5. Contatta il nostro agente designato",
       "p23": "Per inviare una notifica o una contronotifica DMCA, inviare le informazioni richieste al nostro agente di copyright designato all'indirizzo"
-    }
+    },
+    "translationNotice": "Questa pagina è stata tradotta automaticamente. Se questa traduzione differisce dalla versione inglese, si applica la versione inglese."
   }
 }

@@ -187,7 +187,8 @@
     "recent": "Terbaru",
     "favorites": "Favorit",
     "placeholder": "Cari perpustakaan, toko, pengaturan, dan matematika",
-    "placeholderOffline": "Cari perpustakaan, pengaturan, dan matematika"
+    "placeholderOffline": "Cari perpustakaan, pengaturan, dan matematika",
+    "navigate": "Navigasi"
   },
   "card": {
     "new": "Baru",
@@ -207,7 +208,14 @@
     "dropFile": "Letakkan file di sini",
     "uploadHint": "Klik untuk mengunggah atau menarik dan melepas file di sini",
     "poweredBy": "Emulasi didukung oleh {name}",
-    "uploadRom": "Unggah {name} ROM"
+    "uploadRom": "Unggah {name} ROM",
+    "recentlyUsed": "Baru-baru ini digunakan",
+    "systemCount": {
+      "other": "{count} sistem"
+    },
+    "supportedFiles": "File yang didukung",
+    "runsLocallyDescription": "File Anda dibuka langsung di browser dan tidak pernah diunggah.",
+    "moreFrom": "Lainnya dari {company}"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "Pelari siput. Tekan spasi atau ketuk untuk melompat.",
@@ -557,6 +565,7 @@
       "p21": "Berdasarkan Pasal 512(f) DMCA, siapa pun yang dengan sengaja memberikan pernyataan keliru bahwa materi tersebut melanggar, atau bahwa materi tersebut dihapus secara tidak sengaja, dapat bertanggung jawab atas kerugian. Jika Anda tidak yakin apakah materi tersebut melanggar hak Anda, pertimbangkan untuk berbicara dengan pengacara sebelum mengirimkan pemberitahuan.",
       "p22": "5. Hubungi Agen Kami yang Ditunjuk",
       "p23": "Untuk mengirimkan pemberitahuan DMCA atau pemberitahuan tanggapan, harap kirimkan informasi yang diperlukan ke agen hak cipta yang kami tunjuk di"
-    }
+    },
+    "translationNotice": "Halaman ini diterjemahkan secara otomatis. Jika terjemahan ini berbeda dengan versi bahasa Inggris, maka versi bahasa Inggris yang berlaku."
   }
 }

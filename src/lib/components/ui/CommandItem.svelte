@@ -44,7 +44,7 @@
   type="button"
   onpointermove={handlePointerMove}
   class={cn(
-    "w-full rounded-lg transition-colors data-[selected=true]:bg-secondary flex items-center gap-2 text-sm px-2 py-1.5 cursor-pointer truncate",
+    "w-full rounded-md data-[selected=true]:bg-secondary flex items-center gap-2 text-sm text-left px-2 py-1.5 cursor-pointer outline-none",
     className,
   )}
   onclick={(e) => onselect?.(e, ctx)}

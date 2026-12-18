@@ -187,7 +187,8 @@
     "recent": "最近",
     "favorites": "收藏夾",
     "placeholder": "搜尋庫、商店、設定和數學",
-    "placeholderOffline": "搜尋庫、設定和數學"
+    "placeholderOffline": "搜尋庫、設定和數學",
+    "navigate": "導航"
   },
   "card": {
     "new": "新",
@@ -207,7 +208,14 @@
     "dropFile": "將檔案拖曳到此處",
     "uploadHint": "點擊此處上傳或拖放文件",
     "poweredBy": "由 {name} 提供支援的仿真",
-    "uploadRom": "上傳 {name} ROM"
+    "uploadRom": "上傳 {name} ROM",
+    "recentlyUsed": "最近使用",
+    "systemCount": {
+      "other": "{count}個系統"
+    },
+    "supportedFiles": "支援的檔案",
+    "runsLocallyDescription": "您的檔案直接在瀏覽器中打開，並且永遠不會上傳。",
+    "moreFrom": "更多 {company} 系統"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "蝸牛賽跑者。按空白鍵或點擊即可跳躍。",
@@ -557,6 +565,7 @@
       "p21": "根據 DMCA 第 512(f) 條，任何人故意謊稱材料侵權或材料被錯誤刪除，都可能需要承擔損害賠償責任。如果您不確定材料是否侵犯了您的權利，請考慮在發送通知之前諮詢律師。",
       "p22": "5.聯絡我們的指定代理商",
       "p23": "若要提交 DMCA 通知或反通知，請將所需資訊傳送給我們指定的版權代理："
-    }
+    },
+    "translationNotice": "該頁面已自動翻譯。如果此翻譯與英文版本不同，則以英文版本為準。"
   }
 }

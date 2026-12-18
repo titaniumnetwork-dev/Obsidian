@@ -187,7 +187,8 @@
     "recent": "Reciente",
     "favorites": "Favoritos",
     "placeholder": "Buscar biblioteca, tienda, configuración y matemáticas",
-    "placeholderOffline": "Buscar biblioteca, configuración y matemáticas"
+    "placeholderOffline": "Buscar biblioteca, configuración y matemáticas",
+    "navigate": "Navegar"
   },
   "card": {
     "new": "Nuevo",
@@ -207,7 +208,15 @@
     "dropFile": "Soltar archivo aquí",
     "uploadHint": "Haga clic para cargar o arrastre y suelte un archivo aquí",
     "poweredBy": "Emulación impulsada por {name}",
-    "uploadRom": "Subir {name} ROM"
+    "uploadRom": "Subir {name} ROM",
+    "recentlyUsed": "Usado recientemente",
+    "systemCount": {
+      "one": "{count} sistema",
+      "other": "{count} sistemas"
+    },
+    "supportedFiles": "Archivos compatibles",
+    "runsLocallyDescription": "Su archivo se abre directamente en el navegador y nunca se carga.",
+    "moreFrom": "Más de {company}"
   },
   "errors": {
     "snailRunnerPressSpaceOr": "Corredor de caracoles. Presiona la barra espaciadora o toca para saltar.",
@@ -565,6 +574,7 @@
       "p21": "Según la Sección 512(f) de DMCA, cualquier persona que a sabiendas tergiverse que el material está infringiendo, o que fue eliminado por error, puede ser responsable de daños y perjuicios. Si no está seguro de si el material infringe sus derechos, considere hablar con un abogado antes de enviar un aviso.",
       "p22": "5. Comuníquese con nuestro agente designado",
       "p23": "Para enviar un DMCA aviso o contraaviso, envíe la información requerida a nuestro agente de derechos de autor designado al"
-    }
+    },
+    "translationNotice": "Esta página fue traducida automáticamente. Si esta traducción difiere de la versión en inglés, se aplica la versión en inglés."
   }
 }

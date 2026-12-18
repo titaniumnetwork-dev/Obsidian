@@ -16,6 +16,7 @@
   import Command from "#lib/components/ui/Command.svelte";
   import CommandContent from "#lib/components/ui/CommandContent.svelte";
   import CommandEmpty from "#lib/components/ui/CommandEmpty.svelte";
+  import CommandFooter from "#lib/components/ui/CommandFooter.svelte";
   import CommandGroup from "#lib/components/ui/CommandGroup.svelte";
   import CommandInput from "#lib/components/ui/CommandInput.svelte";
   import CommandItem from "#lib/components/ui/CommandItem.svelte";
@@ -381,5 +382,20 @@
         </CommandGroup>
       {/if}
     </CommandList>
+    <CommandFooter>
+      <span class="flex items-center gap-1">
+        <KenneyKeyboardIcon key="ArrowUp" size="size-4" />
+        <KenneyKeyboardIcon key="ArrowDown" size="size-4" />
+        <Obfuscate text={t("search.navigate")} />
+      </span>
+      <span class="flex items-center gap-1">
+        <KenneyKeyboardIcon key="Enter" size="size-4" />
+        <Obfuscate text={t("common.open")} />
+      </span>
+      <span class="flex items-center gap-1 ml-auto">
+        <KenneyKeyboardIcon key="Escape" size="size-4" />
+        <Obfuscate text={t("common.close")} />
+      </span>
+    </CommandFooter>
   </CommandContent>
 </Command>

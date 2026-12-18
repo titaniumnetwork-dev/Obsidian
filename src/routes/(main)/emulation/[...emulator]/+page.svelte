@@ -9,7 +9,7 @@
   const emulator = $derived(emulators.find((emu) => emu.id === data.emulator)!);
 </script>
 
-<Head title="Obsidian" />
+<Head title={emulator.title} />
 
 {#key emulator.id}
   <EmulatorPlayer
