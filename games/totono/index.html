@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>YOU and ME and HER</title>
+<link rel="icon" href="icon.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <img id="bg" alt="">
+  <img id="cg" alt="">
+  <img id="char" alt="">
+</div>
+<div id="textbox" hidden>
+  <div id="name"></div>
+  <div id="text"></div>
+  <div id="hint">▼</div>
+</div>
+<div id="hud" hidden>
+  <button data-act="bklog"></button>
+  <button data-act="config"></button>
+  <button data-act="qsave"></button>
+  <button data-act="qload"></button>
+  <button data-act="hide"></button>
+  <button data-act="save"></button>
+  <button data-act="hskip"></button>
+  <button data-act="flscr"></button>
+</div>
+<div id="title">
+  <img id="tbg" src="ui/title_bg_1.webp" alt="">
+  <div id="parts">
+    <div class="pchar left" data-ch="aoi"><img class="p_off" alt=""><img class="p_on" alt=""></div>
+    <div class="pchar right" data-ch="miyuki"><img class="p_off" alt=""><img class="p_on" alt=""></div>
+    <div class="pchar neko" data-ch="neko"><img class="p_off" alt=""></div>
+  </div>
+  <div class="tinner">
+    <img id="logo" src="ui/logo.webp" alt="YOU and ME and HER">
+    <div class="tmenu">
+      <button class="native" data-act="start"></button>
+      <button class="native" data-act="load"></button>
+      <button class="native" data-act="op"></button>
+      <button class="native" data-act="config"></button>
+    </div>
+    <p class="note" data-i18n="note"></p>
+  </div>
+</div>
+<div id="settings" hidden>
+  <div class="panel">
+    <h2 data-i18n="settings"></h2>
+    <div class="field"><span data-i18n="lang"></span><div class="seg" id="langSeg">
+      <button data-lang="ch">中文</button><button data-lang="en">English</button><button data-lang="ja">日本語</button>
+    </div></div>
+    <div class="field"><span data-i18n="textSpeed"></span><div class="seg" id="speedSeg">
+      <button data-v="slow" data-i18n="slow"></button><button data-v="normal" data-i18n="normal"></button><button data-v="fast" data-i18n="fast"></button><button data-v="instant" data-i18n="instant"></button>
+    </div></div>
+    <div class="field"><span data-i18n="autoSpeed"></span><div class="seg" id="autoSeg">
+      <button data-v="slow" data-i18n="slow"></button><button data-v="normal" data-i18n="normal"></button><button data-v="fast" data-i18n="fast"></button>
+    </div></div>
+    <div class="field"><span data-i18n="bgm"></span><input id="bgmVol" type="range" min="0" max="1" step="0.01"></div>
+    <div class="field"><span data-i18n="voice"></span><input id="voiceVol" type="range" min="0" max="1" step="0.01"></div>
+    <div class="row">
+      <button id="clearSave" data-i18n="clearSave"></button>
+      <button id="toTitle" data-i18n="toTitle"></button>
+      <button id="closeSettings" data-i18n="close"></button>
+    </div>
+  </div>
+</div>
+<video id="op" hidden playsinline></video>
+<div id="slots" hidden>
+  <div class="slotpanel">
+    <h2 id="slotTitle"></h2>
+    <div id="slotList"></div>
+    <div class="row"><button id="closeSlots" data-i18n="close"></button></div>
+  </div>
+</div>
+<div id="choices" hidden><div id="choiceList"></div></div>
+<div id="backlog" hidden>
+  <div class="blog">
+    <div class="bhead"><span data-i18n="backlog"></span><button id="closeBacklog" data-i18n="close"></button></div>
+    <div id="blogList"></div>
+  </div>
+</div>
+<div id="fade"></div>
+<div id="end" hidden><h2>END</h2><p data-i18n="thanks"></p></div>
+<script src="app.js"></script>
+</body>
+</html>

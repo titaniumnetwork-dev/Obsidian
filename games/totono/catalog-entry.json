@@ -1,0 +1,20 @@
+{
+  "title": "YOU and ME and HER: A Love Story",
+  "developer": "Nitroplus",
+  "description": "A browser port of the Nitroplus visual novel, rebuilt from the Steam release: NPK3 archives unpacked, Squirrel scene scripts parsed into an event stream, CGs and backgrounds converted to WebP, voices and BGM kept as OGG.",
+  "id": "5c44ee8e-c8a1-4741-bbe4-69d260cade45",
+  "porter": "083d0823-243e-4504-ad0c-a7e3bfa8cb4c",
+  "type": "HTML",
+  "tags": [
+    "Visual Novel",
+    "Anime",
+    "Romance",
+    "Story Rich",
+    "Singleplayer",
+    "Drama",
+    "Sexual Content"
+  ],
+  "internalVersion": "1",
+  "path": "/index.html",
+  "dateAdded": 1797279338639
+}
