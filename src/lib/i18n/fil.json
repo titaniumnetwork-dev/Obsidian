@@ -69,7 +69,8 @@
       "customCssDescription": "Ultimate customizability",
       "themeAutomatic": "Awtomatiko",
       "themeDark": "Madilim",
-      "themeLight": "Banayad"
+      "themeLight": "Banayad",
+      "flavor": "Flavor"
     },
     "storage": {
       "backups": "Mga backup",

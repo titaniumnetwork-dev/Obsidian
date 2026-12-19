@@ -5,7 +5,10 @@ export interface Theme {
   auto?: boolean;
   hidden?: boolean;
   css?: Record<string, Record<string, string>>;
+  flavors?: string[];
 }
+
+export const removedThemes = ["Fractal", "Molten", "Sunset"];
 
 export const themes: Theme[] = [
   {
@@ -21,60 +24,58 @@ export const themes: Theme[] = [
     primary: "#fff",
   },
   {
-    name: "Valve",
-    primary: "#1a9fff",
+    name: "OLED",
+    primary: "#000000",
   },
   {
-    name: "Turtle",
-    primary: "#028746",
+    name: "Paper",
+    primary: "#2d4bc7",
   },
   {
-    name: "Nord",
-    primary: "#88c0d0",
+    name: "Top Hat",
+    primary: "#ff5861",
   },
   {
-    name: "Fractal",
-    primary: "#f971e4",
-  },
-  {
-    name: "Molten",
-    primary: "#ff6868",
-  },
-  {
-    name: "Metallic",
-    primary: "#2a7152",
-  },
-  {
-    name: "Catppuccin Mocha",
-    primary: "#89b4fa",
-  },
-  {
-    name: "Catppuccin Macchiato",
-    primary: "#8aadf4",
-  },
-  {
-    name: "Catppuccin Frappé",
-    primary: "#8caaee",
-  },
-  {
-    name: "Catppuccin Latte",
-    primary: "#1e66f5",
-  },
-  {
-    name: "Sunset",
-    primary: "#ff7e5f",
+    name: "Basalt",
+    primary: "#e8955a",
   },
   {
     name: "Zen",
     primary: "#d1cfc0",
   },
   {
-    name: "OLED",
-    primary: "#000000",
+    name: "Turtle",
+    primary: "#028746",
   },
   {
-    name: "Top Hat",
-    primary: "#ff5861",
+    name: "Metallic",
+    primary: "#2a7152",
+  },
+  {
+    name: "Valve",
+    primary: "#1a9fff",
+  },
+  {
+    name: "Ultraviolet",
+    primary: "#b49cff",
+  },
+  {
+    name: "Mulberry",
+    primary: "#ffb088",
+  },
+  {
+    name: "Nord",
+    primary: "#88c0d0",
+  },
+  {
+    name: "Catppuccin",
+    primary: "#89b4fa",
+    flavors: [
+      "Catppuccin Mocha",
+      "Catppuccin Macchiato",
+      "Catppuccin Frappé",
+      "Catppuccin Latte",
+    ],
   },
   {
     id: "echo",
@@ -129,6 +130,11 @@ export const themes: Theme[] = [
   {
     name: "Lime",
     primary: "#d8fa99",
+    hidden: true,
+  },
+  {
+    name: "Phosphor",
+    primary: "#3dff7a",
     hidden: true,
   },
 ];

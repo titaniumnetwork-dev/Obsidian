@@ -69,7 +69,8 @@
       "customCssDescription": "Максимальна можливість налаштування",
       "themeAutomatic": "Автоматично",
       "themeDark": "Темний",
-      "themeLight": "Світло"
+      "themeLight": "Світло",
+      "flavor": "Смак"
     },
     "storage": {
       "backups": "Резервне копіювання",

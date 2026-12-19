@@ -69,7 +69,8 @@
       "customCssDescription": "终极可定制性",
       "themeAutomatic": "自动",
       "themeDark": "深色",
-      "themeLight": "灯"
+      "themeLight": "灯",
+      "flavor": "味道"
     },
     "storage": {
       "backups": "备份",

@@ -69,7 +69,8 @@
       "customCssDescription": "Khả năng tùy biến tối đa",
       "themeAutomatic": "Tự động",
       "themeDark": "Tối",
-      "themeLight": "Ánh sáng"
+      "themeLight": "Ánh sáng",
+      "flavor": "Hương vị"
     },
     "storage": {
       "backups": "Sao lưu",

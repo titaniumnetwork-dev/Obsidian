@@ -69,7 +69,8 @@
       "customCssDescription": "अंतिम अनुकूलनशीलता",
       "themeAutomatic": "स्वचालित",
       "themeDark": "अंधेरा",
-      "themeLight": "प्रकाश"
+      "themeLight": "प्रकाश",
+      "flavor": "स्वाद"
     },
     "storage": {
       "backups": "बैकअप",

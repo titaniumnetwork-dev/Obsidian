@@ -28,7 +28,12 @@
     <script>
       try {
         const rawTheme = localStorage.getItem("theme") || "Automatic";
-        const theme = rawTheme === atob("M2toMA==") ? "echo" : rawTheme;
+        const theme =
+          rawTheme === atob("M2toMA==")
+            ? "echo"
+            : ["Fractal", "Molten", "Sunset"].includes(rawTheme)
+              ? "Dark"
+              : rawTheme;
         const dark = matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme =
           theme === "Automatic" ? (dark ? "Dark" : "Light") : theme;

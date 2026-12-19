@@ -69,7 +69,8 @@
       "customCssDescription": "Ultieme aanpasbaarheid",
       "themeAutomatic": "Automatisch",
       "themeDark": "Donker",
-      "themeLight": "Licht"
+      "themeLight": "Licht",
+      "flavor": "Smaak"
     },
     "storage": {
       "backups": "Back-ups",

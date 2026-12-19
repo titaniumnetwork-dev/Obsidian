@@ -69,7 +69,8 @@
       "customCssDescription": "Najwyższa możliwość dostosowania",
       "themeAutomatic": "Automatyczny",
       "themeDark": "Ciemny",
-      "themeLight": "Światło"
+      "themeLight": "Światło",
+      "flavor": "Smak"
     },
     "storage": {
       "backups": "Kopie zapasowe",

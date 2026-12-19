@@ -47,6 +47,7 @@ const HINTS: Record<string, string> = {
   "settings.appearance.look": "appearance settings section",
   "settings.appearance.sharp": "corner style",
   "settings.appearance.soft": "corner style",
+  "settings.appearance.flavor": "color theme variant",
   "settings.appearance.cards": "display style",
   "settings.appearance.showcase": "display style",
   "settings.cloaking.tab": "browser tab",

@@ -69,7 +69,8 @@
       "customCssDescription": "Üstün özelleştirilebilirlik",
       "themeAutomatic": "Otomatik",
       "themeDark": "Koyu",
-      "themeLight": "Işık"
+      "themeLight": "Işık",
+      "flavor": "Lezzet"
     },
     "storage": {
       "backups": "Yedeklemeler",

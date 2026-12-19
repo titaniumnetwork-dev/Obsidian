@@ -69,7 +69,8 @@
       "customCssDescription": "Personalizzazione definitiva",
       "themeAutomatic": "Automatico",
       "themeDark": "Scuro",
-      "themeLight": "Luce"
+      "themeLight": "Luce",
+      "flavor": "Sapore"
     },
     "storage": {
       "backups": "Backup",

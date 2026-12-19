@@ -33,6 +33,7 @@
   import { searchSettings } from "#lib/settingsSearch.ts";
   import { gameComparator } from "#lib/sorting.ts";
   import { storage } from "#lib/storage.svelte.ts";
+  import { unlockTheme } from "#lib/unlockTheme.ts";
   import { goto } from "$app/navigation";
   import { isDefined } from "#lib/guards.ts";
   import type { CatalogItem } from "#lib/types.ts";
@@ -120,6 +121,14 @@
   );
 
   const trimmedQuery = $derived(searchQuery.trim().toLowerCase());
+
+  $effect(() => {
+    if (trimmedQuery !== "sudo" || storage.hiddenThemes.includes("Phosphor"))
+      return;
+    command?.toggle();
+    searchQuery = "";
+    unlockTheme("Phosphor");
+  });
 
   const searchingLibrary = $derived(
     trimmedQuery

@@ -69,7 +69,8 @@
       "customCssDescription": "究極のカスタマイズ性",
       "themeAutomatic": "自動",
       "themeDark": "ダーク",
-      "themeLight": "ライト"
+      "themeLight": "ライト",
+      "flavor": "フレーバー"
     },
     "storage": {
       "backups": "バックアップ",

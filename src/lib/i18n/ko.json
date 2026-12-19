@@ -69,7 +69,8 @@
       "customCssDescription": "최고의 사용자 정의 기능",
       "themeAutomatic": "자동",
       "themeDark": "다크",
-      "themeLight": "라이트"
+      "themeLight": "라이트",
+      "flavor": "맛"
     },
     "storage": {
       "backups": "백업",

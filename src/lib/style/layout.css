@@ -76,26 +76,6 @@ html,
   --theme-muted: #d8dee9;
 }
 
-[data-theme="Fractal"] {
-  --theme-background: #222;
-  --theme-foreground: var(--color-white);
-  --theme-primary-foreground: var(--color-white);
-  --theme-card: #333;
-  --theme-primary: #fa15d8cc;
-  --theme-secondary: #444;
-  --theme-muted: var(--color-neutral-400);
-}
-
-[data-theme="Molten"] {
-  --theme-background: var(--color-black);
-  --theme-foreground: var(--color-neutral-50);
-  --theme-primary-foreground: var(--color-black);
-  --theme-card: var(--color-neutral-900);
-  --theme-primary: var(--color-red-400);
-  --theme-secondary: var(--color-neutral-800);
-  --theme-muted: var(--color-neutral-400);
-}
-
 [data-theme="Metallic"] {
   --theme-background: #0c1618;
   --theme-foreground: var(--color-neutral-50);
@@ -149,16 +129,6 @@ html,
   --theme-input: #bcc0cc;
 }
 
-[data-theme="Sunset"] {
-  --theme-background: #2a2024;
-  --theme-foreground: #f2e9e4;
-  --theme-primary-foreground: white;
-  --theme-card: #392f35;
-  --theme-primary: #ff7e5f;
-  --theme-secondary: #463a41;
-  --theme-muted: #d7c6bc;
-}
-
 [data-theme="Zen"] {
   --theme-background: #141414;
   --theme-foreground: #e8e3da;
@@ -193,6 +163,67 @@ html,
   --theme-muted: #bbbcbe;
   --theme-border: color-mix(in srgb, currentColor 14%, transparent);
   --theme-input: #3b4252;
+}
+
+[data-theme="Paper"] {
+  color-scheme: light;
+  --theme-background: #f2eee6;
+  --theme-foreground: #1d1a16;
+  --theme-primary-foreground: #f7f8ff;
+  --theme-card: #fbf9f4;
+  --theme-primary: #2d4bc7;
+  --theme-secondary: #e7e1d5;
+  --theme-muted: #625a4f;
+  --theme-border: #dcd4c6;
+  --theme-input: #c6bdac;
+}
+
+[data-theme="Basalt"] {
+  --theme-background: #110f0e;
+  --theme-foreground: #f3eee9;
+  --theme-primary-foreground: #1c1009;
+  --theme-card: #1b1816;
+  --theme-primary: #e8955a;
+  --theme-secondary: #2a2522;
+  --theme-muted: #a9a097;
+  --theme-border: rgb(255 240 225 / 9%);
+  --theme-input: rgb(255 240 225 / 14%);
+}
+
+[data-theme="Ultraviolet"] {
+  --theme-background: #0e0c15;
+  --theme-foreground: #eeeaf7;
+  --theme-primary-foreground: #170e33;
+  --theme-card: #16131f;
+  --theme-primary: #b49cff;
+  --theme-secondary: #221e2d;
+  --theme-muted: #a59db9;
+  --theme-border: rgb(230 220 255 / 9%);
+  --theme-input: rgb(230 220 255 / 15%);
+}
+
+[data-theme="Mulberry"] {
+  --theme-background: #190f17;
+  --theme-foreground: #f6e8ee;
+  --theme-primary-foreground: #2b130a;
+  --theme-card: #231621;
+  --theme-primary: #ffb088;
+  --theme-secondary: #33202e;
+  --theme-muted: #bb9fae;
+  --theme-border: rgb(255 225 240 / 9%);
+  --theme-input: rgb(255 225 240 / 15%);
+}
+
+[data-theme="Phosphor"] {
+  --theme-background: #060906;
+  --theme-foreground: #c8f5c8;
+  --theme-primary-foreground: #021006;
+  --theme-card: #0c110c;
+  --theme-primary: #3dff7a;
+  --theme-secondary: #142014;
+  --theme-muted: #7ea67e;
+  --theme-border: rgb(120 255 150 / 12%);
+  --theme-input: rgb(120 255 150 / 20%);
 }
 
 [data-theme="echo"] {
@@ -267,6 +298,7 @@ html,
 
 :is(
   [data-theme="Light"],
+  [data-theme="Paper"],
   [data-theme="Catppuccin Latte"],
   [data-theme="Snail"]
 ) {

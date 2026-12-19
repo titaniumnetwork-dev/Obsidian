@@ -8,6 +8,7 @@ import {
 } from "#lib/versions.ts";
 import { cacheItemArt, syncArtCache, uncacheItemArt } from "./artCache.ts";
 import { carousel, featured } from "./featured.ts";
+import { removedThemes } from "./themes.ts";
 import type { Shortcut } from "#lib/shortcut.ts";
 import type {
   CatalogItem,
@@ -374,8 +375,9 @@ class StorageManager {
     const storedTheme = localStorage.getItem("theme");
     if (storedTheme) {
       this.theme = storedTheme === LEGACY_ECHO_THEME ? "echo" : storedTheme;
-      if (storedTheme === LEGACY_ECHO_THEME) {
-        localStorage.setItem("theme", "echo");
+      if (removedThemes.includes(storedTheme)) this.theme = "Dark";
+      if (this.theme !== storedTheme) {
+        localStorage.setItem("theme", this.theme);
       }
     }
     const scheme = window.matchMedia(darkScheme);

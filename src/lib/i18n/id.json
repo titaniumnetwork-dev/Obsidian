@@ -69,7 +69,8 @@
       "customCssDescription": "Kemampuan penyesuaian tertinggi",
       "themeAutomatic": "Otomatis",
       "themeDark": "Gelap",
-      "themeLight": "Lampu"
+      "themeLight": "Lampu",
+      "flavor": "Rasa"
     },
     "storage": {
       "backups": "Cadangan",

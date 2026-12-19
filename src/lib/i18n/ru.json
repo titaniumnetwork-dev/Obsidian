@@ -69,7 +69,8 @@
       "customCssDescription": "Максимальная настраиваемость",
       "themeAutomatic": "Автоматический",
       "themeDark": "Темный",
-      "themeLight": "Свет"
+      "themeLight": "Свет",
+      "flavor": "Аромат"
     },
     "storage": {
       "backups": "Резервные копии",

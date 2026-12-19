@@ -69,7 +69,8 @@
       "customCssDescription": "Ultimate customizability",
       "themeAutomatic": "Automatic",
       "themeDark": "Dark",
-      "themeLight": "Light"
+      "themeLight": "Light",
+      "flavor": "Flavor"
     },
     "storage": {
       "backups": "Backups",

@@ -1,7 +1,13 @@
 <script lang="ts">
   import { t, type MessageKey } from "#lib/i18n.svelte.ts";
   import { unlockTheme } from "#lib/unlockTheme.ts";
-  import { Key, Moon, Sparkles, Sun } from "#lib/components/icons/index.ts";
+  import {
+    Check,
+    Key,
+    Moon,
+    Sparkles,
+    Sun,
+  } from "#lib/components/icons/index.ts";
   import ChoiceTile from "#lib/components/ui/ChoiceTile.svelte";
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
   import SettingRow from "#lib/components/ui/SettingRow.svelte";
@@ -164,6 +170,15 @@
     return key ? t(key) : name;
   }
 
+  function themeValue(theme: Theme) {
+    if (!theme.flavors) return theme.id ?? theme.name;
+    return theme.flavors.includes(storage.theme)
+      ? storage.theme
+      : theme.flavors[0];
+  }
+
+  const flavors = themes.find((theme) => theme.flavors)?.flavors ?? [];
+
   const roundings = ["Sharp", "Default", "Soft"];
   const roundingLabels: Record<string, MessageKey> = {
     Sharp: "settings.appearance.sharp",
@@ -186,15 +201,47 @@
   );
 </script>
 
+{#snippet flavorPicker()}
+  <div
+    role="group"
+    aria-label={t("settings.appearance.flavor")}
+    class="grid grid-cols-4 size-full"
+  >
+    {#each flavors as flavor (flavor)}
+      {@const flavorName = flavor.replace("Catppuccin ", "")}
+      <button
+        type="button"
+        data-theme={flavor}
+        aria-label={flavorName}
+        title={flavorName}
+        aria-pressed={storage.theme === flavor}
+        onclick={() => storage.updateTheme(flavor)}
+        class="bg-background flex flex-col justify-end gap-1 p-1.5 cursor-pointer relative"
+      >
+        {#if storage.theme === flavor}
+          <span
+            class="absolute top-1.5 right-1.5 size-3.5 rounded-full bg-primary text-primary-foreground flex items-center justify-center"
+          >
+            <Check size="9" />
+          </span>
+        {/if}
+        <span class="h-1.5 w-3/4 rounded-full bg-foreground/80"></span>
+        <span class="h-2.5 w-full rounded-full bg-primary"></span>
+      </button>
+    {/each}
+  </div>
+{/snippet}
+
 {#snippet themeGrid(list: Theme[])}
   <div
     class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2"
   >
     {#each list as theme (theme.id ?? theme.name)}
-      {@const themeKey = theme.id ?? theme.name}
+      {@const themeKey = themeValue(theme)}
       <ChoiceTile
         active={storage.theme === themeKey}
         onclick={() => storage.updateTheme(themeKey)}
+        actions={theme.flavors ? flavorPicker : undefined}
       >
         {#snippet preview()}
           {#if theme.auto}
