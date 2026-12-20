@@ -3,6 +3,8 @@
   import MenuItem from "#lib/components/ui/MenuItem.svelte";
   import { artFallback } from "#lib/art.ts";
   import Head from "#lib/components/Head.svelte";
+  import NativeBanner from "#lib/components/NativeBanner.svelte";
+  import { shouldShowAds } from "#lib/ads.ts";
   import {
     Check,
     ChevronRight,
@@ -45,7 +47,7 @@
   import { resolveGameVersion } from "#lib/versions.ts";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { fade } from "svelte/transition";
 
   let { data } = $props();
@@ -154,6 +156,53 @@
   let showHint = $state(false);
   let frameReady = $state(false);
   let hintShown = false;
+
+  const launchAdSrc = import.meta.env.PUBLIC_ADSTERRA_LAUNCH_SRC?.trim();
+  const launchAdId =
+    import.meta.env.PUBLIC_ADSTERRA_LAUNCH_CONTAINER_ID?.trim();
+  const launchAdViewMs =
+    Number(import.meta.env.PUBLIC_ADSTERRA_LAUNCH_VIEW_MS) || 1000;
+  const launchAdTimeoutMs =
+    Number(import.meta.env.PUBLIC_ADSTERRA_LAUNCH_TIMEOUT_MS) || 3000;
+  const hasLaunchAd = Boolean(
+    launchAdSrc && launchAdId && shouldShowAds(storage.settings.ads),
+  );
+  let launchAdFilled = $state(false);
+  let launchAdDone = $state(!hasLaunchAd);
+
+  if (hasLaunchAd) {
+    setTimeout(() => {
+      if (!launchAdFilled) launchAdDone = true;
+    }, launchAdTimeoutMs);
+  }
+
+  let loadingInfo = $state<HTMLDivElement>();
+  let launchAdSlot = $state<HTMLDivElement>();
+
+  async function launchAdFill() {
+    const before = loadingInfo?.getBoundingClientRect().top ?? 0;
+    launchAdFilled = true;
+    await tick();
+    const shift = before - (loadingInfo?.getBoundingClientRect().top ?? 0);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const options = {
+        duration: 500,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      };
+      loadingInfo?.animate(
+        [{ transform: `translateY(${shift}px)` }, { transform: "none" }],
+        options,
+      );
+      launchAdSlot?.animate(
+        [
+          { transform: `translateY(${shift}px)`, opacity: 0 },
+          { transform: "none", opacity: 1 },
+        ],
+        options,
+      );
+    }
+    setTimeout(() => (launchAdDone = true), launchAdViewMs + 500);
+  }
 
   const toolbarClass = {
     default:
@@ -1405,32 +1454,51 @@
   inert={overlayOpen}
   class="fixed data-[overlay-style=default]:top-[calc(4.25rem+var(--spacing-safe-top))] data-[overlay-style=compact]:top-safe-top data-[overlay-style=overlay]:top-safe-top bottom-0 right-0 left-0 w-full flex items-center justify-center"
 >
-  {#if canPlay && !frameReady}
+  {#if canPlay && (!frameReady || !launchAdDone)}
     <div
       role="status"
       aria-label={t("common.loading")}
       out:fade={{ duration: 250 }}
-      class="absolute inset-0 z-10 bg-background flex flex-col items-center justify-center gap-5 p-6"
+      class="absolute inset-0 z-10 bg-background flex flex-col items-center justify-center p-6 overflow-hidden"
     >
-      {#if game}
-        <img
-          {@attach artFallback}
-          draggable="false"
-          class="size-20 rounded-2xl transition-[opacity,scale] duration-300 starting:opacity-0 starting:scale-90"
-          src={`/cdn/assets/assets/${game.id}/icon.webp`}
-          alt=""
-        />
-      {/if}
-      <div class="flex flex-col items-center gap-3 w-48 max-w-full">
-        <p class="font-medium truncate max-w-full">
-          <Obfuscate text={game?.title ?? ""} />
-        </p>
-        <div class="h-1 w-full rounded-full bg-secondary overflow-hidden">
-          <div
-            class="h-full w-2/5 rounded-full bg-primary animate-loading-bar motion-reduce:animate-none motion-reduce:w-full motion-reduce:opacity-60"
-          ></div>
+      <div
+        bind:this={loadingInfo}
+        class="flex flex-col items-center justify-center gap-5 shrink-0"
+      >
+        {#if game}
+          <img
+            {@attach artFallback}
+            draggable="false"
+            class="size-20 rounded-2xl transition-[opacity,scale] duration-300 starting:opacity-0 starting:scale-90"
+            src={`/cdn/assets/assets/${game.id}/icon.webp`}
+            alt=""
+          />
+        {/if}
+        <div class="flex flex-col items-center gap-3 w-48 max-w-full">
+          <p class="font-medium truncate max-w-full">
+            <Obfuscate text={game?.title ?? ""} />
+          </p>
+          <div class="h-1 w-full rounded-full bg-secondary overflow-hidden">
+            <div
+              class="h-full w-2/5 rounded-full bg-primary animate-loading-bar motion-reduce:animate-none motion-reduce:w-full motion-reduce:opacity-60"
+            ></div>
+          </div>
         </div>
       </div>
+      {#if hasLaunchAd}
+        <div
+          bind:this={launchAdSlot}
+          data-filled={launchAdFilled}
+          class="w-full max-w-xl min-h-0 overflow-hidden data-[filled=false]:absolute data-[filled=false]:invisible"
+        >
+          <NativeBanner
+            src={launchAdSrc}
+            containerId={launchAdId}
+            onfill={launchAdFill}
+            class="pt-8"
+          />
+        </div>
+      {/if}
     </div>
   {/if}
   {#if canPlay}
