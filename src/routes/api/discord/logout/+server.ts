@@ -7,8 +7,15 @@ import {
   revokeDiscordToken,
   verifySameOrigin,
 } from "#lib/server/discord.ts";
+import type { RequestEvent } from "./$types";
 
-export async function POST({ cookies, platform, request, setHeaders, url }) {
+export async function POST({
+  cookies,
+  platform,
+  request,
+  setHeaders,
+  url,
+}: RequestEvent) {
   setHeaders({ "Cache-Control": "no-store" });
 
   if (!verifySameOrigin(request, url)) {

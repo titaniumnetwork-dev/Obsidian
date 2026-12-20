@@ -2,6 +2,7 @@ import { getCatalog } from "#lib/catalog.ts";
 import { resolveGameVersion } from "#lib/versions.ts";
 import { error, json } from "@sveltejs/kit";
 import { env } from "cloudflare:workers";
+import type { RequestEvent } from "./$types";
 
 function encodeKeyUrl(key: string) {
   return "/cdn/assets/" + key.split("/").map(encodeURIComponent).join("/");
@@ -30,7 +31,7 @@ async function listPrefix(bucket: R2Bucket, prefix: string) {
   return files;
 }
 
-export async function GET({ platform, params, url }) {
+export async function GET({ platform, params, url }: RequestEvent) {
   const catalogData = await getCatalog(platform);
   const game = catalogData.find((item) => item.id === params.id);
 

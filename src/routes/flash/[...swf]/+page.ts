@@ -1,3 +1,5 @@
-export async function load({ params }) {
+import type { PageLoadEvent } from "./$types";
+
+export async function load({ params }: PageLoadEvent) {
   return { swf: params.swf };
 }

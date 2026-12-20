@@ -9,8 +9,15 @@ import {
   timingSafeEqual,
 } from "#lib/server/discord.ts";
 import { redirect } from "@sveltejs/kit";
+import type { RequestEvent } from "./$types";
 
-export async function GET({ cookies, platform, request, setHeaders, url }) {
+export async function GET({
+  cookies,
+  platform,
+  request,
+  setHeaders,
+  url,
+}: RequestEvent) {
   setHeaders({ "Cache-Control": "no-store" });
   const clientIp = request.headers.get("cf-connecting-ip") || "local";
   if (!checkRateLimit(`complete:${clientIp}`, 20, 60_000)) {
