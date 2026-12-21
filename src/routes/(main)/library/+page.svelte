@@ -3,10 +3,12 @@
   import NoResults from "#lib/components/ui/NoResults.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import Head from "#lib/components/Head.svelte";
+  import LibraryModeActions from "#lib/components/LibraryModeActions.svelte";
   import {
     ChevronDown,
     Dice5,
     Ghost,
+    LayoutGrid,
     Search,
     Store,
     Tag,
@@ -17,7 +19,6 @@
   import Checkbox from "#lib/components/ui/Checkbox.svelte";
   import Dropdown from "#lib/components/ui/Dropdown.svelte";
   import Button from "#lib/components/ui/Button.svelte";
-  import Card from "#lib/components/ui/Card.svelte";
   import InputGroup from "#lib/components/ui/InputGroup.svelte";
   import InputGroupAddon from "#lib/components/ui/InputGroupAddon.svelte";
   import InputGroupInput from "#lib/components/ui/InputGroupInput.svelte";
@@ -31,6 +32,7 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { untrack } from "svelte";
+  import { toast } from "svelte-sonner";
   import type { GameType } from "#lib/types.ts";
 
   let { data } = $props();
@@ -117,6 +119,27 @@
       ? sortedLibrary.filter((item) => !storage.favorites.includes(item.id))
       : sortedLibrary,
   );
+
+  const showLibraryModePrompt = $derived(
+    storage.library.length > 0 && !storage.libraryModeDismissed,
+  );
+
+  $effect(() => {
+    if (!showLibraryModePrompt) return;
+
+    const id = toast(t("library.libraryMode"), {
+      id: "library-mode",
+      description: t("library.hideTheHomePageAnd"),
+      icon: LayoutGrid,
+      action: LibraryModeActions,
+      class:
+        "flex-wrap data-[expanded=false]:data-[front=false]:overflow-hidden",
+      duration: Number.POSITIVE_INFINITY,
+      dismissible: false,
+    });
+
+    return () => toast.dismiss(id);
+  });
 
   function pickRandom(e: MouseEvent & { currentTarget: HTMLElement }) {
     if (sortedLibrary.length === 0) return;
@@ -260,36 +283,6 @@
     />
   </div>
 </div>
-{#if sortedLibrary.length > 0}
-  {#if !storage.libraryModeDismissed}
-    <Card class="flex-col sm:flex-row sm:items-center mx-4 mb-4" size="sm">
-      <div class="flex flex-col gap-1 min-w-0">
-        <p class="font-medium"><Obfuscate text={t("library.libraryMode")} /></p>
-        <p class="text-sm text-muted">
-          <Obfuscate text={t("library.hideTheHomePageAnd")} />
-        </p>
-      </div>
-      <div class="flex gap-2 w-full sm:w-auto sm:ml-auto shrink-0">
-        <Button
-          class="flex-1 sm:flex-initial justify-center"
-          onclick={() => {
-            (storage.updateSetting("libraryMode", true),
-              storage.setLibraryModeDismissed(true));
-          }}
-        >
-          <span><Obfuscate text={t("common.enable")} /></span>
-        </Button>
-        <Button
-          variant="outline"
-          class="bg-secondary flex-1 sm:flex-initial justify-center"
-          onclick={() => storage.setLibraryModeDismissed(true)}
-        >
-          <span><Obfuscate text={t("common.dismiss")} /></span>
-        </Button>
-      </div>
-    </Card>
-  {/if}
-{/if}
 {#if favoriteItems.length}
   <div class="mx-4 mb-4 py-4 rounded-xl border border-border bg-card">
     <Cards data={favoriteItems} title={t("library.favorites")} />

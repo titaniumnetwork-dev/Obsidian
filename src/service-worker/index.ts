@@ -3,6 +3,7 @@ import { assets, immutable, prerendered } from "$app/manifest";
 import { asset, resolve } from "$app/paths";
 import { self } from "$app/service-worker";
 import { getCacheBytes } from "#lib/cacheSize.ts";
+import { fetchFromGameCdn, getGameCdn } from "#lib/gameCdn.ts";
 
 const STATIC_VERSION = "1";
 const PAGES_CACHE = `app-pages-${version}`;
@@ -16,6 +17,7 @@ const API_ROUTES = ["/api/catalog", "/api/collections", "/api/porters"];
 const API_ROUTE_SET = new Set(API_ROUTES);
 const RUNTIME_PREFIXES = ["/rt/e/", "/rt/r/", "/assets/"];
 const ART_PREFIX = "/cdn/";
+const GAME_CDN = getGameCdn(self.location.hostname);
 
 const normalize = (url: string) => new URL(url, self.location.origin).pathname;
 
@@ -512,7 +514,9 @@ self.addEventListener("fetch", (event) => {
         const cached = await matchCdnCaches(event.request, url.pathname);
         if (cached) return transformEmbeddedResponse(cached, url.pathname);
         try {
-          const res = await fetch(event.request);
+          const res =
+            (await fetchFromGameCdn(GAME_CDN, event.request, url.pathname)) ??
+            (await fetch(event.request));
           return transformEmbeddedResponse(res, url.pathname);
         } catch {
           return Response.error();

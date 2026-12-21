@@ -33,6 +33,7 @@
   import ShortcutKeys from "#lib/components/ShortcutKeys.svelte";
   import Button from "#lib/components/ui/Button.svelte";
   import { discordPresence } from "#lib/discordPresence.svelte.ts";
+  import { getGameCdn } from "#lib/gameCdn.ts";
   import { emulators } from "#lib/emulators.ts";
   import { pauseGame, prepareFrame } from "#lib/gamePause.ts";
   import {
@@ -809,6 +810,21 @@
   let cacheChecked = $state(false);
   let scopeReady = $state(false);
 
+  function waitForActive(registration: ServiceWorkerRegistration) {
+    const worker = registration.installing ?? registration.waiting;
+    if (!worker) return;
+    return new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, 3000);
+      worker.addEventListener("statechange", () => {
+        if (worker.state !== "activated" && worker.state !== "redundant") {
+          return;
+        }
+        clearTimeout(timer);
+        resolve();
+      });
+    });
+  }
+
   const canPlay = $derived(
     Boolean(game && scopeReady && (online || isCachePresent)),
   );
@@ -839,7 +855,7 @@
                       return (
                         (scopePath.startsWith("/cdn/assets/") ||
                           scopePath.startsWith("/cdn/m/")) &&
-                        !scriptUrl.endsWith("/sw-cache.js")
+                        new URL(scriptUrl).pathname !== "/sw-cache.js"
                       );
                     } catch {
                       return false;
@@ -849,11 +865,16 @@
               );
 
               if (id && (activeVersion?.type || game?.type) === "HTML") {
-                await navigator.serviceWorker
-                  .register("/sw-cache.js", {
-                    scope: `/cdn/m/h/${id}/`,
-                  })
-                  .catch(() => {});
+                const gameCdn = getGameCdn(window.location.hostname);
+                const registration = await navigator.serviceWorker
+                  .register(
+                    gameCdn
+                      ? `/sw-cache.js?cdn=${encodeURIComponent(gameCdn)}`
+                      : "/sw-cache.js",
+                    { scope: `/cdn/m/h/${id}/` },
+                  )
+                  .catch(() => null);
+                if (gameCdn && registration) await waitForActive(registration);
               }
             })
             .catch(() => {})

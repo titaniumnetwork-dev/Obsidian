@@ -2,11 +2,7 @@ import { env } from "cloudflare:workers";
 
 const DEFAULT_CACHE_ORIGIN = "https://cache.internal";
 
-export const ISOLATION_HEADERS = {
-  "Cross-Origin-Opener-Policy": "same-origin",
-  "Cross-Origin-Embedder-Policy": "credentialless",
-  "Cross-Origin-Resource-Policy": "cross-origin",
-};
+export { ISOLATION_HEADERS } from "#lib/isolationHeaders.ts";
 
 export const JSON_CACHE_CONTROL =
   "public, max-age=300, s-maxage=300, stale-while-revalidate=86400";

@@ -3,6 +3,23 @@ const scopeMatch = new URL(self.registration.scope).pathname.match(
 );
 const GAME_CACHE = scopeMatch ? `game-${scopeMatch[1]}` : null;
 
+const GAME_CDN = new URL(self.location.href).searchParams.get("cdn") || "";
+const GAME_PATH_RE =
+  /^\/cdn\/(?:assets\/(html|flash|emulation)|m\/([hfe]))\/([^/]+\/[^/]+\/.+)$/;
+const WORKER_ONLY_RE = /(?:\/|\.html?|\.loader\.js|\/Build\/[^/]+\.json)$/i;
+const RANGE_RE = /^bytes=\d+-\d*$/;
+const BLOCKED_STATUSES = new Set([401, 403, 407, 429, 451]);
+const FOLDERS = { h: "html", f: "flash", e: "emulation" };
+const CDN_TIMEOUT_MS = 6000;
+const CDN_RETRY_AFTER_MS = 5 * 60 * 1000;
+const ISOLATION_HEADERS = {
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Embedder-Policy": "credentialless",
+  "Cross-Origin-Resource-Policy": "cross-origin",
+};
+
+let cdnUnavailableUntil = 0;
+
 const EMBED_CSP =
   "default-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: filesystem:; " +
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data:; " +
@@ -87,6 +104,57 @@ async function transformResponse(response, pathname) {
   });
 }
 
+async function fetchFromCdn(request, pathname) {
+  if (!GAME_CDN || Date.now() < cdnUnavailableUntil) return null;
+
+  const match = pathname.match(GAME_PATH_RE);
+  if (!match || WORKER_ONLY_RE.test(pathname)) return null;
+
+  const range = request.headers.get("range");
+  if (range && !RANGE_RE.test(range)) return null;
+
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  request.signal.addEventListener("abort", abort);
+  const timer = setTimeout(abort, CDN_TIMEOUT_MS);
+
+  try {
+    const folder = match[1] ?? FOLDERS[match[2]];
+    const response = await fetch(`${GAME_CDN}/${folder}/${match[3]}`, {
+      credentials: "omit",
+      redirect: "error",
+      headers: range ? { range } : {},
+      signal: controller.signal,
+    });
+    const isFile = response.status === 200 || response.status === 206;
+    const type = response.headers.get("content-type") || "";
+    if (!isFile || /^text\/html\b/i.test(type)) {
+      if (BLOCKED_STATUSES.has(response.status) || response.status >= 500) {
+        cdnUnavailableUntil = Date.now() + CDN_RETRY_AFTER_MS;
+      }
+      await response.body?.cancel();
+      return null;
+    }
+
+    const headers = new Headers(response.headers);
+    if (headers.has("content-encoding")) {
+      headers.delete("content-encoding");
+      headers.delete("content-length");
+    }
+    for (const [name, value] of Object.entries(ISOLATION_HEADERS)) {
+      headers.set(name, value);
+    }
+    return new Response(response.body, { status: response.status, headers });
+  } catch {
+    if (!request.signal.aborted) {
+      cdnUnavailableUntil = Date.now() + CDN_RETRY_AFTER_MS;
+    }
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function getCacheCandidates(pathname) {
   const basePaths = [pathname];
   const legacyPath = toLegacyAssetPath(pathname);
@@ -145,7 +213,9 @@ self.addEventListener("fetch", (event) => {
       }
 
       try {
-        const networkResponse = await fetch(event.request);
+        const networkResponse =
+          (await fetchFromCdn(event.request, url.pathname)) ??
+          (await fetch(event.request));
         return transformResponse(networkResponse, url.pathname);
       } catch {
         return Response.error();
