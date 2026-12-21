@@ -71,7 +71,7 @@
 
   onMount(() => {
     online = navigator.onLine;
-    discordPresence.refreshStatus();
+    if (discordPresence.connected) discordPresence.refreshStatus();
   });
 
   $effect(() => {

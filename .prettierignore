@@ -2,6 +2,7 @@
 .wrangler
 node_modules
 static/rt
+static/cdn
 pnpm-lock.yaml
 worker-configuration.d.ts
 src/lib/cbor-x.js

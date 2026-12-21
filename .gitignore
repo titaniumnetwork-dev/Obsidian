@@ -35,5 +35,6 @@ logs
 
 static/rt/e
 static/rt/r
+static/cdn
 emulatorjs_temp
 drizzle

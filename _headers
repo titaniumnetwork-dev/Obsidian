@@ -6,6 +6,9 @@
 /assets/*
   Cache-Control: public, max-age=86400
 
+/cdn/assets/assets/*
+  Cache-Control: public, max-age=86400
+
 /rt/e/*
   Cache-Control: public, max-age=86400
 

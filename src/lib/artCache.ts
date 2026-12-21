@@ -1,6 +1,7 @@
 import { getCacheBytes } from "#lib/cacheSize.ts";
 
 const ART_FILES = ["icon.webp", "hero.webp", "cover.webp"];
+export const HOME_ART_FILES = ["cover.webp"];
 const CONCURRENCY = 6;
 const MISSING_STORAGE_KEY = "obsidian:missing-art";
 const MISSING_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -146,7 +147,7 @@ export async function uncacheItemArt(id: string, cacheName = "library-assets") {
 }
 
 export async function checkArtCacheReady(
-  groups: { cacheName: string; ids: string[] }[],
+  groups: { cacheName: string; ids: string[]; files?: string[] }[],
 ) {
   if (typeof window === "undefined" || !("caches" in window)) {
     return { ready: false, cached: 0, total: 0, bytes: 0 };
@@ -156,8 +157,10 @@ export async function checkArtCacheReady(
   let total = 0;
   let bytes = 0;
 
-  for (const { cacheName, ids } of groups) {
-    const urls = getArtUrls(ids).filter((url) => !missingArtUrls.has(url));
+  for (const { cacheName, ids, files } of groups) {
+    const urls = getArtUrls(ids, files).filter(
+      (url) => !missingArtUrls.has(url),
+    );
     total += urls.length;
     if (!(await caches.has(cacheName))) continue;
 

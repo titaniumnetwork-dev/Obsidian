@@ -15,6 +15,7 @@ const ART_CACHES = new Set(["library-assets", "home-assets"]);
 const API_ROUTES = ["/api/catalog", "/api/collections", "/api/porters"];
 const API_ROUTE_SET = new Set(API_ROUTES);
 const RUNTIME_PREFIXES = ["/rt/e/", "/rt/r/", "/assets/"];
+const ART_PREFIX = "/cdn/";
 
 const normalize = (url: string) => new URL(url, self.location.origin).pathname;
 
@@ -156,7 +157,9 @@ const ALL_ASSETS = assets.map((item) => normalize(asset(item.path)));
 
 const IMMUTABLE = immutable.map((item) => normalize(resolve(item.path)));
 const STATIC = ALL_ASSETS.filter(
-  (path) => !RUNTIME_PREFIXES.some((prefix) => path.startsWith(prefix)),
+  (path) =>
+    !path.startsWith(ART_PREFIX) &&
+    !RUNTIME_PREFIXES.some((prefix) => path.startsWith(prefix)),
 );
 const PRERENDERED = prerendered.map((item) => normalize(resolve(item.path)));
 

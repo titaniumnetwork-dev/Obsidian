@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from "#lib/i18n.svelte.ts";
   import SettingGroup from "#lib/components/ui/SettingGroup.svelte";
-  import { checkArtCacheReady } from "#lib/artCache.ts";
+  import { checkArtCacheReady, HOME_ART_FILES } from "#lib/artCache.ts";
   import BackupCard from "#lib/components/settings/BackupCard.svelte";
   import DownloadsCard, {
     totalDownloadedBytes,
@@ -48,7 +48,11 @@
     const installedIds = getInstalledIdsForCheck();
     const res = await checkArtCacheReady([
       { cacheName: "library-assets", ids: installedIds },
-      { cacheName: "home-assets", ids: storage.getHomeArtIds() },
+      {
+        cacheName: "home-assets",
+        ids: storage.getHomeArtIds(),
+        files: HOME_ART_FILES,
+      },
     ]);
     if (seq !== artCheckSeq) return;
 

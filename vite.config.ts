@@ -3,7 +3,7 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import crypto from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import mkcert from "vite-plugin-mkcert";
 import { cipherFontPlugin } from "./src/lib/build/cipher-font.ts";
 
@@ -21,7 +21,14 @@ function applyHeaders(
   next();
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
+  if (command === "serve") {
+    Object.assign(
+      process.env,
+      loadEnv(mode, process.cwd(), ["DISCORD_", "SESSION_"]),
+    );
+  }
+
   const buildSalt = crypto.randomBytes(6).toString("hex");
 
   return {

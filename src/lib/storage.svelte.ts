@@ -6,7 +6,12 @@ import {
   getGameVersions,
   resolveGameVersion,
 } from "#lib/versions.ts";
-import { cacheItemArt, syncArtCache, uncacheItemArt } from "./artCache.ts";
+import {
+  cacheItemArt,
+  HOME_ART_FILES,
+  syncArtCache,
+  uncacheItemArt,
+} from "./artCache.ts";
 import { carousel, featured } from "./featured.ts";
 import { removedThemes } from "./themes.ts";
 import type { Shortcut } from "#lib/shortcut.ts";
@@ -352,7 +357,12 @@ class StorageManager {
 
     if (homeArtIds.length > 0) {
       tasks.push(
-        syncArtCache("home-assets", homeArtIds, undefined, onDownloadStart),
+        syncArtCache(
+          "home-assets",
+          homeArtIds,
+          HOME_ART_FILES,
+          onDownloadStart,
+        ),
       );
     }
 

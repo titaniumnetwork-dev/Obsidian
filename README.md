@@ -72,6 +72,8 @@ Obsidian deploys to [Cloudflare Workers](https://workers.cloudflare.com/) with t
 pnpm deploy
 ```
 
+Deploying first runs `pnpm sync-art`, which copies game art from R2 into `static/cdn` with the `files` rclone remote below. Art deployed this way is served as free static files. Art that isn't in the build still loads from R2, so new games work without a deploy, but replacing existing art needs one.
+
 ### Setup Cloudflare R2 Bucket
 
 - Create Bucket
@@ -116,7 +118,7 @@ brew install rclone
 
 ### Upload Games
 
-Run `rclone sync ./ files:files --progress --transfers 32 --checkers 64 --fast-list --buffer-size 64M --exclude-from .rclone-ignore` in the games folder directory
+Run `rclone sync ./ files:files --checksum --progress --transfers 32 --checkers 64 --fast-list --buffer-size 64M --exclude-from .rclone-ignore` in the games folder directory
 
 .rclone-ignore
 

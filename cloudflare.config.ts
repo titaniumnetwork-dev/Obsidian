@@ -13,6 +13,12 @@ export default defineConfig((ctx) => {
           id: "81c3d4cbe1a44af186cc2d95808ccfe7",
           dev: { remote },
         }),
+        ...(ctx.mode !== "production" && {
+          DISCORD_CLIENT_ID: bindings.secret(),
+          DISCORD_CLIENT_SECRET: bindings.secret(),
+          SESSION_SECRET: bindings.secret(),
+          DISCORD_PUBLIC_ORIGIN: bindings.secret(),
+        }),
       },
     },
   };

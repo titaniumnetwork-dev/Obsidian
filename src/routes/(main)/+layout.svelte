@@ -166,7 +166,7 @@
       await storage.loadStorage(catalogData, collectionsData, portersData);
       if (!mountedActive) return;
 
-      if (navigator.onLine) {
+      if (navigator.onLine && discordPresence.connected) {
         discordPresence.refreshStatus();
       }
       requestPersistentStorage();

@@ -12,7 +12,8 @@
     "build": "vite build",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc -p src/service-worker",
     "build-assets": "node build-ruffle.ts && node build-emulatorjs.ts",
-    "deploy": "pnpm run build && cf deploy --prebuilt",
+    "sync-art": "rclone sync files:files/assets static/cdn/assets/assets --include \"*.webp\" --checksum --fast-list",
+    "deploy": "pnpm run sync-art && pnpm run build && cf deploy --prebuilt",
     "translate": "node scripts/translate.ts",
     "format": "prettier --write .",
     "lint": "prettier --check ."
