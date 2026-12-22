@@ -387,6 +387,11 @@ html {
     outline: 2px solid var(--theme-primary);
     outline-offset: 2px;
   }
+
+  [popover]:popover-open,
+  details[open]::details-content {
+    animation: var(--animate-menu-in);
+  }
 }
 
 ::selection {
@@ -470,6 +475,7 @@ html {
   --font-sans:
     "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --animate-menu-in: theme-fade-in 100ms ease-out;
   --animate-shake: shake 300ms ease-in-out infinite;
   --animate-setting-flash: setting-flash 1.6s ease-out;
 

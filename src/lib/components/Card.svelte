@@ -14,6 +14,8 @@
   import { libraryItemUrl } from "#lib/routes.ts";
   import { storage } from "#lib/storage.svelte.ts";
   import { goto } from "$app/navigation";
+  import { prefersReducedMotion } from "svelte/motion";
+  import { fade } from "svelte/transition";
   import Obfuscate from "./Obfuscate.svelte";
   import ConfirmDialog from "./ui/ConfirmDialog.svelte";
   import ContextMenu from "./ui/ContextMenu.svelte";
@@ -34,6 +36,8 @@
     link: string;
     newBadge?: boolean;
   } = $props();
+
+  const crossfadeMs = $derived(prefersReducedMotion.current ? 0 : 150);
 
   let storeLink = $derived(
     (link === "/library/"
@@ -196,42 +200,48 @@
           {/if}
         {/if}
         {#if buttons === "store"}
-          {#if storage.installed.includes(data.id)}
-            {#if storage.active[data.id]}
-              <div class="flex gap-2">
-                <button
-                  aria-label={t("card.hold")}
-                  onclick={(e) => storage.resumeActive(data.id)}
-                  class="cursor-pointer"
-                >
-                  <Pause size="16" />
-                </button>
-                <button
-                  aria-label={t("common.close")}
-                  onclick={(e) => storage.quitActive(data.id)}
-                  class="cursor-pointer"
-                >
-                  <X size="18" />
-                </button>
+          <div class="grid items-center justify-items-end">
+            {#if storage.installed.includes(data.id)}
+              <div
+                transition:fade={{ duration: crossfadeMs }}
+                class="col-start-1 row-start-1 flex gap-2"
+              >
+                {#if storage.active[data.id]}
+                  <button
+                    aria-label={t("card.hold")}
+                    onclick={(e) => storage.resumeActive(data.id)}
+                    class="cursor-pointer"
+                  >
+                    <Pause size="16" />
+                  </button>
+                  <button
+                    aria-label={t("common.close")}
+                    onclick={(e) => storage.quitActive(data.id)}
+                    class="cursor-pointer"
+                  >
+                    <X size="18" />
+                  </button>
+                {:else}
+                  <button
+                    aria-label={t("common.open")}
+                    onclick={(e) => storage.setActive(data.id)}
+                    class="cursor-pointer"
+                  >
+                    <Play size="16" />
+                  </button>
+                {/if}
               </div>
             {:else}
               <button
-                aria-label={t("common.open")}
-                onclick={(e) => storage.setActive(data.id)}
-                class="cursor-pointer"
+                transition:fade={{ duration: crossfadeMs }}
+                aria-label={t("common.save")}
+                onclick={() => storage.install(data.id)}
+                class="col-start-1 row-start-1 cursor-pointer"
               >
-                <Play size="16" />
+                <Plus size="16" />
               </button>
             {/if}
-          {:else}
-            <button
-              aria-label={t("common.save")}
-              onclick={() => storage.install(data.id)}
-              class="cursor-pointer"
-            >
-              <Plus size="16" />
-            </button>
-          {/if}
+          </div>
         {/if}
       </div>
     </div>

@@ -38,6 +38,10 @@
   import { getTagId } from "#lib/tags.ts";
   import { findGameVersion, getGameVersions } from "#lib/versions.ts";
   import { goto } from "$app/navigation";
+  import { tick } from "svelte";
+  import { cubicOut } from "svelte/easing";
+  import { prefersReducedMotion } from "svelte/motion";
+  import { fade } from "svelte/transition";
   import Obfuscate from "./Obfuscate.svelte";
   import ConfirmDialog from "./ui/ConfirmDialog.svelte";
   import Button from "./ui/Button.svelte";
@@ -61,6 +65,7 @@
   );
 
   const isInstalled = $derived(storage.installed.includes(game.id));
+  const isActive = $derived(Boolean(storage.active[game.id]));
   const gameVersions = $derived(getGameVersions(game));
   const savedVersionKey = $derived(storage.selectedVersions[game.id] || null);
   const savedVersion = $derived(
@@ -128,6 +133,60 @@
           : 0
       : 0,
   );
+  const downloadState = $derived.by(() => {
+    if (activeDownload) return "active";
+    if (isCurrentVersionDownloaded)
+      return downloadNeedsUpdate && online ? "update" : "done";
+    return online && !needsVersionChoice ? "idle" : null;
+  });
+
+  let downloadPill = $state<HTMLDivElement>();
+  let pillAnimation: Animation | undefined;
+  let lastPill = { target: "", state: null as string | null };
+
+  async function resizePill(pill: HTMLDivElement) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const from = pill.getBoundingClientRect().width;
+    await tick();
+    pillAnimation?.cancel();
+    if (!pill.isConnected) return;
+    const to = pill.getBoundingClientRect().width;
+    if (from === to) return;
+    pillAnimation = pill.animate(
+      [
+        { width: `${from}px`, overflow: "hidden" },
+        { width: `${to}px`, overflow: "hidden" },
+      ],
+      { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    );
+  }
+
+  $effect.pre(() => {
+    const pill = {
+      target: `${game.id}:${effectiveVersion?.key ?? ""}`,
+      state: downloadState,
+    };
+    const changed =
+      pill.target === lastPill.target && pill.state !== lastPill.state;
+    lastPill = pill;
+    if (changed && downloadPill) resizePill(downloadPill);
+  });
+
+  function motionMs(duration: number) {
+    return prefersReducedMotion.current ? 0 : duration;
+  }
+
+  function easeOpen(node: HTMLElement) {
+    const width = node.offsetWidth;
+    const gap = parseFloat(getComputedStyle(node.parentElement!).columnGap);
+    return {
+      duration: motionMs(200),
+      easing: cubicOut,
+      css: (t: number) =>
+        `overflow: hidden; width: ${t * width}px; margin-left: ${(t - 1) * gap}px; opacity: ${t}`,
+    };
+  }
+
   const playDisabled = $derived(!online && !hasAnyDownloaded);
 
   const catalogById = $derived(
@@ -193,204 +252,246 @@
         class="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-2 w-full"
       >
         <div class="flex items-center gap-2 w-full sm:w-auto">
-          {#if storage.installed.includes(game.id)}
-            {#if storage.active[game.id]}
+          {#key game.id}
+            {#if storage.installed.includes(game.id)}
               <Button
                 disabled={playDisabled}
-                onclick={() => storage.resumeActive(game.id)}
-                class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
-              >
-                <Pause size="20" />
-                <span><Obfuscate text={t("common.resume")} /></span>
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label={t("common.close")}
-                onclick={() => storage.quitActive(game.id)}
-                class="rounded-full shrink-0"
-              >
-                <X size="16" />
-              </Button>
-            {:else}
-              <Button
-                disabled={playDisabled}
-                onclick={() => storage.setActive(game.id)}
-                class="flex-1 sm:flex-none {needsVersionChoice
+                onclick={() =>
+                  isActive
+                    ? storage.resumeActive(game.id)
+                    : storage.setActive(game.id)}
+                class="flex-1 sm:flex-none {needsVersionChoice && !isActive
                   ? 'sm:min-w-42 sm:w-auto px-4'
                   : 'sm:w-42'} justify-center rounded-full"
               >
-                {#if game.id === "db2fd199-a687-4055-818b-6aac58f4f070"}
-                  <Cookie size="20" />
-                {:else}
-                  <Play size="20" />
-                {/if}
-                <span>
-                  <Obfuscate
-                    text={needsVersionChoice
-                      ? t("versions.choose")
-                      : t("common.play")}
-                  />
+                <span class="grid items-center justify-items-center">
+                  {#if isActive}
+                    <span
+                      transition:fade={{ duration: motionMs(150) }}
+                      class="col-start-1 row-start-1 flex items-center gap-1.5"
+                    >
+                      <Pause size="20" />
+                      <span><Obfuscate text={t("common.resume")} /></span>
+                    </span>
+                  {:else}
+                    <span
+                      transition:fade={{ duration: motionMs(150) }}
+                      class="col-start-1 row-start-1 flex items-center gap-1.5"
+                    >
+                      {#if game.id === "db2fd199-a687-4055-818b-6aac58f4f070"}
+                        <Cookie size="20" />
+                      {:else}
+                        <Play size="20" />
+                      {/if}
+                      <span>
+                        <Obfuscate
+                          text={needsVersionChoice
+                            ? t("versions.choose")
+                            : t("common.play")}
+                        />
+                      </span>
+                    </span>
+                  {/if}
                 </span>
               </Button>
-            {/if}
-            {#if activeDownload}
-              <div
-                class="h-9 pl-2.5 pr-1.5 w-26 rounded-full bg-input/30 border border-input flex items-center justify-between text-sm shrink-0"
-              >
-                <LoaderCircle size="16" class="animate-spin shrink-0" />
-                <span class="w-[4ch] text-center tabular-nums">
-                  {downloadProgress}%
-                </span>
-                <button
-                  type="button"
-                  disabled={activeDownload.canceling}
-                  onclick={() =>
-                    gameDownload.cancelDownload(game.id, effectiveVersion?.key)}
-                  aria-label={t("game.cancelDownload")}
-                  class="size-6 rounded-full flex items-center justify-center hover:bg-secondary cursor-pointer disabled:opacity-50 disabled:cursor-default transition-colors shrink-0"
-                >
-                  <X size="16" />
-                </button>
-              </div>
-            {:else if isCurrentVersionDownloaded}
-              {#if downloadNeedsUpdate && online}
-                <Button
-                  variant="outline"
-                  onclick={() =>
-                    gameDownload.downloadGame(game, savedVersion?.key)}
-                  class="rounded-full shrink-0"
-                >
-                  <RotateCw size="16" />
-                  <span><Obfuscate text={t("game.update")} /></span>
-                </Button>
-              {:else}
-                <div
-                  class="h-9 px-3 rounded-full bg-input/30 border border-input flex items-center gap-1.5 text-sm shrink-0"
-                >
-                  <Check size="16" class="shrink-0" />
-                  <span class="hidden sm:inline">
-                    <Obfuscate text={t("game.downloaded")} />
-                  </span>
-                  <span class="text-xs text-muted">
-                    <Obfuscate text={formatBytes(downloadedMeta?.size ?? 0)} />
-                  </span>
+              {#if isActive}
+                <div transition:easeOpen class="shrink-0">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label={t("common.close")}
+                    onclick={() => storage.quitActive(game.id)}
+                    class="rounded-full"
+                  >
+                    <X size="16" />
+                  </Button>
                 </div>
               {/if}
-            {:else if online && !needsVersionChoice}
+              {#if downloadState}
+                <div
+                  bind:this={downloadPill}
+                  class="relative h-9 shrink-0 flex items-stretch rounded-full bg-input/30 border border-input text-sm whitespace-nowrap"
+                >
+                  {#if activeDownload}
+                    <div
+                      out:fade={{ duration: 220 }}
+                      class="absolute inset-0 rounded-full overflow-hidden pointer-events-none"
+                    >
+                      <div
+                        class="h-full bg-primary/20 transition-[translate] duration-200 ease-out motion-reduce:transition-none"
+                        style:translate="{downloadProgress - 100}% 0"
+                      ></div>
+                    </div>
+                  {/if}
+                  {#if activeDownload}
+                    <div
+                      in:fade={{ duration: 150 }}
+                      class="relative w-25.5 pl-2.5 pr-1.5 shrink-0 flex items-center justify-between"
+                    >
+                      <LoaderCircle size="16" class="animate-spin shrink-0" />
+                      <span class="w-[4ch] text-center tabular-nums">
+                        {downloadProgress}%
+                      </span>
+                      <button
+                        type="button"
+                        disabled={activeDownload.canceling}
+                        onclick={() =>
+                          gameDownload.cancelDownload(
+                            game.id,
+                            effectiveVersion?.key,
+                          )}
+                        aria-label={t("game.cancelDownload")}
+                        class="size-6 rounded-full flex items-center justify-center hover:bg-secondary cursor-pointer disabled:opacity-50 disabled:cursor-default transition-colors shrink-0"
+                      >
+                        <X size="16" />
+                      </button>
+                    </div>
+                  {:else if downloadState === "update"}
+                    <div in:fade={{ duration: 150 }} class="shrink-0 flex">
+                      <Button
+                        variant="ghost"
+                        onclick={() =>
+                          gameDownload.downloadGame(game, savedVersion?.key)}
+                        class="h-full rounded-full"
+                      >
+                        <RotateCw size="16" />
+                        <span><Obfuscate text={t("game.update")} /></span>
+                      </Button>
+                    </div>
+                  {:else if downloadState === "done"}
+                    <div
+                      in:fade={{ duration: 150 }}
+                      class="px-3 shrink-0 flex items-center gap-1.5"
+                    >
+                      <Check size="16" class="shrink-0" />
+                      <span class="hidden sm:inline">
+                        <Obfuscate text={t("game.downloaded")} />
+                      </span>
+                      <span class="text-xs text-muted">
+                        <Obfuscate
+                          text={formatBytes(downloadedMeta?.size ?? 0)}
+                        />
+                      </span>
+                    </div>
+                  {:else}
+                    <div in:fade={{ duration: 150 }} class="shrink-0 flex">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("common.download")}
+                        onclick={() =>
+                          gameDownload.downloadGame(game, savedVersion?.key)}
+                        class="size-8.5 rounded-full"
+                      >
+                        <Download size="16" />
+                      </Button>
+                    </div>
+                  {/if}
+                </div>
+              {/if}
               <Button
                 variant="outline"
                 size="icon"
-                aria-label={t("common.download")}
-                onclick={() =>
-                  gameDownload.downloadGame(game, savedVersion?.key)}
+                aria-label={t("common.share")}
+                onclick={async () =>
+                  await navigator.share({
+                    title: game.title,
+                    url: storeItemUrl(game.id),
+                  })}
                 class="rounded-full shrink-0"
               >
-                <Download size="16" />
+                <ShareNodes size="16" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                popovertarget="options"
+                aria-label={t("game.options")}
+                class="[anchor-name:--options-button] rounded-full shrink-0"
+              >
+                <Ellipsis size="16" />
+              </Button>
+              <div
+                popover="auto"
+                id="options"
+                bind:this={optionsMenu}
+                class="[&:popover-open]:flex flex-col bg-card rounded-lg text-foreground [position-anchor:--options-button]
+              [position-area:top_span-left] sm:[position-area:top_span-right] border border-input p-1 mb-2.5 min-w-36"
+              >
+                {#if storage.favorites.includes(game.id)}
+                  <MenuItem
+                    onclick={() => {
+                      storage.removeFavorite(game.id);
+                      optionsMenu?.hidePopover();
+                    }}
+                  >
+                    <Star size="16" variant="solid" />
+                    <span><Obfuscate text={t("common.removeFavorite")} /></span>
+                  </MenuItem>
+                {:else}
+                  <MenuItem
+                    onclick={() => {
+                      storage.addFavorite(game.id);
+                      optionsMenu?.hidePopover();
+                    }}
+                  >
+                    <Star size="16" />
+                    <span><Obfuscate text={t("common.addFavorite")} /></span>
+                  </MenuItem>
+                {/if}
+                {#if isCurrentVersionDownloaded}
+                  <MenuItem
+                    onclick={() => {
+                      gameDownload.removeDownload(
+                        game.id,
+                        gameVersions.length > 0 ? effectiveVersion?.key : null,
+                      );
+                      optionsMenu?.hidePopover();
+                    }}
+                  >
+                    <Trash size="16" />
+                    <span><Obfuscate text={t("game.removeDownload")} /></span>
+                  </MenuItem>
+                {:else if hasAnyDownloaded}
+                  <MenuItem
+                    onclick={() => {
+                      gameDownload.removeDownload(game.id);
+                      optionsMenu?.hidePopover();
+                    }}
+                  >
+                    <Trash size="16" />
+                    <span><Obfuscate text={t("game.removeDownloads")} /></span>
+                  </MenuItem>
+                {/if}
+                <ConfirmDialog
+                  title={t("game.removeFromLibrary")}
+                  description={t("game.thisWillPermanentlyRemoveThis")}
+                  confirmLabel={t("common.remove")}
+                  onconfirm={removeFromLibrary}
+                >
+                  {#snippet trigger()}
+                    <MenuItem>
+                      <Trash size="16" />
+                      <span>
+                        <Obfuscate text={t("common.removeFromLibrary")} />
+                      </span>
+                    </MenuItem>
+                  {/snippet}
+                </ConfirmDialog>
+              </div>
+            {:else}
+              <Button
+                onclick={() => {
+                  storage.install(game.id);
+                  goto(libraryItemUrl(game.id));
+                }}
+                class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
+              >
+                <Plus size="20" />
+                <span><Obfuscate text={t("common.addToLibrary")} /></span>
               </Button>
             {/if}
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t("common.share")}
-              onclick={async () =>
-                await navigator.share({
-                  title: game.title,
-                  url: storeItemUrl(game.id),
-                })}
-              class="rounded-full shrink-0"
-            >
-              <ShareNodes size="16" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              popovertarget="options"
-              aria-label={t("game.options")}
-              class="[anchor-name:--options-button] rounded-full shrink-0"
-            >
-              <Ellipsis size="16" />
-            </Button>
-            <div
-              popover="auto"
-              id="options"
-              bind:this={optionsMenu}
-              class="[&:popover-open]:flex flex-col bg-card rounded-lg text-foreground [position-anchor:--options-button]
-              [position-area:top_span-left] sm:[position-area:top_span-right] border border-input p-1 mb-2.5 min-w-36"
-            >
-              {#if storage.favorites.includes(game.id)}
-                <MenuItem
-                  onclick={() => {
-                    storage.removeFavorite(game.id);
-                    optionsMenu?.hidePopover();
-                  }}
-                >
-                  <Star size="16" variant="solid" />
-                  <span><Obfuscate text={t("common.removeFavorite")} /></span>
-                </MenuItem>
-              {:else}
-                <MenuItem
-                  onclick={() => {
-                    storage.addFavorite(game.id);
-                    optionsMenu?.hidePopover();
-                  }}
-                >
-                  <Star size="16" />
-                  <span><Obfuscate text={t("common.addFavorite")} /></span>
-                </MenuItem>
-              {/if}
-              {#if isCurrentVersionDownloaded}
-                <MenuItem
-                  onclick={() => {
-                    gameDownload.removeDownload(
-                      game.id,
-                      gameVersions.length > 0 ? effectiveVersion?.key : null,
-                    );
-                    optionsMenu?.hidePopover();
-                  }}
-                >
-                  <Trash size="16" />
-                  <span><Obfuscate text={t("game.removeDownload")} /></span>
-                </MenuItem>
-              {:else if hasAnyDownloaded}
-                <MenuItem
-                  onclick={() => {
-                    gameDownload.removeDownload(game.id);
-                    optionsMenu?.hidePopover();
-                  }}
-                >
-                  <Trash size="16" />
-                  <span><Obfuscate text={t("game.removeDownloads")} /></span>
-                </MenuItem>
-              {/if}
-              <ConfirmDialog
-                title={t("game.removeFromLibrary")}
-                description={t("game.thisWillPermanentlyRemoveThis")}
-                confirmLabel={t("common.remove")}
-                onconfirm={removeFromLibrary}
-              >
-                {#snippet trigger()}
-                  <MenuItem>
-                    <Trash size="16" />
-                    <span>
-                      <Obfuscate text={t("common.removeFromLibrary")} />
-                    </span>
-                  </MenuItem>
-                {/snippet}
-              </ConfirmDialog>
-            </div>
-          {:else}
-            <Button
-              onclick={() => {
-                storage.install(game.id);
-                goto(libraryItemUrl(game.id));
-              }}
-              class="flex-1 sm:flex-none sm:w-42 justify-center rounded-full"
-            >
-              <Plus size="20" />
-              <span><Obfuscate text={t("common.addToLibrary")} /></span>
-            </Button>
-          {/if}
+          {/key}
         </div>
         <div
           class="flex flex-wrap lg:flex-nowrap gap-2 lg:ml-auto lg:overflow-x-auto lg:overflow-y-hidden lg:scrollbar-none w-full lg:w-auto"

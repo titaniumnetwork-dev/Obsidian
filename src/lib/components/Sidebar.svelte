@@ -6,6 +6,11 @@
   import { gameComparator } from "#lib/sorting.ts";
   import { storage } from "#lib/storage.svelte.ts";
   import { libraryItemUrl } from "#lib/routes.ts";
+  import {
+    compareSections,
+    handleSlideVisibility,
+    slideRows,
+  } from "#lib/sidebarMotion.ts";
   import { revealNextAtTop, takeRevealAtTop } from "#lib/sidebarReveal.ts";
   import { afterNavigate, goto } from "$app/navigation";
   import { page } from "$app/state";
@@ -78,6 +83,19 @@
   }
 
   let sidebarScrollEl: HTMLElement | undefined;
+  let gameSections = $state<HTMLElement>();
+
+  let lastSections = new Map<string, number>();
+  $effect.pre(() => {
+    const sections = new Map(
+      [currentlyPlayingData, favoritesData, filteredLibrary].flatMap(
+        (items, section) => items.map((item) => [item.id, section] as const),
+      ),
+    );
+    const { moved, added, changed } = compareSections(lastSections, sections);
+    lastSections = sections;
+    if (sidebarScrollEl && changed) slideRows(sidebarScrollEl, moved, added);
+  });
 
   let lastSort = untrack(() => storage.settings.sidebarSort);
   $effect(() => {
@@ -108,6 +126,7 @@
 </script>
 
 <svelte:window bind:online />
+<svelte:document onvisibilitychange={handleSlideVisibility} />
 
 <div
   data-collapsed={storage.settings.sidebarCollapsed}
@@ -172,14 +191,19 @@
   >
     <div>
       <hr class="mb-4 mx-2 text-border group-data-[collapsed=false]:hidden" />
-      <SidebarNav />
+      <SidebarNav below={gameSections} />
     </div>
-    <SidebarGameSection
-      title={t("sidebar.currentlyPlaying")}
-      items={currentlyPlayingData}
-      running
-    />
-    <SidebarGameSection title={t("sidebar.favorites")} items={favoritesData} />
-    <SidebarGameSection title={t("common.library")} items={filteredLibrary} />
+    <div bind:this={gameSections} class="flex flex-col gap-2">
+      <SidebarGameSection
+        title={t("sidebar.currentlyPlaying")}
+        items={currentlyPlayingData}
+        running
+      />
+      <SidebarGameSection
+        title={t("sidebar.favorites")}
+        items={favoritesData}
+      />
+      <SidebarGameSection title={t("common.library")} items={filteredLibrary} />
+    </div>
   </div>
 </div>

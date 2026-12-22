@@ -88,7 +88,7 @@
   bind:this={menuEl}
   class="fixed z-50 min-w-36 overflow-y-auto bg-card border border-input rounded-lg shadow-md p-1 flex flex-col
          {ctx.isOpen
-    ? 'opacity-100 pointer-events-auto'
+    ? 'opacity-100 pointer-events-auto animate-menu-in'
     : 'opacity-0 pointer-events-none'}"
   style="top: {ctx.y}px; left: {ctx.x}px;"
   oncontextmenu={(e) => e.preventDefault()}

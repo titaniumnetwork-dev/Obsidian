@@ -33,6 +33,7 @@
 {#if items.length > 0}
   <div>
     <p
+      data-slide={"section:" + title}
       class="h-8 px-4 text-xs font-medium text-muted flex items-center shrink-0 group-data-[collapsed=true]:hidden overflow-hidden whitespace-nowrap"
     >
       <Obfuscate text={title} />
@@ -48,7 +49,8 @@
                 ? itemRouteUrl(item.id, storage.installed.includes(item.id))
                 : libraryItemUrl(item.id)}
               data-current={page.url.pathname === "/library/" + item.id}
-              class="cursor-pointer group-data-[collapsed=false]:h-12 group-data-[collapsed=true]:h-8 group-data-[collapsed=false]:w-full group-data-[collapsed=true]:w-8 rounded-md text-sm flex items-center justify-between group-data-[collapsed=false]:p-2 gap-2 data-[current=false]:data-[context-menu=true]:bg-secondary data-[current=false]:hover:bg-secondary transition-colors data-[current=true]:bg-secondary whitespace-nowrap group-data-[collapsed=true]:justify-center"
+              data-slide={item.id}
+              class="relative cursor-pointer group-data-[collapsed=false]:h-12 group-data-[collapsed=true]:h-8 group-data-[collapsed=false]:w-full group-data-[collapsed=true]:w-8 rounded-md text-sm flex items-center justify-between group-data-[collapsed=false]:p-2 gap-2 data-[current=false]:data-[context-menu=true]:bg-secondary data-[current=false]:hover:bg-secondary transition-colors data-[current=true]:bg-secondary whitespace-nowrap group-data-[collapsed=true]:justify-center"
             >
               <div class="flex gap-2 items-center overflow-hidden">
                 <img

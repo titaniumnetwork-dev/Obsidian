@@ -211,7 +211,7 @@
     compact:
       "top-[calc(0.75rem+var(--spacing-safe-top))] right-3 p-1.5 bg-card/90 backdrop-blur-md border border-border rounded-xl shadow-lg justify-end",
     overlay:
-      "right-3 bottom-3 left-3 sm:top-[calc(0.75rem+var(--spacing-safe-top))] sm:left-auto sm:w-80 max-h-[calc(100dvh-1.5rem-var(--spacing-safe-top))] flex-col items-stretch gap-3 p-3 bg-card border border-border rounded-xl shadow-lg overflow-y-auto transition-[opacity,translate] duration-200 starting:opacity-0 starting:translate-y-2 sm:starting:translate-y-0 sm:starting:translate-x-2",
+      "right-3 bottom-3 left-3 sm:top-[calc(0.75rem+var(--spacing-safe-top))] sm:left-auto sm:w-80 max-h-[calc(100dvh-1.5rem-var(--spacing-safe-top))] flex-col items-stretch gap-3 p-3 bg-card border border-border rounded-xl shadow-lg overflow-y-auto transition-[opacity,translate,display] transition-discrete starting:opacity-0 starting:translate-y-2 sm:starting:translate-y-0 sm:starting:translate-x-2",
   };
 
   const toolbarButton =
@@ -990,6 +990,7 @@
     tabindex="-1"
     aria-label={t("common.resume")}
     onclick={closeOverlay}
+    out:fade={{ duration: 120 }}
     class="fixed inset-0 z-10 cursor-default bg-background/30 backdrop-blur-md transition-opacity duration-200 starting:opacity-0"
   ></button>
 {/if}
@@ -1022,7 +1023,10 @@
   data-overlay-style={storage.settings.overlay}
   class="group fixed z-20 items-center outline-none {toolbarClass[
     storage.settings.overlay
-  ] ?? toolbarClass.default} {overlayMode && !overlayOpen ? 'hidden' : 'flex'}"
+  ] ?? toolbarClass.default} {overlayMode && !overlayOpen
+    ? 'hidden opacity-0 duration-120'
+    : 'flex duration-200'}"
+  inert={overlayMode && !overlayOpen}
 >
   {#if overlayMode}
     <div class="flex items-center gap-3 min-w-0">

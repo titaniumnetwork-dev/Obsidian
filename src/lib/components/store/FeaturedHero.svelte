@@ -5,6 +5,7 @@
   import Obfuscate from "#lib/components/Obfuscate.svelte";
   import { tagUrl } from "#lib/routes.ts";
   import StoreActions from "./StoreActions.svelte";
+  import { fade } from "svelte/transition";
 
   import type { CatalogItem } from "#lib/types.ts";
 
@@ -53,24 +54,32 @@
         ></div>
       {/each}
       <div class="absolute inset-0 art-scrim"></div>
-      <div class="hidden sm:flex absolute top-4 right-4 flex-wrap gap-2">
-        {#each current.tags as tag (tag)}
-          <Pill href={tagUrl(tag)}><Obfuscate text={tag} /></Pill>
-        {/each}
-      </div>
-      <div
-        class="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-5 sm:p-8 md:max-w-2/3"
-      >
-        <h2
-          class="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight line-clamp-2"
+      {#key current.id}
+        <div
+          in:fade={{ duration: 350, delay: 200 }}
+          out:fade={{ duration: 200 }}
+          class="hidden sm:flex absolute top-4 right-4 flex-wrap gap-2"
         >
-          <Obfuscate text={current.title} />
-        </h2>
-        <p class="text-sm sm:text-base text-foreground line-clamp-2">
-          <Obfuscate text={current.description} />
-        </p>
-        <StoreActions item={current} class="mt-1" />
-      </div>
+          {#each current.tags as tag (tag)}
+            <Pill href={tagUrl(tag)}><Obfuscate text={tag} /></Pill>
+          {/each}
+        </div>
+        <div
+          in:fade={{ duration: 350, delay: 200 }}
+          out:fade={{ duration: 200 }}
+          class="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-5 sm:p-8 md:max-w-2/3"
+        >
+          <h2
+            class="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight line-clamp-2"
+          >
+            <Obfuscate text={current.title} />
+          </h2>
+          <p class="text-sm sm:text-base text-foreground line-clamp-2">
+            <Obfuscate text={current.description} />
+          </p>
+          <StoreActions item={current} class="mt-1" />
+        </div>
+      {/key}
     </div>
     {#if items.length > 1}
       <div
