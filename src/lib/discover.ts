@@ -18,13 +18,31 @@ function seeded(seed: number) {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
+function hashId(id: string) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) {
+    hash = Math.imul(hash ^ id.charCodeAt(i), 0x01000193);
+  }
+  return hash;
+}
+
 export function dailyPick(
   catalog: CatalogItem[],
   date = new Date(),
 ): CatalogItem | null {
-  if (catalog.length === 0) return null;
-  const ordered = catalog.toSorted((a, b) => (a.id < b.id ? -1 : 1));
-  return ordered[Math.floor(seeded(dayNumber(date)) * ordered.length)];
+  const dayStart = new Date(date).setHours(0, 0, 0, 0);
+  const day = dayNumber(date);
+  let best: CatalogItem | null = null;
+  let bestScore = -1;
+  for (const item of catalog) {
+    if ((item.dateAdded || 0) >= dayStart) continue;
+    const score = seeded(hashId(item.id) ^ day);
+    if (score > bestScore) {
+      best = item;
+      bestScore = score;
+    }
+  }
+  return best;
 }
 
 export function lastPlayedItem(
