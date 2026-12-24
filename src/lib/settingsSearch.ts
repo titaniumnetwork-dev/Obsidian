@@ -1,4 +1,5 @@
 import { t, type MessageKey } from "#lib/i18n.svelte.ts";
+import { isMobileApp } from "#lib/mobileApp.ts";
 
 type Page = "general" | "storage" | "appearance" | "sidebar" | "cloaking";
 
@@ -247,7 +248,9 @@ export function searchSettings(query: string, limit = 3) {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const title = (entry: SettingsEntry) => entry.title.toLowerCase();
+  const mobileApp = isMobileApp();
   return settingsIndex()
+    .filter((entry) => !mobileApp || entry.id !== "launch-mode")
     .filter((entry) => words.every((word) => entry.haystack.includes(word)))
     .map((entry) => ({
       entry,

@@ -122,7 +122,7 @@
   let bindingModal = $state<BindingModal | null>(null);
 
   const overlayMode = $derived(storage.settings.overlay === "overlay");
-  const canQuit = window.opener || storage.settings.launch === "currentTab";
+  const canQuit = window.opener || !storage.launchesInNewTab();
   let overlayOpen = $state(false);
   let overlayPanel = $state<HTMLDivElement>();
   let resumeGame: (() => void) | null = null;

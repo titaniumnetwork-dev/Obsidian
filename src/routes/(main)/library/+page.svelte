@@ -3,12 +3,10 @@
   import NoResults from "#lib/components/ui/NoResults.svelte";
   import Cards from "#lib/components/Cards.svelte";
   import Head from "#lib/components/Head.svelte";
-  import LibraryModeActions from "#lib/components/LibraryModeActions.svelte";
   import {
     ChevronDown,
     Dice5,
     Ghost,
-    LayoutGrid,
     Search,
     Store,
     Tag,
@@ -32,7 +30,6 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { untrack } from "svelte";
-  import { toast } from "svelte-sonner";
   import type { GameType } from "#lib/types.ts";
 
   let { data } = $props();
@@ -119,29 +116,6 @@
       ? sortedLibrary.filter((item) => !storage.favorites.includes(item.id))
       : sortedLibrary,
   );
-
-  const showLibraryModePrompt = $derived(
-    storage.library.length > 0 &&
-      !storage.settings.libraryMode &&
-      !storage.libraryModeDismissed,
-  );
-
-  $effect(() => {
-    if (!showLibraryModePrompt) return;
-
-    const id = toast(t("library.libraryMode"), {
-      id: "library-mode",
-      description: t("library.hideTheHomePageAnd"),
-      icon: LayoutGrid,
-      action: LibraryModeActions,
-      class:
-        "flex-wrap data-[expanded=false]:data-[front=false]:overflow-hidden",
-      duration: Number.POSITIVE_INFINITY,
-      dismissible: false,
-    });
-
-    return () => toast.dismiss(id);
-  });
 
   function pickRandom(e: MouseEvent & { currentTarget: HTMLElement }) {
     if (sortedLibrary.length === 0) return;

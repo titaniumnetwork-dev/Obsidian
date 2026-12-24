@@ -13,6 +13,7 @@ import {
   uncacheItemArt,
 } from "./artCache.ts";
 import { carousel, featured } from "./featured.ts";
+import { isMobileApp } from "./mobileApp.ts";
 import { removedThemes } from "./themes.ts";
 import type { Shortcut } from "#lib/shortcut.ts";
 import type {
@@ -143,7 +144,6 @@ type StorageMessage =
   | { type: "resumeActiveRequest"; ID: string; tabID: string }
   | { type: "addHiddenTheme"; theme: string }
   | { type: "updatePlaytime"; ID: string; start: number; end: number }
-  | { type: "setLibraryModeDismissed" }
   | {
       type: "setDownloaded";
       ID: string;
@@ -208,7 +208,6 @@ class StorageManager {
   artRevision = $state(0);
   artSyncListenerAttached = false;
   playTime = $state<Record<string, PlayTimeEntry>>({});
-  libraryModeDismissed = $state(false);
 
   constructor() {
     if (
@@ -283,9 +282,6 @@ class StorageManager {
             break;
           case "updatePlaytime":
             this.updatePlayTime(msg.ID, msg.start, msg.end, false);
-            break;
-          case "setLibraryModeDismissed":
-            this.setLibraryModeDismissed(true, false);
             break;
           case "setDownloaded":
             this.setDownloaded(msg.ID, msg.versionKey, msg.meta, false);
@@ -446,9 +442,6 @@ class StorageManager {
     }
     localStorage.setItem("settings", JSON.stringify(this.settings));
 
-    const dismissed = localStorage.getItem("libraryModeDismissed");
-    this.libraryModeDismissed = dismissed === "true";
-
     if (typeof navigator !== "undefined" && navigator.onLine) {
       this.syncArt();
     } else if (typeof window !== "undefined" && !this.artSyncListenerAttached) {
@@ -466,10 +459,7 @@ class StorageManager {
     this.isLoaded = true;
 
     const currentPath = canonicalPath(window.location.pathname);
-    if (
-      currentPath.startsWith("/launch/") &&
-      this.settings.launch === "currentTab"
-    ) {
+    if (currentPath.startsWith("/launch/") && !this.launchesInNewTab()) {
       const id = currentPath.split("/launch/")[1]?.split("/")[0];
       if (id) this.startPlayTimeTicker(id, Date.now());
     }
@@ -487,6 +477,10 @@ class StorageManager {
       ? this.settings
       : readJSON<Partial<Settings>>("settings", {});
     return settings.libraryMode === true;
+  }
+
+  launchesInNewTab() {
+    return this.settings.launch === "newTab" && !isMobileApp();
   }
 
   refreshLibrary() {
@@ -878,14 +872,19 @@ class StorageManager {
     }
 
     const now = Date.now();
+    if (!this.launchesInNewTab()) {
+      this.updatePlayTime(ID, now, now);
+      window.location.assign(launchPath);
+      return;
+    }
+
     const standalone = window.matchMedia("(display-mode: standalone)").matches;
     const { width, height } = window.screen;
-    const launchMode = this.settings.launch === "newTab" ? "_blank" : "_self";
 
     this.active[ID] = {
       win: window.open(
         launchPath,
-        launchMode,
+        "_blank",
         standalone ? `width=${width},height=${height},left=0,top=0` : undefined,
       ),
       tabID: this.tabID,
@@ -913,7 +912,7 @@ class StorageManager {
     const entry = this.active[ID];
     if (entry) {
       clearInterval(entry.intervalId);
-      if (this.settings.launch === "newTab") entry.win?.close();
+      entry.win?.close();
       const now = Date.now();
       this.updatePlayTime(ID, entry.lastTick ?? now, now);
       delete this.active[ID];
@@ -936,12 +935,6 @@ class StorageManager {
     };
     localStorage.setItem("playTime", JSON.stringify(this.playTime));
     this.broadcast(share, { type: "updatePlaytime", ID, start, end });
-  }
-
-  setLibraryModeDismissed(dismissed: boolean, share = true) {
-    this.libraryModeDismissed = dismissed;
-    localStorage.setItem("libraryModeDismissed", String(dismissed));
-    this.broadcast(share, { type: "setLibraryModeDismissed" });
   }
 }
 

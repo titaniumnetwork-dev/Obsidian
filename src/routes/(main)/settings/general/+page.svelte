@@ -30,6 +30,7 @@
     DEFAULT_OVERLAY_SHORTCUT,
     shortcutFromEvent,
   } from "#lib/shortcut.ts";
+  import { isMobileApp } from "#lib/mobileApp.ts";
   import { storage, type Settings } from "#lib/storage.svelte.ts";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
   import { untrack } from "svelte";
@@ -191,10 +192,8 @@
       <Switch
         aria-label={t("settings.general.libraryMode")}
         checked={storage.settings.libraryMode}
-        onchange={(e) => {
-          storage.updateSetting("libraryMode", e.currentTarget.checked);
-          storage.setLibraryModeDismissed(true);
-        }}
+        onchange={(e) =>
+          storage.updateSetting("libraryMode", e.currentTarget.checked)}
       />
     </SettingRow>
     <SettingRow id="setting-keep-screen-awake" layout="inline">
@@ -209,17 +208,19 @@
           storage.updateSetting("keepAwake", e.currentTarget.checked)}
       />
     </SettingRow>
-    <SettingRow id="setting-launch-mode">
-      {#snippet title()}{t("settings.general.launchMode")}{/snippet}
-      {#snippet description()}
-        <Obfuscate text={t("settings.general.openGamesInANew")} />
-      {/snippet}
-      <Segmented
-        options={launchOptions}
-        value={storage.settings.launch}
-        onchange={(value) => storage.updateSetting("launch", value)}
-      />
-    </SettingRow>
+    {#if !isMobileApp()}
+      <SettingRow id="setting-launch-mode">
+        {#snippet title()}{t("settings.general.launchMode")}{/snippet}
+        {#snippet description()}
+          <Obfuscate text={t("settings.general.openGamesInANew")} />
+        {/snippet}
+        <Segmented
+          options={launchOptions}
+          value={storage.settings.launch}
+          onchange={(value) => storage.updateSetting("launch", value)}
+        />
+      </SettingRow>
+    {/if}
   </SettingGroup>
 
   <SettingGroup title={t("settings.general.playing")}>
