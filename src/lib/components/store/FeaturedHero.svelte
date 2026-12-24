@@ -19,6 +19,22 @@
   const heroStyle = (id: string) =>
     `--hero: url('/cdn/assets/assets/${id}/hero.webp'); --art: url("${ART_PLACEHOLDER}")`;
 
+  let swipeStart: { id: number; x: number; y: number } | null = null;
+
+  function startSwipe(event: PointerEvent) {
+    if (event.pointerType === "mouse" || !event.isPrimary) return;
+    swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+
+  function endSwipe(event: PointerEvent) {
+    if (swipeStart?.id !== event.pointerId) return;
+    const dx = event.clientX - swipeStart.x;
+    const dy = event.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    index = (index + (dx < 0 ? 1 : -1) + items.length) % items.length;
+  }
+
   $effect(() => {
     if (paused || items.length <= 1) return;
     index;
@@ -39,9 +55,12 @@
     onmouseleave={() => (paused = false)}
     onfocusin={() => (paused = true)}
     onfocusout={() => (paused = false)}
+    onpointerdown={startSwipe}
+    onpointerup={endSwipe}
+    onpointercancel={() => (swipeStart = null)}
   >
     <div
-      class="relative h-80 sm:h-96 lg:h-104 rounded-xl overflow-hidden bg-secondary"
+      class="relative h-80 sm:h-96 lg:h-104 rounded-xl overflow-hidden bg-secondary touch-pan-y"
     >
       {#each items as item, i (item.id)}
         <div

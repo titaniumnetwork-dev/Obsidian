@@ -37,7 +37,10 @@
     <span class={compact ? "truncate max-w-24 sm:max-w-none" : ""}>
       <Obfuscate text={t(sortLabel(value, options) ?? "sort.name")} />
     </span>
-    <ChevronDown size="16" class="shrink-0 text-muted" />
+    <ChevronDown
+      size="16"
+      class="shrink-0 text-muted {compact ? 'hidden sm:block' : ''}"
+    />
   {/snippet}
   {#snippet children(close)}
     {#each options as option (option.value)}

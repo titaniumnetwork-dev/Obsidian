@@ -191,8 +191,10 @@
       <Switch
         aria-label={t("settings.general.libraryMode")}
         checked={storage.settings.libraryMode}
-        onchange={(e) =>
-          storage.updateSetting("libraryMode", e.currentTarget.checked)}
+        onchange={(e) => {
+          storage.updateSetting("libraryMode", e.currentTarget.checked);
+          storage.setLibraryModeDismissed(true);
+        }}
       />
     </SettingRow>
     <SettingRow id="setting-keep-screen-awake" layout="inline">

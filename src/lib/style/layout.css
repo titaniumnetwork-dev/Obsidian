@@ -472,6 +472,7 @@ html {
     3.5rem + max(0.5rem, calc(env(safe-area-inset-bottom) * 0.35)) + 0.75rem
   );
   --spacing-safe-top: env(safe-area-inset-top);
+  --spacing-page-inset: max(0px, calc(env(safe-area-inset-top) - 1rem));
   --font-sans:
     "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";

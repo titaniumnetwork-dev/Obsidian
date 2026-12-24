@@ -72,7 +72,7 @@
 
 {#if online}
   <div
-    class="flex flex-col lg:flex-row lg:items-center gap-2 p-4 bg-background sticky top-0 z-10 max-md:-mt-safe-top max-md:pt-[calc(1rem+var(--spacing-safe-top))] max-md:-top-safe-top"
+    class="flex flex-col lg:flex-row lg:items-center gap-2 p-4 bg-background sticky top-0 z-10 max-md:-mt-page-inset max-md:pt-[calc(1rem+var(--spacing-page-inset))] max-md:-top-page-inset"
   >
     <InputGroup class="w-full lg:w-96 lg:shrink-0">
       <InputGroupAddon>

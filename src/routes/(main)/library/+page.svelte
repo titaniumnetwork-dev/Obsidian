@@ -121,7 +121,9 @@
   );
 
   const showLibraryModePrompt = $derived(
-    storage.library.length > 0 && !storage.libraryModeDismissed,
+    storage.library.length > 0 &&
+      !storage.settings.libraryMode &&
+      !storage.libraryModeDismissed,
   );
 
   $effect(() => {
@@ -172,7 +174,7 @@
 <Head title={t("common.library")} />
 
 <div
-  class="flex flex-col lg:flex-row lg:items-center gap-2 p-4 lg:justify-between bg-background sticky top-0 z-10 max-md:-mt-safe-top max-md:pt-[calc(1rem+var(--spacing-safe-top))] max-md:-top-safe-top"
+  class="flex flex-col lg:flex-row lg:items-center gap-2 p-4 lg:justify-between bg-background sticky top-0 z-10 max-md:-mt-page-inset max-md:pt-[calc(1rem+var(--spacing-page-inset))] max-md:-top-page-inset"
 >
   <div class="flex items-center gap-2 w-full lg:w-auto">
     <InputGroup class="flex-1 min-w-0 lg:flex-none lg:w-96">
@@ -263,7 +265,7 @@
   <div class="flex items-center justify-between gap-2 w-full lg:w-auto">
     <div
       role="group"
-      class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-none min-w-0"
+      class="flex items-center gap-2 overflow-x-auto scrollbar-none min-w-0"
     >
       {#each categoryTabs as tab (tab.value)}
         <Button

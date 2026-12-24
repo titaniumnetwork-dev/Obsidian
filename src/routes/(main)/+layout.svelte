@@ -24,7 +24,7 @@
   import { storage } from "#lib/storage.svelte.ts";
   import "#lib/style/layout.css";
   import { useWakeLock } from "#lib/wakeLock.svelte.ts";
-  import { afterNavigate, beforeNavigate } from "$app/navigation";
+  import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
   import { page } from "$app/state";
   import type { CatalogItem } from "#lib/types.ts";
   import { onMount, untrack } from "svelte";
@@ -163,6 +163,11 @@
 
       if (!mountedActive) return;
 
+      if (page.url.pathname === "/" && storage.libraryModeEnabled()) {
+        await goto("/library", { replace: true }).catch(() => {});
+        if (!mountedActive) return;
+      }
+
       await storage.loadStorage(catalogData, collectionsData, portersData);
       if (!mountedActive) return;
 
@@ -262,7 +267,7 @@
     <Sidebar />
     <div
       bind:this={scrollContainer}
-      class="relative isolate flex-1 min-w-0 min-h-0 overflow-auto flex flex-col pt-safe-top pb-nav-clearance md:pt-0 md:pb-0 md:-ml-(--sb) md:pl-(--sb) transition-[margin,padding]"
+      class="relative isolate flex-1 min-w-0 min-h-0 overflow-auto flex flex-col pt-page-inset pb-nav-clearance md:pt-0 md:pb-0 md:-ml-(--sb) md:pl-(--sb) transition-[margin,padding]"
     >
       {@render children()}
       {#if page.url.pathname === "/"}

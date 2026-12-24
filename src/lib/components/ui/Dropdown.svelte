@@ -39,7 +39,7 @@
 <details
   bind:this={node}
   class={cn(
-    "relative shrink-0 h-9 rounded-lg border border-input bg-input/30 open:bg-secondary transition-colors",
+    "relative open:z-20 shrink-0 h-9 rounded-lg border border-input bg-input/30 open:bg-secondary transition-colors",
     className,
   )}
 >

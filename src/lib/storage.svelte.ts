@@ -475,6 +475,20 @@ class StorageManager {
     }
   }
 
+  isInstalled(ID: string) {
+    const installed = this.isLoaded
+      ? this.installed
+      : readJSON<string[]>("installed", []);
+    return installed.includes(ID);
+  }
+
+  libraryModeEnabled() {
+    const settings = this.isLoaded
+      ? this.settings
+      : readJSON<Partial<Settings>>("settings", {});
+    return settings.libraryMode === true;
+  }
+
   refreshLibrary() {
     const installed = new Set(this.installed);
     this.library = this.catalog.filter((item) => installed.has(item.id));

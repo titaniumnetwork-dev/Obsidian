@@ -27,12 +27,7 @@
   import { useToday } from "#lib/today.svelte.ts";
   import { unlockTheme } from "#lib/unlockTheme.ts";
   import { isDefined } from "#lib/guards.ts";
-  import { goto } from "$app/navigation";
   import { SiDiscord } from "@icons-pack/svelte-simple-icons";
-
-  if (storage.settings.libraryMode) {
-    goto("/library");
-  }
 
   const catalogById = $derived(
     new Map(storage.catalog.map((item) => [item.id, item])),
