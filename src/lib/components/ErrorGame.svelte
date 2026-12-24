@@ -448,10 +448,13 @@
     {/if}
     {#if phase !== "idle"}
       <span
-        class="font-medium transition-opacity"
-        class:animate-pulse={phase === "playing" &&
-          score > 0 &&
-          score % 100 < 6}
+        class={[
+          "font-medium transition-opacity",
+          phase === "playing" &&
+            score > 0 &&
+            score % 100 < 6 &&
+            "animate-pulse",
+        ]}
       >
         {score}
       </span>

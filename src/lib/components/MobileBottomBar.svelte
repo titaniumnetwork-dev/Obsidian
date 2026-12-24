@@ -76,8 +76,10 @@
       style:opacity={activeIndex === -1 ? 0 : 1}
     ></span>
     {#each tabs as tab (tab.href)}
-      {@const hidden = isTabHidden(tab)}
-      {@const isActive = !hidden && visibleTabs.indexOf(tab) === activeIndex}
+      {const hidden = $derived(isTabHidden(tab))}
+      {const isActive = $derived(
+        !hidden && visibleTabs.indexOf(tab) === activeIndex,
+      )}
       <a
         href={tab.href}
         data-active={isActive}

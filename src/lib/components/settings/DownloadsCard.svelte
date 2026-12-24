@@ -191,7 +191,9 @@
   game: CatalogItem | null,
   downloadedKey: string,
 )}
-  {@const hasUpdate = game && gameDownload.needsUpdate(game, downloadedKey)}
+  {const hasUpdate = $derived(
+    game && gameDownload.needsUpdate(game, downloadedKey),
+  )}
   <div class="flex items-center gap-1.5 shrink-0">
     {#if hasUpdate && online}
       <Button
@@ -221,11 +223,12 @@
   item: DownloadItem,
   withName: boolean,
 )}
-  {@const version =
-    game && item.versionKey ? findGameVersion(game, item.versionKey) : null}
-  {@const versionLabel = game?.versions
-    ? version?.label || item.versionKey
-    : ""}
+  {const version = $derived(
+    game && item.versionKey ? findGameVersion(game, item.versionKey) : null,
+  )}
+  {const versionLabel = $derived(
+    game?.versions ? version?.label || item.versionKey : "",
+  )}
   {#if item.active}
     <div class="flex items-baseline justify-between gap-3">
       {#if withName}
@@ -311,7 +314,7 @@
         {@render itemActions(id, game, items[0])}
       </div>
     {:else}
-      {@const downloading = items.filter((item) => item.active).length}
+      {const downloading = $derived(items.filter((item) => item.active).length)}
       <div class="py-3 flex flex-col gap-1">
         <div class="px-4 flex items-center gap-3">
           {@render gameThumb(id, game)}

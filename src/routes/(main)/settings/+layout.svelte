@@ -28,7 +28,7 @@
   class="md:hidden sticky top-0 z-10 max-md:-mt-page-inset max-md:pt-[calc(1rem+var(--spacing-page-inset))] max-md:-top-page-inset bg-background px-4 pt-4 pb-2 flex gap-2 overflow-x-auto scrollbar-none shrink-0"
 >
   {#each mobileTabs as tab (tab.href)}
-    {@const isActive = page.url.pathname === tab.href}
+    {const isActive = $derived(page.url.pathname === tab.href)}
     <Button
       variant="outline"
       size="sm"

@@ -41,7 +41,7 @@
     <hr class="mb-4 mx-2 text-border group-data-[collapsed=false]:hidden" />
     <div class="p-2 pt-0 flex flex-col gap-1">
       {#each items as item (item.id)}
-        {@const favorite = storage.favorites.includes(item.id)}
+        {const favorite = $derived(storage.favorites.includes(item.id))}
         <ContextMenu>
           <ContextMenuTrigger>
             <a

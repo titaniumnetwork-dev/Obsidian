@@ -77,11 +77,12 @@
 
 <div class="p-2 pt-0 flex flex-col gap-1">
   {#each tabs as tab (tab.href)}
-    {@const isActive =
+    {const isActive = $derived(
       currentPath === tab.canonical ||
-      (tab.canonical !== "/library" &&
-        currentPath.startsWith(tab.canonical + "/") &&
-        currentPath !== tab.canonical + "/")}
+        (tab.canonical !== "/library" &&
+          currentPath.startsWith(tab.canonical + "/") &&
+          currentPath !== tab.canonical + "/"),
+    )}
     {#if tab.href !== "/" || !storage.settings.libraryMode}
       <a
         data-active={isActive}
@@ -121,7 +122,7 @@
         class="group-data-[collapsed=false]:px-2.5 group-data-[collapsed=false]:py-1 group-data-[collapsed=false]:border-l group-data-[collapsed=false]:border-border group-data-[collapsed=false]:mx-3.5 flex flex-col gap-1 group-data-[collapsed=true]:mt-1"
       >
         {#each settingsTabs as settingsTab (settingsTab.href)}
-          {@const isActive = page.url.pathname === settingsTab.href}
+          {const isActive = $derived(page.url.pathname === settingsTab.href)}
           <a
             data-active={isActive}
             aria-current={isActive ? "page" : undefined}

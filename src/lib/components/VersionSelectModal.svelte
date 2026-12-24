@@ -190,7 +190,7 @@
       class="px-4 flex flex-col gap-1.5 max-h-80 overflow-y-auto"
     >
       {#each versions as ver (ver.key)}
-        {@const isDownloaded = Boolean(downloadedMap[ver.key])}
+        {const isDownloaded = $derived(Boolean(downloadedMap[ver.key]))}
         <button
           type="button"
           role="radio"

@@ -592,11 +592,15 @@
               [position-area:bottom_span-right] sm:[position-area:bottom_span-left] border border-input p-1 mt-2 min-w-48 max-w-72 max-h-72 overflow-y-auto gap-0.5 shadow-md"
             >
               {#each gameVersions as ver (ver.key)}
-                {@const isSelected =
-                  isInstalled && effectiveVersion?.key === ver.key}
-                {@const isVersionDownloaded = Boolean(downloadedMap[ver.key])}
-                {@const isOfflineLocked =
-                  !online && hasAnyDownloaded && !isVersionDownloaded}
+                {const isSelected = $derived(
+                  isInstalled && effectiveVersion?.key === ver.key,
+                )}
+                {const isVersionDownloaded = $derived(
+                  Boolean(downloadedMap[ver.key]),
+                )}
+                {const isOfflineLocked = $derived(
+                  !online && hasAnyDownloaded && !isVersionDownloaded,
+                )}
                 {#if isInstalled}
                   <MenuItem
                     disabled={Boolean(isOfflineLocked)}

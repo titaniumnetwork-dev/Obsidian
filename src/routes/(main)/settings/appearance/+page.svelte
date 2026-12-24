@@ -208,7 +208,7 @@
     class="grid grid-cols-4 size-full"
   >
     {#each flavors as flavor (flavor)}
-      {@const flavorName = flavor.replace("Catppuccin ", "")}
+      {const flavorName = $derived(flavor.replace("Catppuccin ", ""))}
       <button
         type="button"
         data-theme={flavor}
@@ -237,7 +237,7 @@
     class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2"
   >
     {#each list as theme (theme.id ?? theme.name)}
-      {@const themeKey = themeValue(theme)}
+      {const themeKey = $derived(themeValue(theme))}
       <ChoiceTile
         active={storage.theme === themeKey}
         onclick={() => storage.updateTheme(themeKey)}

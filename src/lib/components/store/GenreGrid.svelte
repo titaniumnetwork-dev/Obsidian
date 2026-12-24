@@ -33,7 +33,7 @@
     class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3 px-4"
   >
     {#each available as genre (genre.tag)}
-      {@const count = counts.get(genre.tag) ?? 0}
+      {const count = $derived(counts.get(genre.tag) ?? 0)}
       <a
         href={tagUrl(genre.tag)}
         class="group/genre flex flex-col items-center justify-center gap-1.5 px-2 py-4 sm:py-5 rounded-xl border border-border bg-card hover:bg-secondary transition-colors text-center"

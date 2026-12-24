@@ -21,8 +21,8 @@
 
 <div class="flex flex-col gap-4">
   {#each emulators as emulator}
-    {@const items = sortedLibrary.filter(
-      (item) => item?.emulator === emulator.id,
+    {const items = $derived(
+      sortedLibrary.filter((item) => item?.emulator === emulator.id),
     )}
     {#if items.length > 0}
       <Cards

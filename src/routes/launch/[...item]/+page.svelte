@@ -978,7 +978,7 @@
 />
 
 {#snippet shortcutHint(key: MessageKey)}
-  {@const [before, after] = t(key).split("{keys}")}
+  {const [before, after] = $derived(t(key).split("{keys}"))}
   {#if before?.trim()}<span>{before.trim()}</span>{/if}
   <ShortcutKeys shortcut={storage.settings.overlayShortcut} size="size-7" />
   {#if after?.trim()}<span>{after.trim()}</span>{/if}
