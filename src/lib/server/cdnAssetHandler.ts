@@ -3,6 +3,10 @@ import { error, type RequestEvent } from "@sveltejs/kit";
 import { env, waitUntil } from "cloudflare:workers";
 
 const MAX_CACHEABLE_BYTES = 15 * 1024 * 1024;
+const REWRITE_BATCH_CHARS = 256 * 1024;
+const MAX_URL_CHARS = 4096;
+const UNITY_EXTENSION = ".unityweb";
+const URL_DELIMITERS = new Set(" \t\r\n\"'`<>");
 const ALIAS_SEGMENTS: Record<string, string> = {
   h: "html",
   f: "flash",
@@ -97,7 +101,7 @@ function shouldRewriteUnityRefs(cleanPath: string, contentType: string | null) {
   return /(?:^|\/)Build\/[^/]+\.json$/i.test(cleanPath);
 }
 
-async function decodeR2Text(object: R2ObjectBody) {
+function decodeR2Text(object: R2ObjectBody): ReadableStream<string> {
   const encoding = (object.httpMetadata?.contentEncoding || "").toLowerCase();
   let stream: ReadableStream = object.body;
   if (
@@ -106,7 +110,7 @@ async function decodeR2Text(object: R2ObjectBody) {
   ) {
     stream = stream.pipeThrough(new DecompressionStream(encoding));
   }
-  return new Response(stream).text();
+  return stream.pipeThrough(new TextDecoderStream());
 }
 
 const BIN_FALLBACK_RE =
@@ -118,6 +122,31 @@ function rewriteUnityRefs(text: string) {
     (full: string, externalUrl: string | undefined) =>
       externalUrl ? full : ".bin",
   );
+}
+
+function findRewriteBoundary(text: string) {
+  const earliest = text.length - MAX_URL_CHARS;
+  for (let i = text.length - 1; i >= earliest; i--) {
+    if (URL_DELIMITERS.has(text[i])) return i + 1;
+  }
+  const dot = text.lastIndexOf(".", earliest - 1);
+  return dot !== -1 && earliest - dot < UNITY_EXTENSION.length ? dot : earliest;
+}
+
+function createUnityRefRewriter() {
+  let pending = "";
+  return new TransformStream<string, string>({
+    transform(chunk, controller) {
+      pending += chunk;
+      if (pending.length < REWRITE_BATCH_CHARS) return;
+      const boundary = findRewriteBoundary(pending);
+      controller.enqueue(rewriteUnityRefs(pending.slice(0, boundary)));
+      pending = pending.slice(boundary);
+    },
+    flush(controller) {
+      if (pending) controller.enqueue(rewriteUnityRefs(pending));
+    },
+  });
 }
 
 function getFallbackKeys(cleanPath: string) {
@@ -404,11 +433,11 @@ export function createCdnAssetHandlers(
       !hasRange &&
       shouldRewriteUnityRefs(cleanPath, headers.get("Content-Type"))
     ) {
-      const text = await decodeR2Text(object);
-      const rewritten = new TextEncoder().encode(rewriteUnityRefs(text));
       headers.delete("Content-Encoding");
-      headers.set("Content-Length", rewritten.byteLength.toString());
-      body = rewritten;
+      headers.delete("Content-Length");
+      body = decodeR2Text(object)
+        .pipeThrough(createUnityRefRewriter())
+        .pipeThrough(new TextEncoderStream());
     }
 
     const response = new Response(body, { status, headers });
