@@ -76,7 +76,7 @@
   <ContextMenu>
     <ContextMenuTrigger>
       <a
-        class="block h-full w-full rounded-lg group-data-[cards-style=showcase]/card:rounded-md border border-border overflow-hidden"
+        class="block h-full w-full rounded-lg group-data-[cards-style=showcase]/card:h-auto group-data-[cards-style=showcase]/card:shrink-0 group-data-[cards-style=showcase]/card:aspect-2/3 group-data-[cards-style=showcase]/card:rounded-md border border-border overflow-hidden"
         href={storeLink}
       >
         <img
